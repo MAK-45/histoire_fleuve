@@ -14,3 +14,6 @@ CLAUDE.local.md
 # Système
 .DS_Store
 Thumbs.db
+
+# Captures de contrôle
+captures/

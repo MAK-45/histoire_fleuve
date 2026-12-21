@@ -1,0 +1,93 @@
+import * as THREE from 'three';
+import { fusion } from './geo.js';
+import { creerAlea } from './alea.js';
+
+/**
+ * L'établi : on y pose des pièces, puis fin() les assemble en un minimum de meshes.
+ * Chaque style en dérive son propre vocabulaire de modelage (planche encrée, boudin d'argile,
+ * feuille découpée, coup de pinceau...). C'est ce vocabulaire qui change d'un style à l'autre,
+ * pas un filtre posé sur une géométrie commune.
+ */
+export class Etabli {
+  /**
+   * @param {THREE.Object3D} cible objet ou articulation qui reçoit les pièces
+   * @param {string} graine irrégularités reproductibles
+   */
+  constructor(cible = new THREE.Group(), graine = 'etabli') {
+    this.cible = cible;
+    this.graine = graine;
+    this.alea = creerAlea(graine);
+    this.lots = new Map();
+    this.nbPieces = 0;
+    this.matrice = new THREE.Matrix4();
+    this.pile = [];
+  }
+
+  /** Exécute fn dans un repère local (position, rotation en radians, échelle). */
+  en(pos, rot, ech, fn) {
+    if (typeof rot === 'function') [rot, ech, fn] = [[0, 0, 0], 1, rot];
+    else if (typeof ech === 'function') [ech, fn] = [1, ech];
+    const e = typeof ech === 'number' ? new THREE.Vector3(ech, ech, ech) : new THREE.Vector3(...ech);
+    const m = new THREE.Matrix4().compose(
+      new THREE.Vector3(...pos),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)),
+      e,
+    );
+    this.pile.push(this.matrice);
+    this.matrice = this.matrice.clone().multiply(m);
+    fn(this);
+    this.matrice = this.pile.pop();
+    return this;
+  }
+
+  /** Point local vers le repère de la cible. */
+  versCible(p) {
+    return (p.isVector3 ? p.clone() : new THREE.Vector3(...p)).applyMatrix4(this.matrice);
+  }
+
+  /** Pose une géométrie avec son matériau. Les pièces de même matériau finissent dans le même mesh. */
+  poser(geo, materiau, { ombre = true, recoit = true, ordre = 0, piece = true, lot = '' } = {}) {
+    if (!this.matrice.equals(IDENTITE)) geo.applyMatrix4(this.matrice);
+    const cle = `${materiau.uuid}|${ombre}|${recoit}|${ordre}|${lot}`;
+    if (!this.lots.has(cle)) this.lots.set(cle, { geos: [], materiau, ombre, recoit, ordre });
+    this.lots.get(cle).geos.push(geo);
+    if (piece) this.nbPieces++;
+    return geo;
+  }
+
+  /**
+   * Assemble. Avec peau = { squelette, poids(geo) }, les pièces plient aux articulations
+   * au lieu de rester rigides.
+   */
+  fin(peau = null) {
+    for (const { geos, materiau, ombre, recoit, ordre } of this.lots.values()) {
+      const geo = fusion(geos);
+      let mesh;
+      if (peau) {
+        peau.poids(geo);
+        mesh = new THREE.SkinnedMesh(geo, materiau);
+        mesh.frustumCulled = false;
+      } else mesh = new THREE.Mesh(geo, materiau);
+      mesh.castShadow = ombre;
+      mesh.receiveShadow = recoit;
+      mesh.renderOrder = ordre;
+      this.cible.add(mesh);
+      if (peau) {
+        mesh.updateWorldMatrix(true, false);
+        mesh.bind(peau.squelette);
+      }
+    }
+    this.lots.clear();
+    this.cible.userData.pieces = (this.cible.userData.pieces || 0) + this.nbPieces;
+    this.nbPieces = 0;
+    return this.cible;
+  }
+}
+const IDENTITE = new THREE.Matrix4();
+
+/** Additionne les pièces modelées dans un objet et ses enfants. */
+export function compterPieces(objet) {
+  let n = 0;
+  objet.traverse((o) => (n += o.userData.pieces || 0));
+  return n;
+}

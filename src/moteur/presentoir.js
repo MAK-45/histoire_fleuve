@@ -1,0 +1,46 @@
+import * as THREE from 'three';
+import { borne } from './geo.js';
+
+/**
+ * Présentoir : une petite scène de studio pour montrer un objet seul dans un style.
+ * Sert au comparateur de styles, à la bibliothèque, au casting et aux captures de contrôle.
+ */
+export function creerPresentoir(style, objet, { focale = 26, socle = true, marge = 1.12, studio: st } = {}) {
+  const scene = new THREE.Scene();
+  scene.add(objet);
+  objet.updateWorldMatrix(true, true);
+  const boite = new THREE.Box3().setFromObject(objet);
+  const centre = boite.getCenter(new THREE.Vector3());
+  const taille = boite.getSize(new THREE.Vector3());
+  const empreinte = Math.hypot(taille.x, taille.z) / 2;
+  const rayon = Math.hypot(empreinte, taille.y / 2);
+  let base = null;
+  if (socle) {
+    base = style.socle(Math.max(empreinte * 1.22, taille.y * 0.36), { x: taille.x, z: taille.z });
+    scene.add(base);
+  }
+  const lumieres = style.eclairer(scene, { rayon: rayon * 1.25, vers: [0, taille.y * 0.45, 0], studio: st });
+  const camera = new THREE.PerspectiveCamera(focale, 1, 0.02, 60);
+  const vue = { az: 0.6, el: 0.32, zoom: 1 };
+
+  /** Place la caméra en orbite ; l'objet reste entier quel que soit le format de la case. */
+  function cadrer(az = vue.az, el = vue.el, zoom = vue.zoom, aspect = camera.aspect) {
+    vue.az = az;
+    vue.el = borne(el, -0.05, 1.45);
+    vue.zoom = zoom;
+    camera.aspect = aspect;
+    const demiV = (focale * Math.PI) / 360;
+    const demiH = Math.atan(Math.tan(demiV) * aspect);
+    const hauteur = (taille.y / 2) * Math.cos(vue.el) + empreinte * Math.sin(Math.abs(vue.el));
+    const d = Math.max(empreinte / Math.tan(demiH), hauteur / Math.tan(demiV)) * marge + Math.min(empreinte, 0.8) * 0.4;
+    camera.position
+      .set(Math.sin(vue.az) * Math.cos(vue.el), Math.sin(vue.el), Math.cos(vue.az) * Math.cos(vue.el))
+      .multiplyScalar(d / zoom)
+      .add(centre);
+    camera.lookAt(centre);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+  }
+  cadrer();
+  return { scene, camera, cadrer, vue, objet, base, lumieres, centre, taille, rayon };
+}
