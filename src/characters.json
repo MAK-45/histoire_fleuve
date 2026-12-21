@@ -1,0 +1,11 @@
+{
+  "demo-walker": {
+    "name": "Voyageuse de démonstration",
+    "source": "Hors récit",
+    "identity": "Cheveux bruns, mèche latérale, bottines sombres",
+    "variants": {
+      "base": { "coat": "#ed783e", "source": "Modèle d’essai" },
+      "blue": { "coat": "#557be8", "source": "Variante d’essai" }
+    }
+  }
+}

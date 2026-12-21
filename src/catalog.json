@@ -1,0 +1,107 @@
+[
+  {
+    "id": "sky",
+    "name": "Ciel crépusculaire",
+    "type": "Décor",
+    "tags": [
+      "soleil",
+      "étoiles",
+      "sunset",
+      "soir",
+      "nuages",
+      "coucher",
+      "rose",
+      "sky"
+    ]
+  },
+  {
+    "id": "lake",
+    "name": "Lac des montagnes",
+    "type": "Décor",
+    "tags": [
+      "eau",
+      "reflets",
+      "lac",
+      "montagne",
+      "relief",
+      "lake",
+      "mountains",
+      "neige"
+    ]
+  },
+  {
+    "id": "pines",
+    "name": "Forêt de pins",
+    "type": "Décor",
+    "tags": [
+      "arbres",
+      "sapins",
+      "forêt",
+      "pine",
+      "forest",
+      "parallaxe",
+      "défilement"
+    ]
+  },
+  {
+    "id": "road",
+    "name": "Route de campagne",
+    "type": "Décor",
+    "tags": [
+      "bitume",
+      "trajet",
+      "route",
+      "road",
+      "voyage",
+      "défilement",
+      "asphalte"
+    ]
+  },
+  {
+    "id": "van",
+    "name": "Fourgon orange",
+    "type": "Véhicule",
+    "tags": [
+      "voiture",
+      "transport",
+      "camping-car",
+      "van",
+      "car",
+      "bagages",
+      "phare",
+      "véhicule",
+      "orange"
+    ]
+  },
+  {
+    "id": "rain",
+    "name": "Pluie fine",
+    "type": "Effet",
+    "tags": [
+      "météo",
+      "gouttes",
+      "pluie",
+      "eau",
+      "rain",
+      "averse",
+      "précipitations"
+    ]
+  },
+  {
+    "id": "walker",
+    "name": "Voyageuse témoin",
+    "type": "Personnage",
+    "character": "demo-walker",
+    "tags": [
+      "personnage",
+      "marche",
+      "voyageuse",
+      "manteau",
+      "character",
+      "demo",
+      "brune",
+      "orange",
+      "bleu"
+    ]
+  }
+]
