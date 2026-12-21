@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 /**
- * Photographie des assets pour contrôler leur rendu sans ouvrir la page.
+ * Photographie assets et personnages pour contrôler leur rendu sans ouvrir la page.
  *
  *   npm run capture -- --asset chaise --style encre --angles 4
- *   npm run capture -- --asset chaise,table --style tous --sortie /tmp/planche.png
+ *   npm run capture -- --asset chaise,table --style tous --sortie captures/planche.png
+ *   npm run capture -- --perso lomira-482,sato-101 --style encre --cadre tete --expression sourire
  *
- * Options : --asset a,b  --style a,b|tous  --angles n  --az r  --el r  --zoom z
- *           --taille 640x480  --colonnes n  --t secondes  --sortie fichier.png
+ * Options : --asset a,b  --perso graine,graine  --style a,b|tous  --angles n  --az r  --el r  --zoom z
+ *           --pose p,p  --expression e,e  --cadre tete|buste|pied  --taille 640x480  --colonnes n
+ *           --t secondes  --sortie fichier.png
  */
 import { createServer } from 'vite';
 import { writeFile, mkdir } from 'node:fs/promises';
@@ -53,11 +55,14 @@ try {
   const [w, h] = String(args.taille || '640x480').split('x').map(Number);
   const angles = Number(args.angles || 1);
   const demandes = [];
-  for (const asset of liste(args.asset, assets)) {
+  const sujets = args.perso
+    ? String(args.perso).split(',').flatMap((perso) => liste(args.pose || 'debout', []).flatMap((pose) => liste(args.expression || 'neutre', []).map((expression) => ({ perso, pose, expression, cadre: args.cadre }))))
+    : liste(args.asset, assets).map((asset) => ({ asset }));
+  for (const sujet of sujets) {
     for (const style of liste(args.style, styles)) {
       for (let a = 0; a < angles; a++) {
         demandes.push({
-          asset,
+          ...sujet,
           style,
           az: Number(args.az ?? 0.6) + (a * Math.PI * 2) / angles,
           el: Number(args.el ?? 0.32),
@@ -72,7 +77,7 @@ try {
   const sortie = resolve(String(args.sortie || 'captures/planche.png'));
   await mkdir(dirname(sortie), { recursive: true });
   await writeFile(sortie, Buffer.from(image.split(',')[1], 'base64'));
-  for (const i of infos) console.log(`${i.asset} / ${i.style} : ${i.triangles} triangles, ${i.pieces} pièces`);
+  for (const i of infos) console.log(`${i.asset || i.perso} / ${i.style} : ${i.triangles} triangles, ${i.pieces} pièces`);
   console.log(`Image : ${sortie}`);
   if (erreurs.length) {
     console.error(`\n${erreurs.length} message(s) du navigateur :\n${[...new Set(erreurs)].join('\n')}`);

@@ -8,6 +8,7 @@ import { Etabli } from '../../moteur/etabli.js';
 import { ecran } from '../../moteur/studio.js';
 import { V, courbe, normalesSoudees, poutre, teinter, boite, deformer, mix } from '../../moteur/geo.js';
 import { bruit } from '../../moteur/bruit.js';
+import { peser } from '../../moteur/peau.js';
 
 export const ENCRE = new THREE.Color('#1b1a2e');
 
@@ -148,7 +149,7 @@ const materiauTrait = () => {
         #include <color_vertex>
         #include <skinbase_vertex>
         #ifdef USE_SKINNING
-          #define PLIER(p) (bindMatrixInverse * (boneMatX * (bindMatrix * vec4(p, 1.0)) * skinWeight.x + boneMatY * (bindMatrix * vec4(p, 1.0)) * skinWeight.y)).xyz
+          #define PLIER(p) (bindMatrixInverse * ((boneMatX * skinWeight.x + boneMatY * skinWeight.y + boneMatZ * skinWeight.z) * (bindMatrix * vec4(p, 1.0)))).xyz
         #else
           #define PLIER(p) p
         #endif
@@ -234,7 +235,7 @@ export class KitEncre extends Etabli {
       const bout = Math.min(mix(plume[0], 1, Math.min(1, t * 4)), mix(plume[1], 1, Math.min(1, (1 - t) * 4)));
       pl.push(bout * (0.82 + 0.3 * (0.5 + bruit(s + 40, t * L * 7))));
     }
-    this.traits.push({ pts, pl, ep, couleur: couleur.isColor ? couleur : new THREE.Color(couleur) });
+    this.traits.push({ pts, pl, ep, couleur: couleur.isColor ? couleur : new THREE.Color(couleur), attache: this.attache });
     this.nbTraits++;
     return this;
   }
@@ -326,7 +327,7 @@ export class KitEncre extends Etabli {
     return this.aplat(boite(w, h, d, r, { coin: 3 }), couleur, o);
   }
 
-  fin(peau = null) {
+  fin(squelette = null) {
     if (this.traits.length) {
       this.lots.set('traits', {
         geos: [rubans(this.traits)],
@@ -337,7 +338,7 @@ export class KitEncre extends Etabli {
       });
       this.traits = [];
     }
-    super.fin(peau);
+    super.fin(squelette);
     this.cible.userData.traits = (this.cible.userData.traits || 0) + this.nbTraits;
     this.nbTraits = 0;
     return this.cible;
@@ -376,5 +377,18 @@ function rubans(traits) {
   g.setAttribute('aTrait', new THREE.BufferAttribute(info, 3));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.setIndex(index);
+  if (traits[0].attache) {
+    // Chaque trait suit les os de la pièce sur laquelle il a été tracé.
+    const dernier = [];
+    let total2 = 0;
+    for (const t of traits) dernier.push((total2 += t.pts.length * 2));
+    let i = 0;
+    let q = 0;
+    peser(g, (p) => {
+      while (i >= dernier[q]) q++;
+      i++;
+      return traits[q].attache(p);
+    });
+  }
   return g;
 }

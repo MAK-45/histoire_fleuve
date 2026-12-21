@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { KitCinema, M } from './kit.js';
 import { ambiance, projecteur } from '../../moteur/lumiere.js';
 import { studio } from '../../moteur/studio.js';
+import personnage from '../../personnages/modeles/cinema.js';
 
 /** Plateau de prise de vue : grande boîte à lumière au plafond, principale chaude, contre froid. */
 function plateau() {
@@ -37,6 +38,7 @@ export default {
   tonalite: THREE.NeutralToneMapping,
   exposition: 1.05,
   kit: (cible, graine) => new KitCinema(cible, graine),
+  personnage,
   materiaux: M,
   eclairer(scene, { rayon = 1.6, vers = [0, 0.4, 0], depuis = [2.2, 3.2, 2.2] } = {}) {
     scene.environment = studio().environnement('cinema', plateau);

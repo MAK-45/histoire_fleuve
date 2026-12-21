@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { fusion } from './geo.js';
 import { creerAlea } from './alea.js';
+import { peser } from './peau.js';
 
 /**
  * L'établi : on y pose des pièces, puis fin() les assemble en un minimum de meshes.
@@ -21,6 +22,17 @@ export class Etabli {
     this.nbPieces = 0;
     this.matrice = new THREE.Matrix4();
     this.pile = [];
+    /** Attache courante des pièces souples : p => [os, poids, ...] (voir personnages/squelette.js). */
+    this.attache = null;
+  }
+
+  /** Les pièces posées dans fn suivent ces os. */
+  suivre(attache, fn) {
+    const avant = this.attache;
+    this.attache = attache;
+    fn(this);
+    this.attache = avant;
+    return this;
   }
 
   /** Exécute fn dans un repère local (position, rotation en radians, échelle). */
@@ -48,6 +60,7 @@ export class Etabli {
   /** Pose une géométrie avec son matériau. Les pièces de même matériau finissent dans le même mesh. */
   poser(geo, materiau, { ombre = true, recoit = true, ordre = 0, piece = true, lot = '' } = {}) {
     if (!this.matrice.equals(IDENTITE)) geo.applyMatrix4(this.matrice);
+    if (this.attache) peser(geo, this.attache);
     const cle = `${materiau.uuid}|${ombre}|${recoit}|${ordre}|${lot}`;
     if (!this.lots.has(cle)) this.lots.set(cle, { geos: [], materiau, ombre, recoit, ordre });
     this.lots.get(cle).geos.push(geo);
@@ -55,16 +68,13 @@ export class Etabli {
     return geo;
   }
 
-  /**
-   * Assemble. Avec peau = { squelette, poids(geo) }, les pièces plient aux articulations
-   * au lieu de rester rigides.
-   */
-  fin(peau = null) {
+  /** Assemble. Avec un squelette, les pièces posées dans suivre() plient aux articulations. */
+  fin(squelette = null) {
     for (const { geos, materiau, ombre, recoit, ordre } of this.lots.values()) {
       const geo = fusion(geos);
       let mesh;
-      if (peau) {
-        peau.poids(geo);
+      if (squelette) {
+        if (!geo.attributes.skinIndex) throw new Error('Une pièce souple a été posée hors de suivre().');
         mesh = new THREE.SkinnedMesh(geo, materiau);
         mesh.frustumCulled = false;
       } else mesh = new THREE.Mesh(geo, materiau);
@@ -72,9 +82,9 @@ export class Etabli {
       mesh.receiveShadow = recoit;
       mesh.renderOrder = ordre;
       this.cible.add(mesh);
-      if (peau) {
+      if (squelette) {
         mesh.updateWorldMatrix(true, false);
-        mesh.bind(peau.squelette);
+        mesh.bind(squelette);
       }
     }
     this.lots.clear();

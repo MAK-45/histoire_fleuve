@@ -9,6 +9,7 @@ import { Etabli } from '../../moteur/etabli.js';
 import { ecran } from '../../moteur/studio.js';
 import { borne, boite, courbe, ellipsoide, mix, placer, poutre, reperes, teinter, tube, V } from '../../moteur/geo.js';
 import { bruit } from '../../moteur/bruit.js';
+import { peser } from '../../moteur/peau.js';
 
 const OMBRE = new THREE.Color('#4a3f78');
 
@@ -124,7 +125,7 @@ export class KitPeinture extends Etabli {
       borne(hsl.s * (1 + A.entre(-0.14, 0.14) * varie)),
       borne(hsl.l * (1 + A.entre(-0.11, 0.11) * varie)),
     );
-    this.coups.push({ pts, nors, seule, moyenne, largeur, teinte, valeur, poils, hasard: A(), leve: leve ?? A.entre(0.0012, 0.0055) * charge, graine: A() * 100, franc });
+    this.coups.push({ pts, nors, seule, moyenne, largeur, teinte, valeur, poils, hasard: A(), leve: leve ?? A.entre(0.0012, 0.0055) * charge, graine: A() * 100, franc, attache: this.attache });
     this.nbCoups++;
     return this;
   }
@@ -268,12 +269,12 @@ export class KitPeinture extends Etabli {
     return this;
   }
 
-  fin(peau = null) {
+  fin(squelette = null) {
     if (this.coups.length) {
       this.lots.set('coups', { geos: [touches(this.coups)], materiau: materiaux().coup, ombre: false, recoit: true, ordre: 0 });
       this.coups = [];
     }
-    super.fin(peau);
+    super.fin(squelette);
     this.cible.userData.coups = (this.cible.userData.coups || 0) + this.nbCoups;
     this.nbCoups = 0;
     return this.cible;
@@ -297,6 +298,7 @@ function touches(coups) {
   const col = [];
   const info = [];
   const index = [];
+  const os = [];
   const cote = V();
   const tan = V();
   const q = V();
@@ -342,6 +344,7 @@ function touches(coups) {
           c.copy(t.teinte).multiplyScalar(ton * (1 - 0.07 * x));
           col.push(c.r, c.g, c.b);
           info.push(t.hasard, t.valeur);
+          if (t.attache) os.push(t.attache);
         }
         if (s > 0) {
           const a = base + s * 2;
@@ -356,5 +359,9 @@ function touches(coups) {
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.setAttribute('aCoup', new THREE.Float32BufferAttribute(info, 2));
   g.setIndex(index);
+  if (os.length) {
+    let i = 0;
+    peser(g, (p) => os[i++](p));
+  }
   return g;
 }

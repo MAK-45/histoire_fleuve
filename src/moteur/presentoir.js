@@ -22,6 +22,8 @@ export function creerPresentoir(style, objet, { focale = 26, socle = true, marge
   const lumieres = style.eclairer(scene, { rayon: rayon * 1.25, vers: [0, taille.y * 0.45, 0], studio: st });
   const camera = new THREE.PerspectiveCamera(focale, 1, 0.02, 60);
   const vue = { az: 0.6, el: 0.32, zoom: 1 };
+  const entier = { centre, large: empreinte, haut: taille.y };
+  let zone = entier;
 
   /** Place la caméra en orbite ; l'objet reste entier quel que soit le format de la case. */
   function cadrer(az = vue.az, el = vue.el, zoom = vue.zoom, aspect = camera.aspect) {
@@ -31,16 +33,21 @@ export function creerPresentoir(style, objet, { focale = 26, socle = true, marge
     camera.aspect = aspect;
     const demiV = (focale * Math.PI) / 360;
     const demiH = Math.atan(Math.tan(demiV) * aspect);
-    const hauteur = (taille.y / 2) * Math.cos(vue.el) + empreinte * Math.sin(Math.abs(vue.el));
-    const d = Math.max(empreinte / Math.tan(demiH), hauteur / Math.tan(demiV)) * marge + Math.min(empreinte, 0.8) * 0.4;
+    const hauteur = (zone.haut / 2) * Math.cos(vue.el) + zone.large * Math.sin(Math.abs(vue.el));
+    const d = Math.max(zone.large / Math.tan(demiH), hauteur / Math.tan(demiV)) * marge + Math.min(zone.large, 0.8) * 0.4;
     camera.position
       .set(Math.sin(vue.az) * Math.cos(vue.el), Math.sin(vue.el), Math.cos(vue.az) * Math.cos(vue.el))
       .multiplyScalar(d / zoom)
-      .add(centre);
-    camera.lookAt(centre);
+      .add(zone.centre);
+    camera.lookAt(zone.centre);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
   }
+  /** Resserre le cadre sur une partie de l'objet : viser({ centre, large, haut }), ou viser() pour tout montrer. */
+  function viser(z = null) {
+    zone = z ? { ...z, centre: z.centre.clone() } : entier;
+    cadrer();
+  }
   cadrer();
-  return { scene, camera, cadrer, vue, objet, base, lumieres, centre, taille, rayon };
+  return { scene, camera, cadrer, viser, vue, objet, base, lumieres, centre, taille, rayon };
 }
