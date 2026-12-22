@@ -5,14 +5,15 @@ import { compterTriangles, liberer } from '../moteur/geo.js';
 import { STYLES } from '../styles/index.js';
 import { ASSETS, construireAsset } from '../assets/registre.js';
 import { classer } from '../assets/recherche.js';
+import { STYLE } from '../histoire/livre.js';
 import { calme, choix, copier, h, memoire, orbite } from './dom.js';
 
-const CATEGORIES = { mobilier: 'Mobilier', embarcation: 'Embarcations', cuisine: 'Cuisine', nature: 'Nature', vehicule: 'Véhicules', decor: 'Décors', effet: 'Effets', accessoire: 'Accessoires' };
+const CATEGORIES = { mobilier: 'Mobilier', embarcation: 'Embarcations', cuisine: 'Cuisine', nature: 'Nature', vehicule: 'Véhicules', architecture: 'Architecture', meteo: 'Météo', effet: 'Effets', accessoire: 'Accessoires' };
 const vignettes = new Map();
 
 export function monter(zone, { etat, suite }) {
   const st = studio();
-  const s = (etat.assets ??= { mots: '', categorie: 'toutes', style: memoire.lire('style') || 'cinema', ouvert: 'canoe' });
+  const s = (etat.assets ??= { mots: '', categorie: 'toutes', style: memoire.lire('style') || STYLE, ouvert: 'canoe' });
   if (ASSETS.has(suite)) s.ouvert = suite;
   const liste = [...ASSETS.values()];
   const categories = [...new Set(liste.map((a) => a.categorie))].sort();
@@ -33,14 +34,15 @@ export function monter(zone, { etat, suite }) {
     h('div.assets', {}, h('div', {}, compte, rayons), detail),
   );
 
+  /** Le style choisi s'il existe pour cet asset ; certains n'ont été modelés que dans le style du livre. */
   const styleDe = (a) => STYLES[a.modeles[s.style] ? s.style : Object.keys(a.modeles)[0]];
 
   function vignette(a, toile) {
     const style = styleDe(a);
     const cle = `${a.id}/${style.id}`;
     if (!vignettes.has(cle)) {
-      const objet = construireAsset(a.id, style);
-      const p = creerPresentoir(style, objet, { studio: st, marge: 1.2 });
+      const objet = construireAsset(a.id, style, a.exemple);
+      const p = creerPresentoir(style, objet, { studio: st, marge: 1.2, fond: a.fond, socle: !a.fond });
       p.cadrer(a.vue?.az ?? 0.6, a.vue?.el ?? 0.3, 1, 4 / 3);
       objet.userData.animer?.(0.4, 0);
       vignettes.set(cle, st.photographier({ scene: p.scene, camera: p.camera, style, w: 400, h: 300 }));
@@ -75,8 +77,8 @@ export function monter(zone, { etat, suite }) {
     fermer();
     const a = ASSETS.get(id);
     const style = styleDe(a);
-    objet = construireAsset(id, style);
-    const p = creerPresentoir(style, objet, { studio: st, marge: 1.16 });
+    objet = construireAsset(id, style, a.exemple);
+    const p = creerPresentoir(style, objet, { studio: st, marge: 1.16, fond: a.fond, socle: !a.fond });
     const vue = { az: a.vue?.az ?? 0.6, el: a.vue?.el ?? 0.3, zoom: 1 };
     const toile = h('canvas', { tabindex: '0', 'aria-label': `${a.nom} en 3D : glisser pour tourner` });
     const main = orbite(toile, vue, { au: () => vueDetail && (vueDetail.sale = true) });
@@ -99,7 +101,7 @@ export function monter(zone, { etat, suite }) {
     detail.replaceChildren(
       h('div.scene', {}, toile),
       h('h2', {}, a.nom),
-      choix({ nom: 'style-asset', legende: 'Style', options: Object.keys(a.modeles).map((k) => [k, STYLES[k].nom]), valeur: style.id, au: (v) => { s.style = v; filtrer(); ouvrir(id); } }),
+      choix({ nom: 'style-asset', legende: 'Style', options: Object.keys(STYLES).filter((k) => a.modeles[k]).map((k) => [k, STYLES[k].nom]), valeur: style.id, au: (v) => { s.style = v; filtrer(); ouvrir(id); } }),
       h('p', {}, a.description),
       h('dl', {}, h('dt', {}, 'Taille réelle'), h('dd', {}, `${m(l)} × ${m(haut)} × ${m(prof)}`), h('dt', {}, 'Poids'), h('dd', {}, `${compterTriangles(objet).toLocaleString('fr-FR')} triangles`), h('dt', {}, 'Points d’ancrage'), h('dd', {}, Object.keys(a.ancres || {}).join(', ') || 'aucun')),
       h('h3', {}, 'Mots-clés'),

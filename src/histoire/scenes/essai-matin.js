@@ -1,6 +1,6 @@
 /** Scène d'essai, hors récit : elle sert à juger si les personnages et les objets peints vont ensemble. */
 import * as THREE from 'three';
-import { creerAdn } from '../../personnages/adn.js';
+import { creerAdn, retoucher } from '../../personnages/adn.js';
 
 // La fenêtre est à gauche ; la pièce se prolonge derrière la caméra pour que le jour n'entre que par là.
 const PIECE = { largeur: 4.4, profondeur: 5.6, hauteur: 2.6, murs: ['fond', 'gauche'], ouverture: { mur: 'gauche', a: 0.85, y: 0.92, l: 1.3, h: 1.35 } };
@@ -9,8 +9,11 @@ const TABLE = [-1.38, 0, -0.12];
 const DESSUS = 0.7655;
 
 /** Personnage d'essai : il n'appartient pas au livre. */
-const MODELE = creerAdn('troupe-116');
-MODELE.tenue = { haut: { piece: 'tshirtLong', couleur: '#c9732f' }, bas: { piece: 'jean', couleur: '#3f5877' }, chaussures: { piece: 'mocassins', couleur: '#4b3527' } };
+const MODELE = retoucher(creerAdn('troupe-116'), {
+  age: 34,
+  taille: 0.62,
+  tenue: { haut: { piece: 'tshirtLong', couleur: '#c9732f' }, bas: { piece: 'jean', couleur: '#3f5877' }, chaussures: { piece: 'mocassins', couleur: '#4b3527' } },
+});
 
 /** Le décor est le même pour tous les plans. */
 function chambre(p) {
@@ -27,15 +30,15 @@ function chambre(p) {
 }
 
 /** Elle est attablée, les deux mains autour de la tasse. */
-async function attablee(p, { regard = [-3.6, 1.35, 0.6], tete = 0.55, expression = 'reverie' } = {}) {
+async function attablee(p, { regard = [-3.6, 1.25, 1.2], tete = 0.8, expression = 'reverie' } = {}) {
   const a = await p.acteur(MODELE, { geste: 'attable', pos: [CHAISE[0], 0, CHAISE[2] + 0.03], assise: 0.545, expression });
   const tasse = new THREE.Group();
   tasse.position.set(CHAISE[0], DESSUS, -0.47);
   p.scene.add(tasse);
-  p.poser('tasse', { dans: tasse, rot: Math.PI * 0.8, ech: 0.92 });
+  p.poser('tasse', { dans: tasse, rot: Math.PI * 0.8, ech: 1.06 });
   a.regarder(regard, { tete });
-  a.saisir('r', { objet: tasse, p: [-0.042, 0.042, 0.004], doigts: [0.42, 0.05, 0.9], paume: [0.9, 0, -0.42], coude: [-0.75, -0.75, -0.3], epaisseur: 0.012 });
-  a.saisir('l', { objet: tasse, p: [0.042, 0.04, 0.004], doigts: [-0.42, 0.05, 0.9], paume: [-0.9, 0, -0.42], coude: [0.75, -0.75, -0.3], epaisseur: 0.012 });
+  a.saisir('r', { objet: tasse, p: [-0.05, 0.034, 0.004], doigts: [0.42, 0.05, 0.9], paume: [0.9, 0, -0.42], coude: [-0.75, -0.75, -0.3], epaisseur: 0.012 });
+  a.saisir('l', { objet: tasse, p: [0.05, 0.032, 0.004], doigts: [-0.42, 0.05, 0.9], paume: [-0.9, 0, -0.42], coude: [0.75, -0.75, -0.3], epaisseur: 0.012 });
   for (const [c, s] of [['l', 1], ['r', -1]]) a.appuyer(c, { point: new THREE.Vector3(CHAISE[0] + s * 0.12, 0, CHAISE[2] + 0.48) });
   return { a, tasse };
 }
@@ -43,6 +46,7 @@ async function attablee(p, { regard = [-3.6, 1.35, 0.6], tete = 0.55, expression
 export default {
   titre: 'Un matin de pluie',
   horsRecit: true,
+  rangs: [['ensemble'], ['moyen', 'visage'], ['mains', 'epaule']],
   plans: [
     {
       id: 'ensemble',
@@ -63,8 +67,8 @@ export default {
       async tourner(p) {
         chambre(p);
         const { tasse } = await attablee(p);
-        p.poser('vapeur', { pos: [tasse.position.x, DESSUS + 0.09, tasse.position.z] });
-        p.cadrer({ de: [-0.66, 1.3, 0.86], vers: [-1.4, 0.99, -0.72], focale: 44, derive: [0.06, 0, 0] });
+        p.poser('vapeur', { pos: [tasse.position.x, DESSUS + 0.1, tasse.position.z] });
+        p.cadrer({ de: [-0.62, 1.34, 0.92], vers: [-1.4, 1.04, -0.72], focale: 44, derive: [0.06, 0, 0] });
       },
     },
     {
@@ -74,8 +78,8 @@ export default {
       alt: 'Son visage de trois quarts, éclairé par la fenêtre.',
       async tourner(p) {
         chambre(p);
-        await attablee(p, { regard: [-2.6, 1.3, 1.1], tete: 0.7 });
-        p.cadrer({ de: [-1.0, 1.27, 0.32], vers: [-1.335, 1.165, -0.85], focale: 88, derive: [0.03, 0.01, 0] });
+        await attablee(p, { regard: [-3.3, 1.12, 2.7], tete: 0.9 });
+        p.cadrer({ de: [-1.36, 1.28, 0.4], vers: [-1.36, 1.235, -0.85], focale: 86, derive: [0.03, 0.01, 0] });
       },
     },
     {
@@ -86,8 +90,8 @@ export default {
       async tourner(p) {
         chambre(p);
         const { tasse } = await attablee(p);
-        p.poser('vapeur', { pos: [tasse.position.x, DESSUS + 0.09, tasse.position.z] });
-        p.cadrer({ de: [-0.92, 1.12, 0.12], vers: [-1.31, 0.84, -0.49], focale: 60, derive: [0.03, 0, 0] });
+        p.poser('vapeur', { pos: [tasse.position.x, DESSUS + 0.1, tasse.position.z] });
+        p.cadrer({ de: [-1.5, 1.08, 0.2], vers: [-1.3, 0.865, -0.5], focale: 62, derive: [0.03, 0, 0] });
       },
     },
     {

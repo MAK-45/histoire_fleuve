@@ -6,8 +6,9 @@ import { borne } from './geo.js';
  * Sert au comparateur de styles, à la bibliothèque et aux captures de contrôle.
  * legende : part de l'image, en bas, laissée libre pour un titre posé par-dessus.
  */
-export function creerPresentoir(style, objet, { focale = 26, socle = true, marge = 1.12, legende = 0, studio: st } = {}) {
+export function creerPresentoir(style, objet, { focale = 26, socle = true, marge = 1.12, legende = 0, fond = null, studio: st } = {}) {
   const scene = new THREE.Scene();
+  if (fond) scene.userData.fond = fond;
   scene.add(objet);
   objet.updateWorldMatrix(true, true);
   const boite = new THREE.Box3().setFromObject(objet);

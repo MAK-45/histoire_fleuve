@@ -70,6 +70,20 @@ export function deformerCreux(p, creux, nom, v) {
   }
 }
 
+const degres = (a, b, x) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+/** Part d'enfance (1 à 8 ans, 0 à 17) et de grand âge (0 à 48 ans, 1 à 78) d'un visage. */
+export const enfance = (age = 30) => 1 - degres(8, 17, age);
+export const grandAge = (age = 30) => degres(48, 78, age);
+
+/** Comme un illustrateur, on appuie un peu l'âge : grands yeux et petit nez d'un enfant, paupières et commissures qui tombent. */
+const APPUIS = [
+  [enfance, { 'yeux.taille': 0.75, 'yeux.enfonces': -0.3, 'nez.longueur': -0.4, 'nez.largeur': -0.4, 'nez.courbe': -0.35, 'nez.narinesLargeur': -0.3, 'bouche.largeur': -0.75, 'bouche.basVolume': -0.2, 'menton.largeur': -0.3, 'menton.hauteur': -0.3, 'menton.os': -0.5, 'sourcils.arcade': -0.5, 'sourcils.hauteur': 0.35, 'tete.rondeurs': 0.25, 'cou.largeur': -0.45 }],
+  [grandAge, { 'yeux.pli': 0.35, 'yeux.poches': 0.45, 'bouche.coins': -0.22, 'bouche.hautVolume': -0.5, 'bouche.basVolume': -0.35, 'joues.creux': 0.3, 'nez.longueur': 0.18, 'oreilles.taille': 0.35 }],
+];
+
 /** Sommets du corps (mètres, pose d'atelier bras à 45°). */
 export function modeler(corps, adn) {
   const p = new Float32Array(corps.sommets);
@@ -91,6 +105,10 @@ export function modeler(corps, adn) {
   }
   for (const [nom, v] of Object.entries(adn.traits || {})) deformerCreux(p, corps.traits, nom, v);
   const { genre = 1, age = 30 } = adn;
+  for (const [part, traits] of APPUIS) {
+    const a = part(age);
+    if (a > 0) for (const [nom, v] of Object.entries(traits)) deformerCreux(p, corps.traits, nom, v * a);
+  }
   const k = lireTable(CROISSANCE[0], age) * (1 - genre) + lireTable(CROISSANCE[1], age) * genre;
   if (k !== 1) for (let i = 0; i < p.length; i++) p[i] *= k;
   return p;

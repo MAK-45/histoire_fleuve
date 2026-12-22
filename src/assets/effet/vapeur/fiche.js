@@ -5,6 +5,7 @@ export default {
   keywords: ['steam', 'vapor', 'smoke', 'hot', 'coffee', 'tea', 'soup', 'cup', 'effect'],
   dimensions: { l: 0.1, h: 0.25, p: 0.1 },
   vue: { az: 0.4, el: 0.1 },
+  fond: ['#5d7577', '#2c3c40'],
   params: {
     hauteur: { defaut: 0.22, role: 'Hauteur atteinte par les volutes' },
     couleur: { defaut: '#c9d3d3', role: 'Couleur des volutes' },

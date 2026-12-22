@@ -91,7 +91,11 @@ function materiau({ coup, decoupe = null }) {
           if (texture2D(uDecoupe, vDecoupe).a < 0.45) discard;
         #endif
         vec3 base = vColor.rgb;
-        float jour = dot(normalize(vN), directionalLights[0].direction);
+        #if NUM_DIR_LIGHTS > 0
+          float jour = dot(normalize(vN), directionalLights[0].direction);
+        #else
+          float jour = 0.3; // scène pas encore éclairée
+        #endif
         #ifdef COUP
           jour += (vCoup.x - 0.5) * 0.3 + vCoup.y;
         #endif

@@ -4,7 +4,8 @@ export default {
   motsCles: ['pièce', 'chambre', 'salon', 'cuisine', 'intérieur', 'maison', 'appartement', 'mur', 'murs', 'sol', 'plancher', 'parquet', 'plinthe', 'décor', 'hôtel', 'auberge'],
   keywords: ['room', 'bedroom', 'living room', 'kitchen', 'interior', 'house', 'apartment', 'wall', 'floor', 'wooden floor', 'baseboard', 'set', 'inn', 'hotel'],
   dimensions: { l: 4.4, h: 2.6, p: 3.6 },
-  vue: { az: 0.5, el: 0.35 },
+  vue: { az: 0.5, el: 0.42 },
+  exemple: { plafond: false, ouverture: { mur: 'gauche', a: 0, y: 0.92, l: 1.3, h: 1.35 } },
   params: {
     largeur: { defaut: 4.4, role: 'Longueur du mur du fond, en mètres' },
     profondeur: { defaut: 3.6, role: 'Longueur des murs de côté, en mètres' },

@@ -29,6 +29,7 @@ export class Studio {
     this.temps = 0;
     this.pause = false;
     this.lent = 0;
+    this.tour = 0;
     this.observateur =
       typeof IntersectionObserver === 'undefined'
         ? null
@@ -97,6 +98,16 @@ export class Studio {
     delete vue.toile.__vue;
   }
 
+  /** Dessine une vue tout de suite, même hors de l'écran : elle a déjà son image quand on y arrive. */
+  montrer(vue) {
+    const cadence = vue.style?.cadence || 60;
+    const t = cadence < 60 ? Math.floor(this.temps * cadence) / cadence : this.temps;
+    vue.maj?.(t, 0);
+    vue.t = t;
+    vue.neuve = true;
+    this.dessiner(vue, t);
+  }
+
   boucle(ms) {
     if (this.vues.size === 0) {
       this.tourne = false;
@@ -109,8 +120,12 @@ export class Studio {
     if (!this.pause) this.temps += dt;
     const debut = performance.now();
     let dessine = 0;
-    for (const vue of this.vues) {
-      if (!vue.visible || !vue.scene || !vue.camera) continue;
+    // Chacune son tour : quand plusieurs scènes lourdes sont à l'écran, elles se partagent les images.
+    const attente = [...this.vues];
+    const depart = this.tour % attente.length;
+    for (const vue of [...attente.slice(depart), ...attente.slice(0, depart)]) {
+      if (!vue.visible || vue.suspendue || !vue.scene || !vue.camera) continue;
+      if (dessine && performance.now() - debut > 14) break;
       // Cadence par style : la pâte à modeler avance par saccades de 12 images par seconde.
       const cadence = vue.style?.cadence || 60;
       const tic = Math.floor(this.temps * cadence);
@@ -124,6 +139,7 @@ export class Studio {
       vue.sale = false;
       this.dessiner(vue, t);
       dessine++;
+      this.tour = attente.indexOf(vue) + 1;
     }
     // Téléphone ou GPU modeste : on baisse la définition plutôt que la fluidité.
     if (dessine && !this.pause) {

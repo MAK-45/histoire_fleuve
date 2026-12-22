@@ -11,6 +11,7 @@ import { FAMILLES_GESTES } from '../personnages/gestes.js';
 import { POSES } from '../personnages/poses.js';
 import { EXPRESSIONS } from '../personnages/visage.js';
 import { PERSONNAGES } from '../histoire/personnages.js';
+import { STYLE } from '../histoire/livre.js';
 import { calme, choix, copier, curseur, h, memoire, nuancier, orbite } from './dom.js';
 
 const CHAMPS = {
@@ -21,14 +22,15 @@ const CHAMPS = {
   tenue: ['tenue'],
 };
 const OCCASIONS = { quotidien: 'Quotidien', ville: 'Ville', voyage: 'Voyage', soiree: 'Soirée', sport: 'Sport', chantier: 'Chantier' };
-const NOMS_EXPRESSIONS = { neutre: 'Neutre', sourire: 'Sourire', rire: 'Rire', tristesse: 'Tristesse', colere: 'Colère', peur: 'Peur', surprise: 'Surprise', degout: 'Dégoût', mefiance: 'Méfiance', effort: 'Effort', douleur: 'Douleur', fatigue: 'Fatigue', concentration: 'Concentration', sommeil: 'Sommeil' };
+const NOMS_EXPRESSIONS = { neutre: 'Neutre', sourire: 'Sourire', rire: 'Rire', tristesse: 'Tristesse', colere: 'Colère', peur: 'Peur', surprise: 'Surprise', degout: 'Dégoût', mefiance: 'Méfiance', effort: 'Effort', douleur: 'Douleur', fatigue: 'Fatigue', concentration: 'Concentration', reverie: 'Rêverie', sommeil: 'Sommeil' };
 const CADRES = { visage: 'Visage', buste: 'Buste', pied: 'En pied' };
 const PLACES = { haut: 'Haut', bas: 'Bas', chaussures: 'Chaussures', couvreChef: 'Chapeau' };
-const FOND = ['#8f9a9c', '#3a4649'];
+/** Fond d'atelier, du vert d'eau au bleu sourd : il fait ressortir toutes les carnations. */
+const FOND = ['#9cb9b2', '#3f5d5f'];
 
 export async function monter(zone, { etat, encore }) {
   const st = studio();
-  const style = { ...STYLES.cinema, fond: FOND };
+  const style = { ...STYLES[STYLE], fond: FOND };
   const s = (etat.perso ??= { graine: memoire.lire('graine') || 'lomira-482', relances: {}, verrous: {}, genre: null, tranche: null, adn: memoire.lire('adn'), onglet: 'silhouette', cadre: 'pied', geste: 'debout', expression: 'neutre', os: false, regard: true, planche: 1 });
   if (!s.adn || verifierAdn(s.adn).length) s.adn = creerAdn(s.graine);
   const passe = [];
@@ -98,7 +100,7 @@ export async function monter(zone, { etat, encore }) {
   const phrase = h('p.portrait');
   async function rebatir() {
     const moi = ++tour;
-    const neuf = await creerPersonnage(s.adn, { geste: s.geste });
+    const neuf = await creerPersonnage(s.adn, { geste: s.geste, style: STYLE });
     if (moi !== tour || !encore()) {
       neuf.detruire();
       return;
@@ -332,7 +334,7 @@ export async function monter(zone, { etat, encore }) {
     }
   }
   async function portrait(adn) {
-    const p = await creerPersonnage(adn);
+    const p = await creerPersonnage(adn, { style: STYLE });
     const sc = new THREE.Scene();
     sc.add(p.objet);
     const oeil = p.sq.joints.eye_l.y - p.sq.sol;

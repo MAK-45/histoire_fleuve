@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /**
- * Photographie assets et personnages pour contrôler leur rendu sans ouvrir la page.
+ * Photographie assets, personnages et scènes, pour juger un rendu sans ouvrir la page.
  *
- *   npm run capture -- --asset chaise --style encre --angles 4
- *   npm run capture -- --asset chaise,table --style tous --sortie captures/planche.png
- *   npm run capture -- --perso lomira-482,sato-101 --style encre --cadre tete --expression sourire
+ *   npm run capture -- --asset chaise --angles 4
+ *   npm run capture -- --asset chaise,table --style tous
+ *   npm run capture -- --perso lomira-482,sato-101 --cadre visage --expression sourire
+ *   npm run capture -- --scene essai-matin                    (tous les plans)
+ *   npm run capture -- --scene essai-matin --plan ensemble --t 0,1,2,3
  *
- * Options : --asset a,b  --perso graine,graine  --style a,b|tous  --angles n  --az r  --el r  --zoom z
- *           --pose p,p  --expression e,e  --cadre tete|buste|pied  --taille 640x480  --colonnes n
- *           --t secondes  --sortie fichier.png
+ * --asset a,b  --perso graine|id,…  --scene id  --plan p,p  --style s,s|tous  --angles n  --az r  --el r  --zoom z
+ * --age n,n  --geste g,g  --expression e,e  --cadre visage|buste|pied  --t secondes,…  --taille 900x600  --colonnes n  --sortie f.png
  */
 import { createServer } from 'vite';
 import { writeFile, mkdir } from 'node:fs/promises';
@@ -19,68 +20,63 @@ import { execSync } from 'node:child_process';
 const args = {};
 for (let i = 2; i < process.argv.length; i++) {
   const m = process.argv[i].match(/^--([\w-]+)(?:=(.*))?$/);
-  if (m) args[m[1]] = m[2] ?? (process.argv[i + 1]?.startsWith('--') ? true : process.argv[++i] ?? true);
+  if (m) args[m[1]] = m[2] ?? (process.argv[i + 1]?.startsWith('--') ? true : (process.argv[++i] ?? true));
 }
+const liste = (v, tous = []) => (!v || v === true || v === 'tous' ? tous : String(v).split(','));
 
 function chargerPlaywright() {
   const require = createRequire(import.meta.url);
   try {
     return require('playwright');
   } catch {
-    const racine = execSync('npm root -g').toString().trim();
-    return require(`${racine}/playwright`);
+    return require(`${execSync('npm root -g').toString().trim()}/playwright`);
   }
 }
 
 const { chromium } = chargerPlaywright();
-const serveur = await createServer({ server: { port: 0 }, logLevel: 'error' });
+const serveur = await createServer({ server: { port: 0, hmr: false }, logLevel: 'error' });
 await serveur.listen();
-const base = serveur.resolvedUrls.local[0];
-const navigateur = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const navigateur = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let code = 0;
 try {
   const page = await navigateur.newPage();
-  const erreurs = [];
+  const erreurs = new Set();
   page.on('console', (m) => {
     // Les avis « GPU stall » viennent de la capture elle-même, pas du projet.
-    if (['error', 'warning'].includes(m.type()) && !m.text().includes('GPU stall')) erreurs.push(m.text().slice(0, 1500));
+    if (['error', 'warning'].includes(m.type()) && !m.text().includes('GPU stall')) erreurs.add(m.text().slice(0, 1500));
   });
-  page.on('pageerror', (e) => erreurs.push(String(e.stack || e).slice(0, 1500)));
-  await page.goto(`${base}banc.html`);
+  page.on('pageerror', (e) => erreurs.add(String(e.stack || e).slice(0, 1500)));
+  await page.goto(`${serveur.resolvedUrls.local[0]}banc.html`);
   await page.waitForSelector('html[data-pret="oui"]', { timeout: 60000, state: 'attached' }).catch(() => {
-    throw new Error(`Le banc ne démarre pas.\n${erreurs.join('\n')}`);
+    throw new Error(`Le banc ne démarre pas.\n${[...erreurs].join('\n')}`);
   });
-  const { styles, assets } = await page.evaluate(() => ({ styles: window.banc.styles, assets: window.banc.assets }));
-  const liste = (v, tous) => (!v || v === 'tous' || v === true ? tous : String(v).split(','));
-  const [w, h] = String(args.taille || '640x480').split('x').map(Number);
+  const connus = await page.evaluate(() => ({ styles: window.banc.styles, assets: window.banc.assets, scenes: window.banc.scenes }));
+  const temps = liste(args.t, [args.scene ? '0.5' : '0']).map(Number);
   const angles = Number(args.angles || 1);
+  const tour = Array.from({ length: angles }, (_, a) => Number(args.az ?? 0) + (a * Math.PI * 2) / angles);
+  const optionnel = Object.fromEntries(['el', 'zoom'].filter((k) => args[k] !== undefined).map((k) => [k, Number(args[k])]));
   const demandes = [];
-  const sujets = args.perso
-    ? String(args.perso).split(',').flatMap((perso) => liste(args.pose || 'debout', []).flatMap((pose) => liste(args.expression || 'neutre', []).map((expression) => ({ perso, pose, expression, cadre: args.cadre }))))
-    : liste(args.asset, assets).map((asset) => ({ asset }));
-  for (const sujet of sujets) {
-    for (const style of liste(args.style, styles)) {
-      for (let a = 0; a < angles; a++) {
-        demandes.push({
-          ...sujet,
-          style,
-          az: Number(args.az ?? 0.6) + (a * Math.PI * 2) / angles,
-          el: Number(args.el ?? 0.32),
-          zoom: Number(args.zoom ?? 1),
-          t: Number(args.t ?? 0),
-        });
-      }
-    }
+  if (args.scene) {
+    for (const scene of liste(args.scene, connus.scenes))
+      for (const plan of liste(args.plan, await page.evaluate((id) => window.banc.plans(id), scene))) for (const t of temps) demandes.push({ scene, plan, t });
+  } else if (args.perso) {
+    for (const perso of liste(args.perso))
+      for (const geste of liste(args.geste, ['debout']))
+        for (const expression of liste(args.expression, [null]))
+          for (const age of liste(args.age, [null]).map(Number)) for (const az of tour) for (const t of temps) demandes.push({ perso, age, geste, expression, cadre: args.cadre || 'pied', az, t, ...optionnel });
+  } else {
+    for (const asset of liste(args.asset, connus.assets)) for (const style of liste(args.style, args.style === 'tous' ? connus.styles : ['peinture'])) for (const az of tour) for (const t of temps) demandes.push({ asset, style, az, t, ...optionnel });
   }
-  const colonnes = Number(args.colonnes || (angles > 1 ? angles : Math.min(3, demandes.length)));
+  const [w, h] = String(args.taille || (args.scene ? '900x600' : args.perso ? '520x680' : '640x480')).split('x').map(Number);
+  const colonnes = Number(args.colonnes || (angles > 1 ? angles : args.scene ? 2 : 3));
   const { image, infos } = await page.evaluate((o) => window.banc.planche(o), { demandes, colonnes, w, h });
   const sortie = resolve(String(args.sortie || 'captures/planche.png'));
   await mkdir(dirname(sortie), { recursive: true });
   await writeFile(sortie, Buffer.from(image.split(',')[1], 'base64'));
-  for (const i of infos) console.log(`${i.asset || i.perso} / ${i.style} : ${i.triangles} triangles, ${i.pieces} pièces`);
+  for (const i of infos) console.log(`${i.titre} (${i.triangles} triangles)`);
   console.log(`Image : ${sortie}`);
-  if (erreurs.length) {
-    console.error(`\n${erreurs.length} message(s) du navigateur :\n${[...new Set(erreurs)].join('\n')}`);
+  if (erreurs.size) {
+    console.error(`\nMessages du navigateur :\n${[...erreurs].join('\n')}`);
     code = 1;
   }
 } catch (e) {

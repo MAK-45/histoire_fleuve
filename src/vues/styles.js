@@ -12,7 +12,7 @@ const OBJETS = ['chaise', 'table', 'lit', 'canoe', 'pagaie', 'tasse'];
 
 export function monter(zone, { etat }) {
   const st = studio();
-  const s = (etat.styles ??= { objet: 'chaise', style: memoire.lire('style') || 'cinema', fil: false });
+  const s = (etat.styles ??= { objet: 'chaise', style: memoire.lire('style') || 'peinture', fil: false });
   const vue = { az: 0.6, el: 0.3, zoom: 1 };
   const cases = new Map();
   let depart = null;

@@ -5,6 +5,7 @@ export default {
   keywords: ['rain', 'shower', 'raining', 'storm', 'drops', 'wet', 'weather', 'drizzle', 'effect'],
   dimensions: { l: 6, h: 4, p: 6 },
   vue: { az: 0.3, el: 0.1 },
+  fond: ['#6d8290', '#33434f'],
   params: {
     zone: { defaut: [6, 6], role: 'Largeur et profondeur couvertes, en mètres' },
     hauteur: { defaut: 4, role: 'Hauteur de chute' },
