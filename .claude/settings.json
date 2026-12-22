@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm ci)",
+      "Bash(npm test *)",
+      "Bash(npm run dev *)",
+      "Bash(npm run build *)",
+      "Bash(npm run livre *)",
+      "Bash(npm run preview *)",
+      "Bash(npm run assets *)",
+      "Bash(npm run index *)",
+      "Bash(npm run capture *)",
+      "Bash(npm run parcours *)",
+      "Bash(npm run format *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Bash(git *)",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/scripts/garde-git.mjs"],
+            "timeout": 30,
+            "statusMessage": "Recherche de passages du livre avant l'envoi"
+          }
+        ]
+      }
+    ]
+  }
+}

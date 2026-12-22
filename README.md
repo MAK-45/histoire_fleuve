@@ -1,48 +1,104 @@
 # Histoire fleuve
 
-Livre illustré en français, en pixel art animé avec Three.js. Deux pages de démonstration montrent une route au crépuscule puis une averse. Elles disparaissent dès que `src/pages.json` contient une page du livre. Aucun passage du livre n’est encore intégré.
+Un roman qui se lit comme une bande dessinée animée. Chaque page du livre devient une planche ; chaque case est une scène 3D, filmée avec son propre angle de caméra et dessinée à l'encre par le navigateur avec Three.js. Rien n'est une image toute faite : la pluie tombe, le décor défile, les personnages respirent.
 
-## Lancer le projet
+Pages illustrées : 7, 8 et 9, en 115 cases. Bibliothèque : 63 assets réutilisables, dont 13 personnages.
 
-Utiliser Node.js 24 et npm. Exécuter depuis la racine du dépôt.
+## Lire le livre
+
+**Le plus simple.** Ouvrir le fichier HTML livré avec la session, `dist/livre/index.html`. Il contient tout et marche sans installation ni connexion.
+
+**Depuis le projet.** Node.js 22.12 ou plus récent :
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Ouvrir l’adresse indiquée par Vite. WebGL 2 est nécessaire aux illustrations. Utiliser les flèches du clavier ou les boutons pour tourner les pages. Pause arrête l’animation. La préférence système de réduction des mouvements est respectée.
+Le texte du livre n'est pas dans ce dépôt, qui est public. Le placer dans `sources/texte/` (`p007.md`, `p008.md`, …). Sans lui, chaque case affiche une description de l'image.
 
-L’onglet Assets permet de rechercher par nom, identifiant, catégorie ou mots-clés français et anglais. Essayer « foret » ou « voiture ». Les boutons du personnage témoin permettent de comparer ses tenues.
+| Dans la page | Effet |
+| --- | --- |
+| ← → | page précédente ou suivante, case en mode cinéma |
+| « Lire case par case » | plein écran, lecture automatique, tour libre autour de la scène (touche E) |
+| « Figer » | arrête toutes les animations |
+| « Assets » | bibliothèque : recherche, variantes, aperçu à faire tourner |
 
-## Ajouter des pages avec Codex
+La page retient où la lecture s'est arrêtée. Elle respecte le réglage « réduire les animations » du système.
 
-Fournir les pages dans l’ordre avec leur numéro, si possible le titre du chapitre et les éventuelles références visuelles. Préciser si le texte doit être repris ou adapté. Codex suit [AGENTS.md](AGENTS.md). L’intégration se fait dans le dépôt. La liseuse ne traite pas de fichiers envoyés depuis le navigateur.
+## Continuer l'histoire avec Claude Code
 
-Exemple de structure pour une page fictive dans le tableau de `src/pages.json` (les deux variantes du témoin sont réservées aux essais).
+Ouvrir le projet dans Claude Code sur la branche `Claude_work`, puis envoyer les photos :
 
-```json
-{
-  "source": "Essai, p. 1",
-  "chapter": "Essai",
-  "title": "Au bord du lac",
-  "text": "Elle attendait sous la pluie.",
-  "alt": "Une voyageuse en bleu attend devant un lac.",
-  "assets": ["sky", "lake", {"id":"walker","variant":"blue"}, "rain"]
-}
+> Voici les pages 10 à 12.
+
+Claude lit le lot, comprend la scène, cherche les assets existants, crée ceux qui manquent, monte les cases, regarde le résultat et met à jour le journal de continuité.
+
+Pour une retouche, donner le numéro de la case. Il s'affiche au survol de l'image et en mode cinéma :
+
+> p007-12 : plus près du visage, et il devrait avoir l'air soulagé.
+
+| Commande | Usage |
+| --- | --- |
+| `/integrer-pages 10-12` | nouvelles pages, de la photo à la planche |
+| `/creer-asset un phare` | nouvel objet, décor ou effet |
+| `/personnage le héros, tenue de voyage` | nouveau personnage ou évolution |
+| `/verifier-planches p010` | contrôle des images et de la page |
+
+## La bibliothèque d'assets
+
+Chaque asset est une fonction Three.js avec une fiche : nom, description, mots-clés français et anglais, options, gestes, cases où il apparaît. Trois façons de le retrouver :
+
+```sh
+npm run assets -- "il pleut"        # tolère accents, pluriels et fautes de frappe
+npm run assets -- --categorie effet
+npm run assets -- --fiche voiture
 ```
 
-## Bibliothèque et continuité
+- l'onglet « Assets » de la page, avec la même recherche ;
+- le fichier [src/catalog.json](src/catalog.json), lisible par n'importe quel LLM.
 
-- [Catalogue JSON](src/catalog.json) — index consultable par un agent, par exemple avec `rg -i 'forêt|pin|forest' src/catalog.json`. Chaque id correspond à une fabrique de [src/assets.js](src/assets.js).
-- [Personnages](src/characters.json) — identité, source et variantes. Le champ character de l’asset pointe vers la fiche. Chaque variante dispose d’une source. Conserver les anciennes versions.
-- [Journal](CONTINUITE.md) — contexte des passages et points à confirmer.
-- [Moteur](src/main.js) — caméra orthographique, scène de 480 × 180 pixels, cache de modèles et aperçus. Les coordonnées commencent en haut à gauche. Un z élevé rapproche un élément du lecteur. Chaque id ou variante est utilisable une fois par scène. Grouper les répétitions dans sa fabrique.
+Les personnages ont en plus une fiche dans [src/characters.json](src/characters.json). Leurs changements de tenue ou d'âge sont des variantes : les scènes passées ne bougent pas.
 
-## Contrôles
+## Commandes
 
-`npm test` vérifie les références des pages, le catalogue et la construction des modèles. `npm run build` produit le site statique dans dist. Utiliser `npm run preview` pour contrôler cette version. Les fichiers sources privés peuvent être conservés dans le dossier ignoré sources/. Tout texte intégré aux pages sera lisible dans le site compilé.
+| Commande | Rôle |
+| --- | --- |
+| `npm run dev` | page en développement |
+| `npm test` | contrôle du catalogue, des personnages, de chaque case et de la recherche |
+| `npm run parcours` | un lecteur simulé dans un vrai navigateur |
+| `npm run capture -- p007` | planche-contact des cases, en PNG |
+| `npm run index` | met à jour la liste des cases où chaque asset apparaît |
+| `npm run build` | site statique dans `dist/` |
+| `npm run livre` | le livre en un seul fichier, `dist/livre/index.html` |
 
-## Compétences Codex
+`capture` et `parcours` demandent Playwright. Il est déjà présent dans les sessions Claude Code en ligne. Ailleurs : `npm install --no-save playwright && npx playwright install chromium`.
 
-13 compétences de [CloudAI-X/threejs-skills](https://github.com/cloudai-x/threejs-skills/tree/0e181866f095b5f06d005133876e926515390d95) sont intégrées dans .agents/skills sous [licence MIT](.agents/THREEJS-LICENSE). Elles sont disponibles au niveau du dépôt. Aucune installation globale n’est nécessaire.
+## Organisation
+
+```
+src/pages/        les cases, en données : décor, caméra, jeu, description
+src/pages.json    sommaire, titre, couverture
+src/plateaux/     décors de tournage et actions des acteurs
+src/assets/       fabriques 3D (personnages, créatures, objets, décors, effets)
+src/moteur/       rendu encré, sculpture, caméras, particules
+src/livre/        la page web : planches, cinéma, bibliothèque
+scripts/          recherche, captures, index, contrôles
+tests/            tests automatiques
+sources/          texte et photos du livre, jamais envoyés sur GitHub
+CONTINUITE.md     faits du récit, choix visuels, questions ouvertes
+CLAUDE.md         consignes de Claude Code, qui reprennent AGENTS.md
+.claude/          compétences, règles, relecteur, garde-fou
+```
+
+Le format d'une case est décrit dans [plan.md](.claude/skills/integrer-pages/reference/plan.md).
+
+## Le texte reste privé
+
+`sources/`, `captures/` et `dist/` sont ignorés par git. Avant chaque commit ou envoi fait par Claude, un contrôle cherche des passages du livre dans les fichiers et les commits, et refuse l'opération s'il en trouve. À la main : `node scripts/verifier-textes.mjs`.
+
+Le site construit contient le texte : ne pas mettre `dist/` en ligne sans en avoir le droit.
+
+## Licences
+
+Three.js : MIT. Polices Jost et EB Garamond : SIL Open Font License. Compétences Three.js de `.agents/skills`, issues de [CloudAI-X/threejs-skills](https://github.com/cloudai-x/threejs-skills/tree/0e181866f095b5f06d005133876e926515390d95) : [MIT](.agents/THREEJS-LICENSE).
