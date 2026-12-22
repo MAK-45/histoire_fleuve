@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -39,6 +40,15 @@ test('un gros envoi se partage, et la page part avec le dernier', () => {
     ['c', 'index.html'],
   ]);
   assert.deepEqual(grouper(['index.html', 'a', 'b'], taille, { fichiers: 2, octets: 99 }), [['a', 'b'], ['index.html']]);
+});
+
+test('une copie neuve du dépôt a tout le code : Git n’écarte aucun fichier utile', () => {
+  const ecartes = execFileSync('git', ['ls-files', '-oi', '--exclude-standard', 'src', 'scripts', 'tests', 'docs', 'public', '.claude'], { cwd: RACINE, encoding: 'utf8' });
+  const voulus = /(^|\/)(__pycache__|\.DS_Store|Thumbs\.db)(\/|$)|^\.claude\/settings\.local\.json$/;
+  assert.deepEqual(
+    ecartes.split('\n').filter((f) => f && !voulus.test(f)),
+    [],
+  );
 });
 
 // Une procédure qui cite une commande ou un fichier disparu fait perdre du temps à toutes les sessions suivantes.

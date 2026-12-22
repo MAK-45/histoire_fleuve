@@ -140,4 +140,5 @@ async function lancer() {
   dire('', 'Le texte et les affiches des autres scènes sont dans la page privée de l’auteur et y restent : ne pas les refaire.');
 }
 
+process.stdout.on('error', () => {}); // une lecture coupée (« | head ») n'est pas une panne
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) await lancer().catch((e) => console.log(`L’état du livre ne se lit pas en entier : ${e.message}`));

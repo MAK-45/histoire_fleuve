@@ -1,6 +1,6 @@
 # Dépendances et builds
-node_modules/
-dist/
+/node_modules/
+/dist/
 *.local
 
 # Secrets
@@ -16,11 +16,11 @@ CLAUDE.local.md
 Thumbs.db
 
 # Captures de contrôle
-captures/
+/captures/
 __pycache__/
 
-# Pages du livre : jamais sur Git sans accord (dépôt public)
-livre/
+# Pages du livre : jamais sur Git sans accord (dépôt public). La barre du début compte : l'asset « livre » doit être suivi
+/livre/
 
-# Affiches de la lecture au téléphone : fabriquées par « npm run affiches », certaines montrent le texte du livre
-affiches/
+# Affiches de la lecture au téléphone : fabriquées par « npm run affiches », jointes à la page privée
+/affiches/
