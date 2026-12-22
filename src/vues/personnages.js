@@ -82,6 +82,8 @@ export async function monter(zone, { etat, encore }) {
   let os = null;
   const vue = { az: 0.35, el: 0.04, zoom: 1 };
   const visee = { centre: new THREE.Vector3(0, 0.9, 0), haut: 1.9 };
+  /** Pixels occupés par les boutons du haut et par la phrase du bas : le personnage se tient entre les deux. */
+  const marges = { haut: 66, bas: 70 };
   scene.add(style.socle(0.9));
   orbite(toile, vue, { au: () => (vueStudio.sale = true) });
 
@@ -99,7 +101,7 @@ export async function monter(zone, { etat, encore }) {
     const p = new THREE.Vector3().setFromMatrixPosition(tete.matrixWorld);
     if (s.cadre === 'visage') return { centre: new THREE.Vector3(p.x, p.y + H * 0.012, p.z), haut: H * 0.215 };
     if (s.cadre === 'buste') return { centre: new THREE.Vector3(p.x, p.y - H * 0.1, p.z), haut: H * 0.47 };
-    return { centre: new THREE.Vector3(p.x * 0.5, Math.max(p.y + H * 0.1, H * 0.5) / 2, p.z * 0.5), haut: Math.max(p.y + H * 0.17, H * 0.75) * 1.1 };
+    return { centre: new THREE.Vector3(p.x * 0.5, Math.max(p.y + H * 0.1, H * 0.5) / 2, p.z * 0.5), haut: Math.max(p.y + H * 0.17, H * 0.75) * 1.03 };
   }
 
   const vueStudio = st.ajouter({
@@ -115,9 +117,11 @@ export async function monter(zone, { etat, encore }) {
       const f = dt > 0 ? 1 - Math.exp(-dt * 5) : 1;
       visee.centre.lerp(b.centre, f);
       visee.haut += (b.haut - visee.haut) * f;
-      const aspect = toile.clientWidth / Math.max(1, toile.clientHeight);
+      const [l, haut] = [toile.clientWidth, Math.max(1, toile.clientHeight)];
+      const libre = Math.max(0.4, (haut - marges.haut - marges.bas) / haut);
       const large = s.cadre === 'pied' ? 0.62 : 0.8;
-      const d = Math.max(visee.haut, (visee.haut * large) / aspect) / (2 * Math.tan((camera.fov * Math.PI) / 360)) / vue.zoom;
+      const d = Math.max(visee.haut / libre, (visee.haut * large * haut) / l) / (2 * Math.tan((camera.fov * Math.PI) / 360)) / vue.zoom;
+      camera.setViewOffset(l, haut, 0, (marges.bas - marges.haut) / 2, l, haut);
       camera.position
         .set(Math.sin(vue.az) * Math.cos(vue.el), Math.sin(vue.el), Math.cos(vue.az) * Math.cos(vue.el))
         .multiplyScalar(d + 0.08)
@@ -131,6 +135,11 @@ export async function monter(zone, { etat, encore }) {
   // ---------------------------------------------------------------- construction
   let tour = 0;
   const phrase = h('p.portrait');
+  const mesurer = new ResizeObserver(() => {
+    marges.bas = Math.max(20, phrase.offsetHeight - 44);
+    vueStudio.sale = true;
+  });
+  mesurer.observe(phrase);
   async function rebatir() {
     const moi = ++tour;
     const neuf = await creerPersonnage(s.adn, { geste: s.geste, style: STYLE });
@@ -768,6 +777,7 @@ export async function monter(zone, { etat, encore }) {
     serie++;
     tour++;
     clearTimeout(attente);
+    mesurer.disconnect();
     st.retirer(vueStudio);
     perso?.detruire();
     os?.dispose();

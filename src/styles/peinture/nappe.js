@@ -347,9 +347,15 @@ export class Nappe {
    * Géométrie des touches sur une forme donnée.
    * p, n : positions et normales des sommets ; teinte(coup) : couleur ; garder(coup) : faux pour ne pas le peindre ;
    * incliner(coup, normale) : retouche la normale qui éclaire la touche (plis d'un tissu) ;
-   * poil : { longueur, chute } en mètres, pour des touches qui se décollent vers la pointe (barbe).
+   * poil : { longueur, chute } en mètres, pour des touches qui se décollent vers la pointe (barbe) ;
+   * caches : sommets recouverts (un par sommet de la surface) ; la touche s'arrête là où elle passe dessous.
    */
-  geometrie({ p, n, teinte, garder = null, incliner = null, poil = null }) {
+  geometrie({ p, n, teinte, garder = null, incliner = null, poil = null, caches = null }) {
+    const dessous = (i) => {
+      const q = i * 3;
+      const [a, b, c] = [this.poids[q], this.poids[q + 1], this.poids[q + 2]];
+      return caches[this.coin[q + (a >= b && a >= c ? 0 : b >= c ? 1 : 2)]];
+    };
     const choisis = [];
     let nv = 0;
     let ni = 0;
@@ -364,14 +370,20 @@ export class Nappe {
     if (!nv) return null;
     const col = new Float32Array(nv * 3);
     const info = new Float32Array(nv * 3);
-    const index = new Uint32Array(ni);
+    let index = new Uint32Array(ni);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nv * 3), 3));
     g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nv * 3), 3));
     let j = 0;
     for (const { c, couleur, v } of choisis) {
       const d = v - c.v0;
-      for (let i = c.i0; i < c.i1; i++) index[j++] = this.index[i] + d;
+      for (let i = c.i0; i < c.i1; i += 3) {
+        const [x, y, z] = [this.index[i], this.index[i + 1], this.index[i + 2]];
+        if (caches && dessous(x) && dessous(y) && dessous(z)) continue;
+        index[j++] = x + d;
+        index[j++] = y + d;
+        index[j++] = z + d;
+      }
       const valeur = c.valeur;
       const amplitude = Math.min(0.0012, c.leve * 0.3);
       for (let i = c.v0; i < c.v1; i++) {
@@ -385,6 +397,7 @@ export class Nappe {
         info[k + 2] = amplitude;
       }
     }
+    if (j < ni) index = index.slice(0, j);
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     g.setAttribute('aCoup', new THREE.BufferAttribute(info, 3));
     if (this.os) {

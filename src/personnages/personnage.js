@@ -241,8 +241,8 @@ export class Personnage {
       const [a, b] = [entree[Math.floor(s) % n], entree[Math.ceil(s) % n]];
       const f = s - Math.floor(s);
       const [r, y] = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
-      if (q[i + 1] > y + 0.004) caches[i / 3] = 1;
-      const t = THREE.MathUtils.smoothstep(q[i + 1], y - 0.028, y - 0.001);
+      if (q[i + 1] > y) caches[i / 3] = 1;
+      const t = THREE.MathUtils.smoothstep(q[i + 1], y - 0.034, y - 0.009);
       const l = Math.hypot(q[i], q[i + 2] - cz) || 1e-6;
       const k = 1 + (Math.min(1, (r - 0.003) / l) - 1) * t;
       q[i] *= k;

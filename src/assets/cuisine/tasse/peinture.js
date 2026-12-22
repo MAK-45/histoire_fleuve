@@ -9,7 +9,8 @@ export default function tassePeinture(k) {
         p.set(Math.cos(a) * r, y0 + (y1 - y0) * v, Math.sin(a) * r);
       },
       couleur,
-      { largeur: 0.02, longueur: 0.15, boucle: true, inverser: true, charge: 0.28, pas: 0.012, varie: 0.6, ...o },
+      // Touches courtes et courbes finement découpées : la lumière tourne autour de la tasse, même vue de tout près.
+      { largeur: 0.018, longueur: 0.062, boucle: true, inverser: true, charge: 0.28, pas: 0.0045, poils: 6, varie: 0.6, ...o },
     );
   k.tige(
     [

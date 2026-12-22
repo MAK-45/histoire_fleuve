@@ -589,8 +589,9 @@ pre {
 .portrait {
   position: absolute;
   inset: auto 0 0;
-  padding: 40px 20px 18px;
-  max-width: 62ch;
+  padding: 56px max(20px, 100% - 62ch) 18px 20px;
+  /* Le sol peint est clair : un voile garde la phrase lisible. */
+  background: linear-gradient(rgb(22 48 50 / 0), rgb(22 48 50 / 0.82) 62%);
   color: #fff;
   font: 19px/1.4 var(--titre);
   text-wrap: pretty;
@@ -815,6 +816,13 @@ summary {
   .perso {
     grid-template-columns: minmax(0, 1fr) 340px;
   }
+  .graine {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .graine label {
+    position: absolute;
+    clip-path: inset(50%);
+  }
   .assets {
     grid-template-columns: minmax(0, 1fr) minmax(300px, 46%);
   }
@@ -874,13 +882,6 @@ summary {
   }
   .reglages {
     border-left: 0;
-  }
-  .graine {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-  }
-  .graine label {
-    position: absolute;
-    clip-path: inset(50%);
   }
   .onglet {
     overflow: visible;

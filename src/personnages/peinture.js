@@ -928,7 +928,7 @@ async function peindreCheveux(perso, { coupe, piece, q, retoucher }) {
   const gt = nappe.geometrie({
     p: qf,
     n,
-    garder: caches && ((x) => !caches[S.tri[x.centre.t * 3]]),
+    caches,
     teinte: (x) => {
       uvDe(S, x.centre, uv);
       return varier(new THREE.Color().copy(lire(uv[0], uv[1], x.hasard)), x, 0.9);
