@@ -7,17 +7,9 @@
  */
 import { preview } from 'vite';
 import { mkdir } from 'node:fs/promises';
-import { createRequire } from 'node:module';
-import { execSync } from 'node:child_process';
+import { ouvrirNavigateur } from './navigateur.js';
 
 const seule = process.argv.includes('--vue') ? process.argv[process.argv.indexOf('--vue') + 1] : null;
-const require = createRequire(import.meta.url);
-let playwright;
-try {
-  playwright = require('playwright');
-} catch {
-  playwright = require(`${execSync('npm root -g').toString().trim()}/playwright`);
-}
 
 /** Garde la carte graphique de la page sous la main, ou la refuse comme le ferait un appareil sans 3D. */
 const tenirCarte = (refuser) => {
@@ -79,6 +71,50 @@ const RUBRIQUES = {
       if (cases < 1 || vides) return `sans 3D, ${vides} cases sur ${cases} n’ont pas de texte`;
     },
   },
+  telephone: {
+    attendre: '.tel-propositions a',
+    async essayer(page) {
+      const directes = () => page.locator('.tel-image').evaluateAll((l) => l.flatMap((e, i) => (e.hasAttribute('data-direct') ? [i] : [])));
+      const enCours = () => [...document.querySelectorAll('.tel-fil i')].findIndex((e) => e.hasAttribute('data-ici'));
+      const vivante = (fn) => page.waitForFunction(`document.querySelectorAll('.tel-image')[(${fn})()]?.hasAttribute('data-direct')`, null, { timeout: 60000 });
+      const noms = await page.locator('.tel-propositions strong').allTextContents();
+      for (const [i, nom] of noms.entries()) {
+        await page.locator('.tel-propositions a').nth(i).click();
+        await page.waitForSelector('.tel-ruban > *');
+        await vivante(enCours);
+        await page.evaluate(() => {
+          const r = document.querySelector('.tel-ruban');
+          r.scrollTop = r.clientHeight * 3;
+        });
+        await page.waitForFunction(`(${enCours})() > 1`);
+        await vivante(enCours);
+        const rang = await page.evaluate(enCours);
+        const vives = await directes();
+        if (vives.includes(0) || vives.length > 4) return `${nom} : à l’image ${rang + 1}, les images ${vives.map((x) => x + 1)} sont encore chargées`;
+        const deborde = await page.evaluate(() => document.querySelector('.tel-ruban').scrollWidth - document.querySelector('.tel-ruban').clientWidth);
+        if (deborde > 0) return `${nom} : la lecture déborde de ${deborde} px en largeur`;
+        await page.screenshot({ path: `captures/controle/telephone-${i + 1}-${page.viewportSize().width}.png` });
+        // Échap au clavier ; au doigt, toucher l'image rappelle la barre, puis « Fermer ».
+        if (page.viewportSize().width > 700) await page.keyboard.press('Escape');
+        else {
+          await page.touchscreen.tap(195, 420);
+          await page.locator('.tel-barre button', { hasText: 'Fermer' }).tap({ timeout: 5000 });
+        }
+        await page.waitForFunction(() => !document.querySelector('.tel') && document.querySelector('.tel-propositions'));
+      }
+    },
+  },
+  'telephone sans 3D': {
+    page: 'telephone/1',
+    sans3D: true,
+    ecrans: ['telephone'],
+    attendre: '.tel-page',
+    async essayer(page) {
+      const textes = await page.locator('.tel-page .tel-phrase').count();
+      if (textes && !(await page.locator('.tel-page[data-lue] .tel-phrase').first().isVisible())) return 'sans 3D, le texte ne paraît pas';
+      if (await page.locator('.tel-barre button', { hasText: /Pause|Animer/ }).isVisible()) return 'sans 3D, le bouton Pause n’a pas de sens';
+    },
+  },
   personnages: {
     attendre: '.plateau canvas',
     image: '.plateau canvas',
@@ -120,10 +156,8 @@ const ECRANS = { ordinateur: { viewport: { width: 1280, height: 860 } }, telepho
 
 await mkdir('captures/controle', { recursive: true });
 const serveur = await preview({ preview: { port: 0 }, logLevel: 'error' });
-const navigateur = await playwright.chromium.launch({
-  // Le dernier réglage laisse une page d'un autre site ouvrir, dans un cadre, celle de cette machine.
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-features=LocalNetworkAccessChecks'],
-});
+// Ce réglage laisse une page d'un autre site ouvrir, dans un cadre, celle de cette machine.
+const navigateur = await ouvrirNavigateur('--disable-features=LocalNetworkAccessChecks');
 const maux = [];
 /** Part des pixels qui diffèrent du premier : une image vide vaut 0. */
 const relief = (c) => {

@@ -1,20 +1,10 @@
 /** Lecture : chaque scène est une planche de cases animées ; toute case s'ouvre en plein cadre, avec son texte. */
-import { guetter, studio } from '../moteur/studio.js';
+import { guetter, studioOuRien } from '../moteur/studio.js';
 import { STYLES } from '../styles/index.js';
 import { Plateau } from '../histoire/plateau.js';
 import { suivreChargement } from '../personnages/paquet.js';
 import { CHAPITRES, chargerScene, ESSAIS, STYLE } from '../histoire/livre.js';
 import { calme, h, soigner } from './dom.js';
-
-/** Le studio, ou rien si l'appareil refuse la 3D : l'histoire doit rester lisible. */
-function studioOuRien() {
-  try {
-    return studio();
-  } catch (e) {
-    console.warn(e);
-    return null;
-  }
-}
 
 export async function monter(zone, { etat, suite, encore }) {
   const st = studioOuRien();

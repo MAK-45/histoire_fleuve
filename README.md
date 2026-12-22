@@ -18,6 +18,7 @@ Puis ouvrir l'adresse affichée. `npm run build` construit la version à publier
 | Rubrique    | Contenu                                                                                                  |
 | ----------- | -------------------------------------------------------------------------------------------------------- |
 | Histoire    | Les planches du livre. Une case s'ouvre en plein cadre ; flèches ou glissement pour avancer.             |
+| Téléphone   | La lecture qui défile, image par image, au format d'un téléphone. Quatre propositions à comparer.        |
 | Personnages | L'éditeur : une graine donne une personne complète, chaque groupe se verrouille, se relance ou se règle. |
 | Assets      | La bibliothèque d'objets et de décors, avec recherche par mots-clés en français et en anglais.           |
 | Styles      | Six objets modelés dans six styles, pour comparer.                                                       |
@@ -39,10 +40,11 @@ Le dépôt est public. Les pages reçues restent dans le dossier `livre/`, que G
 | `npm run asset -- barque`                        | Cherche un asset déjà modelé                                                                     |
 | `npm run casting -- --genre f --ages 30-40 roux` | Cherche des personnages proches d'une description                                                |
 | `npm run capture -- --scene ch01-s03`            | Photographie tous les plans d'une scène dans `captures/`                                         |
+| `npm run affiches`                               | Fabrique les images fixes de la lecture au téléphone, montrées le temps que chacune s'anime      |
 | `npm run fidelite`                               | Compare les légendes au texte du livre, phrase par phrase                                        |
 | `npm run catalogue`                              | Met à jour l'index `docs/assets.md`                                                              |
 
-`controle` et `capture` demandent Playwright et Chromium : `npm install -g playwright && npx playwright install chromium`.
+`controle`, `capture` et `affiches` demandent Playwright et Chromium : `npm install -g playwright && npx playwright install chromium`.
 
 ## Organisation
 
@@ -52,7 +54,7 @@ src/assets/        la bibliothèque : un dossier par objet
 src/personnages/   création, animation et peinture des personnages
 src/styles/        les six styles ; peinture/ est celui du livre
 src/moteur/        rendu, géométrie, lumière, mouvement
-src/vues/          les quatre rubriques de la page
+src/vues/          les rubriques de la page ; telephone/ est la lecture qui défile
 public/corps/      morphologies, vêtements et gestes, fabriqués par scripts/corps/
 docs/              style, mémoire du récit, index des assets, crédits
 .claude/           règles, procédures et réglages pour Claude Code

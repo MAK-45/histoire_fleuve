@@ -21,3 +21,6 @@ __pycache__/
 
 # Pages du livre : jamais sur Git sans accord (dépôt public)
 livre/
+
+# Affiches de la lecture au téléphone : fabriquées par « npm run affiches », certaines montrent le texte du livre
+affiches/

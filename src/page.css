@@ -149,9 +149,17 @@ main:focus-visible {
   height: 100%;
   overflow-x: auto;
   scrollbar-width: none;
+  /* Ce qui dépasse s'efface vers le bord : on voit que la barre glisse. */
+  mask-image: linear-gradient(to left, transparent, #000 26px);
+}
+.tete nav::after {
+  content: '';
+  flex: none;
+  width: 24px;
 }
 .tete nav a {
   display: flex;
+  flex: none;
   align-items: center;
   padding: 0 clamp(8px, 1.3vw, 16px);
   color: #c4d6d4;
@@ -861,8 +869,8 @@ summary {
     display: none;
   }
   .tete nav a {
-    padding-inline: 9px;
-    font-size: 15px;
+    padding-inline: 7px;
+    font-size: 14.5px;
   }
   .tete button {
     padding-inline: 10px;

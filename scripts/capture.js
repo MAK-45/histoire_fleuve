@@ -15,8 +15,7 @@
 import { createServer } from 'vite';
 import { writeFile, mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
-import { createRequire } from 'node:module';
-import { execSync } from 'node:child_process';
+import { ouvrirNavigateur } from './navigateur.js';
 
 const args = {};
 for (let i = 2; i < process.argv.length; i++) {
@@ -25,19 +24,9 @@ for (let i = 2; i < process.argv.length; i++) {
 }
 const liste = (v, tous = []) => (!v || v === true || v === 'tous' ? tous : String(v).split(','));
 
-function chargerPlaywright() {
-  const require = createRequire(import.meta.url);
-  try {
-    return require('playwright');
-  } catch {
-    return require(`${execSync('npm root -g').toString().trim()}/playwright`);
-  }
-}
-
-const { chromium } = chargerPlaywright();
 const serveur = await createServer({ server: { port: 0, hmr: false }, logLevel: 'error' });
 await serveur.listen();
-const navigateur = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const navigateur = await ouvrirNavigateur();
 let code = 0;
 try {
   const page = await navigateur.newPage();

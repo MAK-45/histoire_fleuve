@@ -13,6 +13,8 @@ import { creerPersonnage } from './personnages/personnage.js';
 import { Plateau } from './histoire/plateau.js';
 import { CHAPITRES, chargerScene, ESSAIS, STYLE } from './histoire/livre.js';
 import { PERSONNAGES } from './histoire/personnages.js';
+import { tourner } from './histoire/telephone/tournage.js';
+import { cadragesDe, PROPOSITIONS } from './vues/telephone/lecteur.js';
 
 const st = studio();
 const scenes = [...CHAPITRES.flatMap((c) => c.scenes), ...ESSAIS];
@@ -139,7 +141,27 @@ function scintillement(sujet, t) {
   return { image, tremble, clignote: Math.round(clignote / (vues.length - 2)) };
 }
 
+/** Un plan au format téléphone, à l'instant où la lecture le montre avant de l'animer. largeur : pixels de l'image prévue, sans sa marge. */
+async function affiche({ scene, plan: nom, proposition, largeur }) {
+  const style = STYLES[STYLE];
+  const p = (await chargerScene(scene)).plans.find((x) => x.id === nom);
+  const vue = PROPOSITIONS.find((x) => x.id === proposition).vue((await cadragesDe(scene))[nom], p);
+  const marge = vue.marge ?? 1;
+  const plateau = await tourner(p, { scene, style, vue });
+  plateau.cadrer({ ...vue.cadre, focale: vue.cadre.focale / marge });
+  const w = Math.round(largeur * marge);
+  const h = Math.round(w / plateau.format);
+  const image = epreuve({ scene: plateau.scene, camera: plateau.camera, style, w, h }, 0);
+  plateau.liberer();
+  const c = document.createElement('canvas');
+  [c.width, c.height] = [w, h];
+  c.getContext('2d').putImageData(image, 0, 0);
+  return c.toDataURL('image/webp', 0.8);
+}
+
 window.banc = {
+  affiche,
+  propositions: PROPOSITIONS.map((p) => p.id),
   styles: Object.keys(STYLES),
   assets: [...ASSETS.keys()],
   scenes,

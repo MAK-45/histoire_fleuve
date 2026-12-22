@@ -305,3 +305,13 @@ export function studio() {
     throw new Error('cet appareil n’affiche pas la 3D', { cause: e });
   }
 }
+
+/** Le studio, ou rien si l'appareil refuse la 3D : l'histoire doit rester lisible. */
+export function studioOuRien() {
+  try {
+    return studio();
+  } catch (e) {
+    console.warn(e);
+    return null;
+  }
+}
