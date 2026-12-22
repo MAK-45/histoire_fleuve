@@ -127,7 +127,7 @@ export function mesurer(adn, silhouette = {}) {
 
   const ecart = 0.13 + (gras - 1) * 0.25;
   const bras = (cote) => {
-    const a = V(cote * m.lEpaule, m.yEpaule, -C * 0.006);
+    const a = V(cote * m.lEpaule, m.yEpaule - C * 0.012, -C * 0.006);
     const b = a.clone().add(V(cote * Math.sin(ecart) * m.lBras, -Math.cos(ecart) * m.lBras, -C * 0.006));
     return [a, b, b.clone().add(V(cote * Math.sin(ecart * 0.6) * m.lAvant, -Math.cos(ecart * 0.6) * m.lAvant, C * 0.022))];
   };
@@ -150,8 +150,9 @@ export function mesurer(adn, silhouette = {}) {
       T(mix(m.yHanche, m.yTaille, 0.55), 0.088 * (1 + 0.03 * f) * gras, 0.065 + ventre, 0.067 * gras),
       T(m.yTaille, 0.081 * (1 - 0.1 * f) * gras, 0.061 + ventre, 0.057 * gras),
       T(m.yPoitrine, 0.097 * (1 - 0.06 * f) * (1 + 0.1 * adn.carrure) * mix(1, gras, 0.7), 0.069 + f * 0.012 + ventre * 0.35, 0.069 * mix(1, gras, 0.6)),
-      [m.yEpaule - C * 0.012, m.lEpaule * 0.96, -C * 0.006, C * 0.06 * t],
-      [mix(m.yEpaule, m.yCou, 0.55), m.lEpaule * 0.68, -C * 0.008, C * 0.05 * t],
+      [m.yEpaule - C * 0.014, m.lEpaule * 1.0, -C * 0.006, C * 0.06 * t],
+      [mix(m.yEpaule, m.yCou, 0.3), m.lEpaule * 0.86, -C * 0.007, C * 0.054 * t],
+      [mix(m.yEpaule, m.yCou, 0.66), m.lEpaule * 0.58, -C * 0.008, C * 0.047 * t],
       [m.yCou, m.r.cou * 1.22, -C * 0.008, m.r.cou * 1.22],
     ],
     { carre: 0.86 },
@@ -216,7 +217,7 @@ export function dessinOeil(m, k = 1, n = 18) {
  * ligne : bouche fermée ; contour : bouche ouverte. Coordonnées en fractions de hT, centrées.
  */
 export const BOUCHES = {
-  neutre: { ligne: [[-0.92, 0.02], [-0.45, -0.025], [0, 0.0], [0.45, -0.025], [0.92, 0.02]] },
+  neutre: { ligne: [[-0.92, 0.06], [-0.45, -0.02], [0, -0.012], [0.45, -0.02], [0.92, 0.06]] },
   sourire: { ligne: [[-1.12, 0.21], [-0.72, -0.02], [0, -0.16], [0.72, -0.02], [1.12, 0.21]], fossettes: true },
   rire: { contour: [[-1.12, 0.2], [-0.5, 0.13], [0, 0.11], [0.5, 0.13], [1.12, 0.2], [0.86, -0.32], [0.42, -0.62], [0, -0.7], [-0.42, -0.62], [-0.86, -0.32]], dents: true, langue: true },
   triste: { ligne: [[-0.9, -0.2], [-0.45, 0.01], [0, 0.07], [0.45, 0.01], [0.9, -0.2]] },
@@ -453,8 +454,12 @@ export function chaussure(m, type) {
   const r = m.r.cheville * 1.3;
   const N = (y, ww, av, ar) => [y, ww, (av - ar) / 2, (av + ar) / 2];
   const cou = Math.min(h * 0.75, L * 0.3);
-  const table = [N(0, w, L * 0.7, L * 0.26), N(s, w * 1.02, L * 0.715, L * 0.27), N(s + (cou - s) * 0.45, w * 0.98, L * 0.6, L * 0.262), N(cou, w * 0.84, L * 0.27, L * 0.24)];
-  if (type === 'bottes') table.push(N(mix(cou, h, 0.45), m.r.genou * 1.12, m.r.genou * 1.12, m.r.genou * 1.2), N(h, m.r.genou * 1.28 + 0.008, m.r.genou * 1.28 + 0.008, m.r.genou * 1.28 + 0.008));
-  else if (h > cou * 1.15) table.push(N(h, r * 1.2, r * 1.2, r * 1.2));
+  const table = [N(0, w, L * 0.7, L * 0.26), N(s, w * 1.02, L * 0.715, L * 0.27), N(s + (cou - s) * 0.45, w * 0.98, L * 0.6, L * 0.262), N(cou, Math.max(r * 1.12, w * 0.7), Math.max(r * 1.45, L * 0.2), Math.max(r * 1.3, L * 0.19))];
+  if (type === 'bottes') {
+    // La tige suit l'axe du tibia, légèrement en avant de la cheville.
+    const axe = (y) => ((y - m.yCheville) / (m.yGenou - m.yCheville)) * m.C * 0.02;
+    const tige = (y, R) => [y, R, axe(y), R];
+    table.push(tige(mix(cou, h, 0.45), m.r.genou * 1.14), tige(h, m.r.genou * 1.3 + 0.008));
+  } else if (h > cou * 1.15) table.push(N(h, r * 1.2, r * 1.2, r * 1.2));
   return { vol: empile(table, { carre: 0.8 }), semelle: s, haut: table[table.length - 1][0], L, w, cou };
 }

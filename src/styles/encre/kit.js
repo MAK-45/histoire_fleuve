@@ -235,7 +235,7 @@ export class KitEncre extends Etabli {
       const bout = Math.min(mix(plume[0], 1, Math.min(1, t * 4)), mix(plume[1], 1, Math.min(1, (1 - t) * 4)));
       pl.push(bout * (0.82 + 0.3 * (0.5 + bruit(s + 40, t * L * 7))));
     }
-    this.traits.push({ pts, pl, ep, couleur: couleur.isColor ? couleur : new THREE.Color(couleur), attache: this.attache });
+    this.traits.push({ pts, pl, ep, couleur: couleur.isColor ? couleur : new THREE.Color(couleur), attache: this.suivi });
     this.nbTraits++;
     return this;
   }

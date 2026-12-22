@@ -19,7 +19,7 @@ export const CHEVEUX = {
 export const YEUX = { brun: '#5b3420', noisette: '#8a5a2b', vert: '#5c7f4a', bleu: '#4b86b4', gris: '#7d8b97', noir: '#2c2224', ambre: '#b3752a' };
 
 export const COUPES = {
-  court: 'Court', brosse: 'En brosse', raie: 'Court, raie de côté', rase: 'Rasé', degarni: 'Dégarni', chauve: 'Chauve',
+  court: 'Court', brosse: 'En épis', raie: 'Court, raie de côté', rase: 'Rasé', degarni: 'Dégarni', chauve: 'Chauve',
   boucle: 'Bouclé', afro: 'Afro', carre: 'Carré', milong: 'Mi-long', long: 'Long', ondule: 'Long ondulé',
   chignon: 'Chignon', queue: 'Queue de cheval', tresses: 'Deux tresses',
 };

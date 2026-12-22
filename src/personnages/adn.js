@@ -149,7 +149,7 @@ export function decrire(adn) {
   const qui = adn.age < 12 ? (f ? 'Fille' : adn.genre === 'm' ? 'Garçon' : 'Enfant') : adn.age < 18 ? (f ? 'Adolescente' : adn.genre === 'm' ? 'Adolescent' : 'Ado') : f ? 'Femme' : adn.genre === 'm' ? 'Homme' : 'Personne';
   const nomCheveux = Object.entries(CHEVEUX).find(([, c]) => c === adn.cheveux.couleur)?.[0];
   const teintes = { noir: 'noirs', brunFonce: 'brun foncé', brun: 'bruns', chatain: 'châtains', blondFonce: 'blond foncé', blond: 'blonds', roux: 'roux', auburn: 'auburn', gris: 'gris', blanc: 'blancs', bleu: 'bleus', rose: 'roses' };
-  const coupes = { court: 'courts', brosse: 'en brosse', raie: 'courts à raie de côté', rase: 'rasés', degarni: 'dégarnis', boucle: 'bouclés', afro: 'en afro', carre: 'au carré', milong: 'mi-longs', long: 'longs', ondule: 'longs et ondulés', chignon: 'en chignon', queue: 'en queue de cheval', tresses: 'en deux tresses' };
+  const coupes = { court: 'courts', brosse: 'en épis', raie: 'courts à raie de côté', rase: 'rasés', degarni: 'dégarnis', boucle: 'bouclés', afro: 'en afro', carre: 'au carré', milong: 'mi-longs', long: 'longs', ondule: 'longs et ondulés', chignon: 'en chignon', queue: 'en queue de cheval', tresses: 'en deux tresses' };
   const morceaux = [`${qui} de ${adn.age} ans, ${adn.taille.toFixed(2).replace('.', ',')} m`];
   morceaux.push(adn.cheveux.coupe === 'chauve' ? 'crâne chauve' : `cheveux ${teintes[nomCheveux] || 'teints'} ${coupes[adn.cheveux.coupe]}`);
   const barbes = { naissante: 'barbe naissante', moustache: 'moustache', bouc: 'bouc', barbe: 'barbe', longue: 'barbe longue' };

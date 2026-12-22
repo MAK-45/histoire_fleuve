@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { Etabli } from '../../moteur/etabli.js';
-import { borne, deformer, forme, grille, inverserFaces, mailler, normalesSoudees, placer, plaque, rectangle, repereEntre, tournage, V } from '../../moteur/geo.js';
+import { arete, borne, courbe, deformer, forme, grille, inverserFaces, mailler, normalesSoudees, placer, plaque, rectangle, repereEntre, reperes, tournage, V } from '../../moteur/geo.js';
 import { bruit, fbm } from '../../moteur/bruit.js';
 import { creerAlea } from '../../moteur/alea.js';
 
@@ -83,6 +83,30 @@ const DESSINS = {
   rayures(c, n, A, encre) {
     c.fillStyle = encre;
     c.fillRect(0, 0, n * 0.42, n);
+  },
+  marin(c, n, A, encre) {
+    c.fillStyle = encre;
+    c.fillRect(0, n * 0.29, n, n * 0.42);
+  },
+  cotes(c, n, A, encre) {
+    c.fillStyle = encre;
+    for (let i = 0; i < 4; i++) c.fillRect(((i + 0.3) / 4) * n, 0, n * 0.075, n);
+  },
+  tricot(c, n, A, encre) {
+    // Mailles en chevrons, décalées d'un rang sur l'autre.
+    c.strokeStyle = encre;
+    c.lineWidth = n * 0.035;
+    for (let j = 0; j < 4; j++) {
+      for (let i = 0; i < 4; i++) {
+        const x = ((i + 0.5) / 4) * n;
+        const y = ((j + 0.25) / 4) * n;
+        c.beginPath();
+        c.moveTo(x - n * 0.075, y);
+        c.lineTo(x, y + n * 0.11);
+        c.lineTo(x + n * 0.075, y);
+        c.stroke();
+      }
+    }
   },
   vichy(c, n, A, encre) {
     c.fillStyle = encre;
@@ -238,6 +262,52 @@ export class KitPapier extends Etabli {
     this.poser(bord(1), papier(TRANCHE), { piece: false });
     this.poser(bord(-1), papier(TRANCHE), { piece: false });
     return this;
+  }
+
+  /**
+   * Feuille cintrée : fn(u, v, p) écrit un point de la surface. Deux faces, et une tranche blanche
+   * sur les bords demandés : b (v = 0), h (v = 1), g (u = 0), d (u = 1).
+   * vif : angle en radians au-delà duquel un pli reste marqué.
+   */
+  nappe(fn, nu, nv, matiere, { ep = 0.004, bords = 'bhgd', inverser = false, envers = null, vif = 0, tranche = TRANCHE, piece = true } = {}) {
+    const mat = typeof matiere === 'string' ? papier(matiere) : matiere;
+    const milieu = grille(nu, nv, fn, { inverser });
+    const P = milieu.attributes.position;
+    const N = milieu.attributes.normal;
+    const face = (d) => {
+      const g = milieu.clone();
+      const p = g.attributes.position;
+      const n = g.attributes.normal;
+      for (let i = 0; i < p.count; i++) {
+        p.setXYZ(i, P.getX(i) + N.getX(i) * d, P.getY(i) + N.getY(i) * d, P.getZ(i) + N.getZ(i) * d);
+        if (d < 0) n.setXYZ(i, -N.getX(i), -N.getY(i), -N.getZ(i));
+      }
+      if (d < 0) inverserFaces(g);
+      return vif ? arete(g, vif) : g;
+    };
+    this.poser(face(ep / 2), mat, { piece });
+    this.poser(face(-ep / 2), envers ? papier(envers) : mat, { piece: false });
+    const l = nu + 1;
+    const rang = { b: [nu, (i) => i], h: [nu, (i) => nv * l + i], g: [nv, (j) => j * l], d: [nv, (j) => j * l + nu] };
+    for (const cote of bords) {
+      const [n, lire] = rang[cote];
+      this.poser(grille(n, 1, (u, v, p, i) => {
+        const q = lire(i);
+        p.set(P.getX(q), P.getY(q), P.getZ(q)).addScaledVector(V(N.getX(q), N.getY(q), N.getZ(q)), (v - 0.5) * ep);
+      }), papier(tranche), { piece: false });
+    }
+    return this;
+  }
+
+  /** Bande souple qui suit une ligne ; sa face regarde vers « dehors ». Bouts droits, comme coupée aux ciseaux. */
+  ruban(points, largeur, matiere, { ep = 0.003, dehors = V(0, 0, 1), n = 14, cintre = 0, ...o } = {}) {
+    const lire = typeof largeur === 'function' ? largeur : () => largeur;
+    const { pts, N, B } = reperes(courbe(points), n, dehors);
+    return this.nappe((u, v, p, i, j) => {
+      const x = v - 0.5;
+      p.copy(pts[i]).addScaledVector(B[i], x * lire(u)).addScaledVector(N[i], -cintre * lire(u) * x * x * 4);
+      void j;
+    }, n, cintre ? 4 : 1, matiere, { ep, inverser: true, ...o });
   }
 
   /** Attache parisienne : petite tête de laiton bombée. */

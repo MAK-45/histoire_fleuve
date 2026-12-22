@@ -34,7 +34,7 @@ export function membre(points, rayons) {
       let recule = 0;
       if (t < 0) {
         const q = borne(-t);
-        recule = Math.sin((q * Math.PI) / 2) * e * 0.6;
+        recule = Math.sin((q * Math.PI) / 2) * e * 0.4;
         e *= Math.cos((q * Math.PI) / 2);
       }
       p.copy(pts[i]).lerp(pts[i + 1], f);
@@ -114,8 +114,12 @@ export function habiller(adn, m, att) {
   if (v.bas) {
     const { enfle, rentre: dansBottes, jambe } = v.bas;
     /** Ampleur du pantalon le long de la jambe ; serré quand il rentre dans des bottes. */
-    v.bas.ample = (t) => enfle * (dansBottes ? 1.3 - 1.25 * lisse(0.52, 0.7, t) : 1 + (jambe < 0.6 ? 1.1 : 0.55) * lisse(0.1, jambe, t));
+    const col = jambe > 0.6 && !dansBottes ? Math.max(0, Math.max(r.cheville * 1.3 * 1.36, m.pied * 0.19) * 1.06 - r.cheville - enfle * 1.55) : 0;
+    // L'ourlet coiffe toujours le col de la chaussure.
+    v.bas.ample = (t) => enfle * (dansBottes ? 1.3 - 1.25 * lisse(0.52, 0.7, t) : 1 + (jambe < 0.6 ? 1.1 : 0.55) * lisse(0.1, jambe, t)) + col * lisse(0.72, 0.97, t);
   }
+  /** Les boutons d'une chemise disparaissent sous la bavette d'une salopette. */
+  v.sousBavette = (y) => tenue.bas.type === 'salopette' && y < m.yPoitrine + C * 0.04;
   v.nues = { bras: v.haut.manche < 0.5, jambes: !v.bas || v.bas.jambe < 0.6 };
 
   if (tenue.veste.type !== 'aucune') {
@@ -130,7 +134,7 @@ export function habiller(adn, m, att) {
     const vol = empile([
       [bas, (hb.w + eh) * ou, 0, (hb.d + eh) * ou],
       [m.yHanche, hb.w + eh, hb.zc, hb.d + eh],
-      ...[m.yTaille, m.yPoitrine, m.yEpaule - C * 0.012, mix(m.yEpaule, m.yCou, 0.55), m.yCou - C * 0.006].map((y) => {
+      ...[m.yTaille, m.yPoitrine, m.yEpaule - C * 0.014, mix(m.yEpaule, m.yCou, 0.3), mix(m.yEpaule, m.yCou, 0.66), m.yCou - C * 0.006].map((y) => {
         const q = m.torse.tranche(y);
         return [y, q.w + sur(y), q.zc, q.d + sur(y)];
       }),

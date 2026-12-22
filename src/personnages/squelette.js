@@ -15,9 +15,10 @@ const ARBRE = (m) => {
     brasD: ['poitrine', bras.D[0]], coudeD: ['brasD', bras.D[1]], mainD: ['coudeD', bras.D[2]],
     cuisseG: ['bassin', jambe.G[0]], genouG: ['cuisseG', jambe.G[1]], piedG: ['genouG', jambe.G[2]],
     cuisseD: ['bassin', jambe.D[0]], genouD: ['cuisseD', jambe.D[1]], piedD: ['genouD', jambe.D[2]],
+    jupeG: ['cuisseG', jambe.G[0].clone()], jupeD: ['cuisseD', jambe.D[0].clone()],
   };
 };
-export const OS = ['bassin', 'dos', 'poitrine', 'cou', 'tete', 'brasG', 'coudeG', 'mainG', 'brasD', 'coudeD', 'mainD', 'cuisseG', 'genouG', 'piedG', 'cuisseD', 'genouD', 'piedD'];
+export const OS = ['bassin', 'dos', 'poitrine', 'cou', 'tete', 'brasG', 'coudeG', 'mainG', 'brasD', 'coudeD', 'mainD', 'cuisseG', 'genouG', 'piedG', 'cuisseD', 'genouD', 'piedD', 'jupeG', 'jupeD'];
 
 /** Crée les os. repos[nom] garde la position de construction, os[nom].userData.repos la position locale. */
 export function creerSquelette(m) {
@@ -65,13 +66,18 @@ export function attaches(m) {
     rigide: (nom) => () => [I[nom], 1],
     bras: (c) => charniere(...m.bras[c], I[`bras${c}`], I[`coude${c}`], m.r.coude * 1.5),
     jambe: (c) => charniere(...m.jambe[c], I[`cuisse${c}`], I[`genou${c}`], m.r.genou * 1.6),
+    /** Chaussure : le pied sous la cheville, le tibia au-dessus (tige de botte). */
+    pied: (c) => (p) => {
+      const w = lisse(m.yCheville * 1.15, m.yCheville * 2.1, p.y);
+      return [I[`pied${c}`], 1 - w, I[`genou${c}`], w];
+    },
     torse,
     /** Pan de vêtement sous la taille : suit les cuisses quand on s'assoit ou marche. raideur : 0 souple, 1 rigide. */
     jupe: (bas, raideur = 0) => (p) => {
       if (p.y >= m.yHanche) return torse(p);
       const k = lisse(m.yHanche, m.yHanche - (m.yHanche - bas) * 0.55, p.y) * (1 - raideur);
       const g = lisse(-m.lHanche * 1.5, m.lHanche * 1.5, p.x);
-      return [I.bassin, 1 - k, I.cuisseG, k * g, I.cuisseD, k * (1 - g)];
+      return [I.bassin, 1 - k, I.jupeG, k * g, I.jupeD, k * (1 - g)];
     },
   };
 }

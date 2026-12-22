@@ -23,15 +23,15 @@ export class Etabli {
     this.matrice = new THREE.Matrix4();
     this.pile = [];
     /** Attache courante des pièces souples : p => [os, poids, ...] (voir personnages/squelette.js). */
-    this.attache = null;
+    this.suivi = null;
   }
 
   /** Les pièces posées dans fn suivent ces os. */
   suivre(attache, fn) {
-    const avant = this.attache;
-    this.attache = attache;
+    const avant = this.suivi;
+    this.suivi = attache;
     fn(this);
-    this.attache = avant;
+    this.suivi = avant;
     return this;
   }
 
@@ -60,7 +60,7 @@ export class Etabli {
   /** Pose une géométrie avec son matériau. Les pièces de même matériau finissent dans le même mesh. */
   poser(geo, materiau, { ombre = true, recoit = true, ordre = 0, piece = true, lot = '' } = {}) {
     if (!this.matrice.equals(IDENTITE)) geo.applyMatrix4(this.matrice);
-    if (this.attache) peser(geo, this.attache);
+    if (this.suivi) peser(geo, this.suivi);
     const cle = `${materiau.uuid}|${ombre}|${recoit}|${ordre}|${lot}`;
     if (!this.lots.has(cle)) this.lots.set(cle, { geos: [], materiau, ombre, recoit, ordre });
     this.lots.get(cle).geos.push(geo);

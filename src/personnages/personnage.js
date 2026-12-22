@@ -4,6 +4,7 @@ import { creerAlea } from '../moteur/alea.js';
 import { coiffer, dessinOeil, mesurer, BOUCHES } from './gabarit.js';
 import { attaches, creerSquelette, OS } from './squelette.js';
 import { EXPRESSIONS, OUVERTURES, POSES } from './poses.js';
+import { rentrerSousCoiffe } from './patrons.js';
 import { habiller } from './vetements.js';
 import { decrire } from './adn.js';
 
@@ -46,7 +47,7 @@ export class Personnage {
 
     const att = attaches(this.m);
     const c = (this.c = { adn, m: this.m, T: this.m.tete, h: this.m.hT, att, v: habiller(adn, this.m, att), repos });
-    c.coiffure = coiffer(adn, this.m, modele.coiffure);
+    c.coiffure = rentrerSousCoiffe(c, coiffer(adn, this.m, modele.coiffure));
 
     const k = style.kit(this.racine, `perso/${adn.graine}`);
     modele.corps(k, c);
@@ -176,6 +177,10 @@ export class Personnage {
     etat.depuis += dt;
     const k = etat.avant ? borne(etat.depuis / etat.options.duree) : 1;
     const doux = k * k * (3 - 2 * k);
+    const H = p.hanches || {};
+    const siege = etat.options.siege ?? H.siege;
+    const y = siege != null ? siege + m.r.cuisse * 0.92 : m.yHanche * (H.y ?? 1);
+    if (siege != null) this.#piedsAuSol(p, y - (etat.options.sol || 0));
     for (const nom of OS) {
       const a = p[nom] || [0, 0, 0];
       const b = etat.avant?.[nom] || a;
@@ -183,10 +188,9 @@ export class Personnage {
       etat.angles[nom] = x;
       os[nom].quaternion.setFromEuler(_e.set(x[0] * RAD, x[1] * RAD, x[2] * RAD));
     }
-    const H = p.hanches || {};
-    const siege = etat.options.siege ?? H.siege;
-    const y = siege != null ? siege + m.r.cuisse * 0.92 : m.yHanche * (H.y ?? 1);
     os.bassin.position.y = y;
+    // Assis, le tissu d'une jupe s'écrase sous les cuisses au lieu de pendre.
+    for (const c of ['G', 'D']) os[`jupe${c}`].scale.z = siege != null ? 1 - 0.42 * doux : 1;
     this.racine.rotation.x = H.couche ? -Math.PI / 2 : 0;
     this.racine.position.set(0, H.couche ? m.C * 0.085 + (etat.options.matelas || 0) : 0, H.couche ? m.yHanche : 0);
     const main = etat.options.mains || p.mains || 'ouverte';
@@ -201,6 +205,18 @@ export class Personnage {
     this.#ouvrir(this.prochain < 0 && base !== 'plisse' ? 'ferme' : base);
     this.racine.updateMatrixWorld(true);
     return this;
+  }
+
+  /** Plie les genoux pour que les pieds reposent au sol ; trop haut, les jambes pendent. hauteur : hanches au-dessus du sol. */
+  #piedsAuSol(p, hauteur) {
+    const { m } = this;
+    for (const c of ['G', 'D']) {
+      const A = (((p.bassin?.[0] || 0) + (p[`cuisse${c}`]?.[0] || 0)) * Math.PI) / 180;
+      const genou = hauteur - Math.cos(A) * (m.yHanche - m.yGenou);
+      const tibia = (Math.acos(borne((genou - m.yCheville) / (m.yGenou - m.yCheville), 0.12, 1)) * 180) / Math.PI;
+      p[`genou${c}`] = [-tibia - (A * 180) / Math.PI, 0, 0];
+      p[`pied${c}`] = [Math.min(tibia * 0.85, 34), p[`pied${c}`]?.[1] || 0, 0];
+    }
   }
 
   /**

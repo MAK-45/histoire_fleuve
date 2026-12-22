@@ -3,11 +3,13 @@
  * des paupières, lèvres en volume, mèches filées, vêtements tramés avec plis, ourlets et boutons.
  */
 import * as THREE from 'three';
+import { clarte, hex, ton } from '../../moteur/couleurs.js';
 import { borne, boite, deformer, ellipsoide, grille, lisse, mix, normalesSoudees, placer, teinter, tube, V } from '../../moteur/geo.js';
 import { bruit, fbm } from '../../moteur/bruit.js';
 import { creerAlea } from '../../moteur/alea.js';
 import { M } from '../../styles/cinema/kit.js';
 import { chaussure, relief } from '../gabarit.js';
+import { arcSourcil, patronCalotte } from '../patrons.js';
 import { dessinMain, gaine, paroi, pastille } from '../vetements.js';
 
 const cache = new Map();
@@ -19,14 +21,8 @@ const une = (cle, fn) => {
   }
   return cache.get(cle);
 };
-const ton = (c, l, s = 0) => {
-  const x = new THREE.Color(c);
-  const h = x.getHSL({});
-  return x.setHSL(h.h, borne(h.s + s), borne(h.l + l));
-};
-/** Teint de peau, éclairci pour compenser la lumière chaude du plateau. */
-const teint = (c) => new THREE.Color(c).lerp(new THREE.Color('#fff6f0'), 0.2);
-const hex = (c) => `#${new THREE.Color(c).getHexString()}`;
+/** Teint de peau : les peaux claires sont un peu blanchies pour compenser la lumière chaude du plateau, les foncées gardent leur profondeur. */
+const teint = (c) => new THREE.Color(c).lerp(new THREE.Color('#fff6f0'), 0.2 * lisse(0.06, 0.5, clarte(c)));
 const COTES = [['G', 1], ['D', -1]];
 
 /** Peau : la lumière diffuse sous la surface, l'ombre reste chaude. La couleur est portée par les sommets. */
@@ -34,7 +30,9 @@ const peau = () =>
   une('peau', () => {
     const m = new THREE.MeshPhysicalMaterial({ color: '#ffffff', vertexColors: true, roughness: 0.52, clearcoat: 0.12, clearcoatRoughness: 0.5, sheen: 0.25, sheenRoughness: 0.5, sheenColor: new THREE.Color('#ffd3c4'), side: THREE.DoubleSide });
     m.onBeforeCompile = (s) => {
-      s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      // Le duvet clair prend la teinte de la peau : sans cela il voile les peaux foncées de gris.
+      s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+        material.sheenColor *= min(vec3(1.0), diffuseColor.rgb * 1.8);`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.16, 0.105, 0.095);`);
     };
     return m;
@@ -71,8 +69,9 @@ function filaments() {
 const cheveu = (couleur) =>
   une(`cheveu${couleur}`, () => {
     // L'éclairage chaud du plateau sature les blonds : on les désature d'avance.
-    const c = ton(couleur, 0.01, -0.12);
-    return new THREE.MeshPhysicalMaterial({ color: c, bumpMap: filaments(), bumpScale: 0.9, roughness: 0.5, specularIntensity: 0.5, sheen: 0.5, sheenRoughness: 0.4, sheenColor: c.clone().lerp(new THREE.Color('#fff'), 0.45), side: THREE.DoubleSide });
+    const clair = lisse(0.04, 0.4, clarte(couleur));
+    const c = ton(couleur, 0, -0.04 - 0.1 * clair);
+    return new THREE.MeshPhysicalMaterial({ color: c, bumpMap: filaments(), bumpScale: 0.9, roughness: 0.5, specularIntensity: 0.5, sheen: 0.12 + 0.38 * clair, sheenRoughness: 0.4, sheenColor: c.clone().lerp(new THREE.Color('#fff'), 0.12 + 0.33 * clair), side: THREE.DoubleSide });
   });
 
 /** Œil peint : blanc rosé, iris rayonné, pupille et cerne sombre. */
@@ -196,8 +195,11 @@ function corps(k, c) {
     } else ourlet(cercle((a) => S(a, haut.y0, -0.001 * u), 33), 0.0035 * u, etoffe);
     if (haut.type === 'chemise') {
       k.poser(grille(6, 40, (x, t, p) => S((x - 0.5) * 0.24, mix(haut.y0 + C * 0.002, haut.y1 - C * 0.012, t), 0.0035 * u * (1 - (2 * x - 1) ** 4)).toArray().forEach((q, i) => p.setComponent(i, q))), etoffe);
-      for (let i = 0; i < 6; i++) k.poser(placer(ellipsoide(0.0062 * u, 0.0062 * u, 0.0026 * u, { nu: 14, nv: 8 }), S(0, mix(haut.y0, haut.y1, 0.08 + i * 0.165), 0.0055 * u).toArray()), M.ceramique('#efe7d6'));
-      k.poser(grille(10, 10, (x, t, p) => S(mix(0.36, 0.78, x), m.yPoitrine + C * (0.022 - 0.062 * t), 0.004 * u * Math.min(1, 6 * x, 6 * (1 - x), 6 * t, 6 * (1 - t))).toArray().forEach((q, i) => p.setComponent(i, q)), { inverser: true }), etoffe);
+      for (let i = 0; i < 6; i++) {
+        const y = mix(haut.y0, haut.y1, 0.08 + i * 0.165);
+        if (!v.sousBavette(y)) k.poser(placer(ellipsoide(0.0062 * u, 0.0062 * u, 0.0026 * u, { nu: 14, nv: 8 }), S(0, y, 0.0055 * u).toArray()), M.ceramique('#efe7d6'));
+      }
+      if (bas?.type !== 'salopette') k.poser(grille(10, 10, (x, t, p) => S(mix(0.36, 0.78, x), m.yPoitrine + C * (0.022 - 0.062 * t), 0.004 * u * Math.min(1, 6 * x, 6 * (1 - x), 6 * t, 6 * (1 - t))).toArray().forEach((q, i) => p.setComponent(i, q)), { inverser: true }), etoffe);
     }
     const yc = haut.y1;
     if (haut.col === 'rond') k.poser(tube(cercle((a) => m.torse.point(a, yc - C * 0.004 - C * 0.012 * Math.cos(a), V(), haut.enfle * 0.8), 21), () => [0.0065 * u, 0.0095 * u], { segL: 48, segR: 10, haut: V(0, 0, 1) }), haut.type === 'mariniere' ? ETOFFE.mariniere(haut.second) : etoffe);
@@ -328,7 +330,7 @@ function corps(k, c) {
   const S = chaussure(m, type);
   for (const [q] of COTES) {
     const pied = m.jambe[q][2];
-    k.suivre(att.rigide(`pied${q}`), () => k.en([pied.x, 0, pied.z], [0, 0, 0], () => {
+    k.suivre(att.pied(q), () => k.en([pied.x, 0, pied.z], [0, 0, 0], () => {
       const cuir = type === 'baskets' ? M.tissu(hex(v.chaussures.couleur), { fil: 0.002, relief: 1.2 }) : type === 'bottes' ? M.laque(hex(v.chaussures.couleur), { rugosite: 0.35, vernis: 0.6 }) : M.cuir(hex(v.chaussures.couleur));
       const semelle = type === 'baskets' ? M.ceramique('#efe9dc') : M.cuir('#2c1f1b');
       k.poser(grille(44, 12, (x, t, p) => {
@@ -450,23 +452,15 @@ function meche(k, q, mat, h, { brins = 3, large = 1 } = {}) {
 }
 
 function cheveux(k, c) {
-  const { coiffure: { calotte, meches, boules }, T, h, adn } = c;
+  const { coiffure: { calotte, meches, boules }, h, adn } = c;
   if (!calotte) return;
   const couleur = adn.cheveux.couleur;
   const mat = cheveu(couleur);
   const { coupe } = adn.cheveux;
-  const couvre = c.v.coiffe && c.v.coiffe.type !== 'chapeau';
-  const g = grille(coupe === 'afro' ? 130 : 70, coupe === 'afro' ? 60 : 24, (x, t, p) => {
-    const a = -Math.PI + x * Math.PI * 2;
-    const y0 = calotte.bord(a);
-    const y = mix(y0, h, 1 - Math.cos((t * Math.PI) / 2));
-    T.point(a, Math.min(y, h), p, calotte.epaisseur * lisse(0, coupe === 'afro' ? 0.2 : 0.12, t));
-    if (coupe === 'afro') p.y += calotte.epaisseur * 0.5 * t;
-  });
+  const g = grille(coupe === 'afro' ? 130 : 70, coupe === 'afro' ? 60 : 24, patronCalotte(c));
   if (coupe === 'afro') deformer(g, (p, n) => p.addScaledVector(n, (Math.abs(bruit(p.x * 62 / h * 0.28, p.y * 62 / h * 0.28, p.z * 62 / h * 0.28)) * 0.045 + bruit(p.x * 9 / h, p.y * 9 / h, p.z * 9 / h) * 0.02) * h * lisse(0.3, 0.55, p.y / h)));
-  if (!couvre || coupe === 'rase') k.poser(g, coupe === 'rase' ? cheveu(hex(new THREE.Color(c.v.peau).lerp(new THREE.Color(couleur), 0.7))) : coupe === 'afro' ? cheveu(couleur) : cheveu(hex(ton(couleur, -0.04))));
+  k.poser(g, coupe === 'rase' ? cheveu(hex(new THREE.Color(c.v.peau).lerp(new THREE.Color(couleur), 0.7))) : coupe === 'afro' ? cheveu(couleur) : cheveu(hex(ton(couleur, -0.04))));
   for (const q of meches) {
-    if (couvre && (q.zone === 'frange' || (q.zone === 'front' && q.rang === 0) || q.pts[q.pts.length - 1].y > 0.5 * h)) continue;
     if (q.zone === 'tresse') {
       const cr = new THREE.CatmullRomCurve3(q.pts);
       for (let b = 0; b < 3; b++) {
@@ -483,7 +477,6 @@ function cheveux(k, c) {
   for (const b of boules) {
     if (b.genre === 'lien') k.poser(placer(ellipsoide(b.r, b.r * 0.62, b.r, { nu: 20, nv: 14 }), b.c.toArray()), M.tissu(hex(c.v.accent), { fil: 0.0015 }));
     else if (b.genre === 'boucle') {
-      if (couvre && b.c.y > 0.55 * h) continue;
       // Anglaise : ressort serré qui s'enroule vers l'extérieur.
       const n = b.c.clone().sub(V(0, 0.55 * h, -0.02 * h)).normalize();
       const x = V().crossVectors(V(0, 1, 0), n).normalize();
@@ -496,7 +489,7 @@ function cheveux(k, c) {
         return b.c.clone().addScaledVector(x, Math.cos(a) * r).addScaledVector(y, Math.sin(a) * r).addScaledVector(n, (t - 0.8) * b.r * 0.95);
       });
       k.poser(tube(pts, (t) => b.r * 0.5 * (0.75 + 0.35 * Math.sin(t * 2.6)) * (1 - 0.45 * t ** 3), { segL: 30, segR: 8, boutK: 3 }), mat);
-    } else if (!couvre || b.c.y < 0.72 * h) {
+    } else {
       const pts = [];
       for (let i = 0; i < 60; i++) {
         const t = i / 59;
@@ -521,7 +514,7 @@ function barbe(k, c) {
     for (const s of [-1, 1]) {
       for (let i = 0; i < 9; i++) {
         const t = i / 8;
-        const pts = [R(s * (0.008 + 0.05 * t), by + 0.066 - 0.012 * t, 0.012), R(s * (0.04 + 0.075 * t), by + 0.052 - 0.018 * t, 0.026), R(s * (0.075 + 0.085 * t), by + 0.022 - 0.03 * t - (type === 'longue' ? 0.03 : 0), 0.014)];
+        const pts = [R(s * (0.008 + 0.05 * t), by + 0.07 - 0.01 * t, 0.012), R(s * (0.04 + 0.075 * t), by + 0.06 - 0.012 * t, 0.026), R(s * (0.075 + 0.085 * t), by + 0.038 - 0.014 * t - (type === 'longue' ? 0.012 : 0), 0.014)];
         k.poser(tube(pts, (x) => 0.0105 * h * (1 - 0.8 * x), { segL: 8, segR: 6, boutK: 1 }), mat, { piece: i === 0 });
       }
     }
@@ -649,7 +642,7 @@ function coiffe(k, c) {
     k.poser(grille(80, 34, (x, t, p) => {
       const a = -Math.PI + x * Math.PI * 2;
       T.point(a, y0, p, e * 0.9);
-      const r = t < 0.68 ? 1 - 0.12 * (t / 0.68) : 0.88 * Math.cos(((t - 0.68) / 0.32) * Math.PI * 0.5) ** 0.55;
+      const r = t < 0.68 ? 1 - 0.12 * (t / 0.68) : 0.88 * Math.max(0, Math.cos(((t - 0.68) / 0.32) * Math.PI * 0.5)) ** 0.55;
       p.x *= r;
       p.z = (p.z + 0.04 * h) * r - 0.04 * h;
       p.y += (t < 0.68 ? t / 0.68 : 1 + 0.07 * Math.sin(((t - 0.68) / 0.32) * Math.PI) - 0.13 * lisse(0.82, 1, t)) * 0.4 * h;
@@ -661,12 +654,12 @@ function coiffe(k, c) {
     k.poser(grille(80, 34, (x, t, p) => {
       const a = -Math.PI + x * Math.PI * 2;
       T.point(a, y0, p, e * 0.7);
-      const r = t < 0.5 ? 1 + 0.27 * Math.sin(Math.min(1, t * 1.8) * Math.PI * 0.5) : 1.27 * Math.cos(((t - 0.5) / 0.5) * Math.PI * 0.5);
+      const r = t < 0.5 ? 1 + 0.27 * Math.sin(Math.min(1, t * 1.8) * Math.PI * 0.5) : 1.27 * Math.max(0, Math.cos(((t - 0.5) / 0.5) * Math.PI * 0.5));
       p.x = p.x * r + 0.09 * h * t;
       p.z = (p.z + 0.04 * h) * r - 0.04 * h;
-      p.y += 0.17 * h * Math.sin(t * Math.PI * 0.5) - 0.05 * h * t * Math.sin(a) + 0.005 * h * Math.sin(a * 11) * Math.sin(t * Math.PI);
+      p.y += 0.31 * h * Math.sin(t * Math.PI * 0.5) - 0.06 * h * t * (1 - t * 0.6) * Math.sin(a) + 0.005 * h * Math.sin(a * 11) * Math.sin(t * Math.PI);
     }), mat);
-    k.poser(tube([[0.088 * h, y0 + 0.17 * h, -0.04 * h], [0.092 * h, y0 + 0.225 * h, -0.04 * h]], 0.011 * h, { segL: 4, segR: 8 }), mat);
+    k.poser(tube([[0.088 * h, y0 + 0.29 * h, -0.04 * h], [0.092 * h, y0 + 0.35 * h, -0.04 * h]], 0.011 * h, { segL: 4, segR: 8 }), mat);
   }
 }
 
@@ -744,10 +737,9 @@ function sourcil(k, c, { cote, origine }) {
   const f = m.face;
   const mat = cheveu(hex(ton(adn.cheveux.couleur, adn.cheveux.couleur === '#dcd9d4' ? -0.2 : -0.1)));
   const e = 0.0118 * h * (1 + 0.5 * adn.sourcils.epaisseur);
-  const arc = 0.03 + 0.014 * adn.sourcils.arc;
   const P = (t, d = 0) => {
     const x = origine.x / h + cote * t * f.sourcilL;
-    const y = origine.y / h + arc * (1 - (t - 0.25) ** 2) - 0.022 + d;
+    const y = origine.y / h + arcSourcil(adn, t) * 1.12 + d;
     return T.sur(x * h, y * h, 0).add(V(0, 0, (relief(m, adn, x, y) + 0.004) * h)).sub(origine);
   };
   // Poils couchés vers la tempe, sur une base continue.

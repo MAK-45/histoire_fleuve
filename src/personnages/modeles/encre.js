@@ -3,16 +3,12 @@
  * (cils, sourcils, bouche, arête du nez), plis et mèches repassés un par un.
  */
 import * as THREE from 'three';
+import { ton, vers } from '../../moteur/couleurs.js';
 import { borne, boite, ellipsoide, grille, lisse, mix, placer, tube, V } from '../../moteur/geo.js';
 import { chaussure } from '../gabarit.js';
+import { arcSourcil, patronBarbe, patronCalotte, patronCoiffe, patronLunettes } from '../patrons.js';
 import { dessinMain, dessinNez, gaine, paroi, pastille } from '../vetements.js';
 
-const ton = (c, l, s = 0) => {
-  const x = new THREE.Color(c);
-  const h = x.getHSL({});
-  return x.setHSL(h.h, borne(h.s + s), borne(h.l + l));
-};
-const vers = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
 const COTES = [['G', 1], ['D', -1]];
 
 /** Tranches de couleur nette posées sur un volume : rayures d'une marinière. */
@@ -85,11 +81,13 @@ function corps(k, c) {
     if (haut.type === 'chemise') {
       for (const x of [-0.055, 0.055]) k.trait([0, 0.33, 0.66, 1].map((t) => S(x * 2.4, mix(haut.y0 + 0.004, haut.y1 - C * 0.03, t))), 0.0035 * u, { plume: [0.6, 0.6] });
       for (let i = 0; i < 5; i++) {
-        const q = S(0, mix(haut.y0, haut.y1, 0.1 + i * 0.185), 0.004 * u);
+        const y = mix(haut.y0, haut.y1, 0.1 + i * 0.185);
+        if (v.sousBavette(y)) continue;
+        const q = S(0, y, 0.004 * u);
         k.aplat(placer(ellipsoide(0.0068 * u, 0.0068 * u, 0.003 * u, { nu: 10, nv: 6 }), q.toArray()), ton(haut.couleur, -0.28));
       }
       const y = m.yPoitrine + C * 0.02;
-      k.trait([S(0.38, y), S(0.4, y - C * 0.045), S(0.55, y - C * 0.055), S(0.74, y - C * 0.045), S(0.76, y), S(0.38, y)], 0.0035 * u, { doux: false, plume: [0.8, 0.8] });
+      if (!v.sousBavette(y)) k.trait([S(0.38, y), S(0.4, y - C * 0.045), S(0.55, y - C * 0.055), S(0.74, y - C * 0.045), S(0.76, y), S(0.38, y)], 0.0035 * u, { doux: false, plume: [0.8, 0.8] });
     }
     // Col.
     const yc = haut.y1;
@@ -217,7 +215,7 @@ function corps(k, c) {
   const S = chaussure(m, v.chaussures.type);
   for (const [q] of COTES) {
     const pied = m.jambe[q][2];
-    k.suivre(att.rigide(`pied${q}`), () => k.en([pied.x, 0, pied.z], [0, 0, 0], () => {
+    k.suivre(att.pied(q), () => k.en([pied.x, 0, pied.z], [0, 0, 0], () => {
       const semelle = v.chaussures.type === 'baskets' ? '#f4efe4' : '#3a2a28';
       k.aplat(grille(26, 6, (x, t, p) => {
         const e = t < 0.2 ? t / 0.2 : 1;
@@ -309,39 +307,33 @@ function meche(k, q, couleur, h, { large = 1, trait = true } = {}) {
 }
 
 function cheveux(k, c) {
-  const { coiffure: { calotte, meches, boules }, T, h, adn } = c;
+  const { coiffure: { calotte, meches, boules }, h, adn } = c;
   const couleur = adn.cheveux.couleur;
   if (!calotte) return;
   const sombre = ton(couleur, -0.05);
-  const couvre = c.v.coiffe && c.v.coiffe.type !== 'chapeau';
-  const g = grille(48, 14, (x, t, p) => {
-    const a = -Math.PI + x * Math.PI * 2;
-    const y0 = calotte.bord(a);
-    const y = mix(y0, h, 1 - Math.cos((t * Math.PI) / 2) * (1 - 0));
-    const e = calotte.epaisseur * lisse(0, 0.16, t);
-    T.point(a, Math.min(y, h), p, e);
-    if (adn.cheveux.coupe === 'afro') {
-      const o = 1 + 0.05 * Math.sin(a * 9 + t * 7) * Math.sin(t * 16);
-      p.x *= o;
-      p.z = (p.z + 0.05 * h) * o - 0.05 * h;
-      p.y += e * 0.5 * t;
-    }
+  const afro = adn.cheveux.coupe === 'afro';
+  const cal = patronCalotte(c);
+  const g = grille(48, 16, (x, t, p) => {
+    cal(x, t, p);
+    // Contour moutonnant de l'afro : quelques bosses franches, pas du bruit.
+    if (afro) p.addScaledVector(p.clone().sub(V(0, 0.52 * h, -0.04 * h)).normalize(), 0.02 * h * Math.sin(x * 57) * Math.sin(t * 17) * lisse(0.05, 0.3, t));
   });
-  if (!couvre || adn.cheveux.coupe === 'rase') k.aplat(g, adn.cheveux.coupe === 'rase' ? vers(c.v.peau, couleur, 0.62) : adn.cheveux.coupe === 'afro' ? couleur : sombre);
-  if (adn.cheveux.coupe === 'afro' && !couvre) {
-    for (let i = 0; i < 46; i++) {
-      const a = k.alea.entre(-3.1, 3.1);
-      const y = mix(calotte.bord(a) + 0.08 * h, h * 0.98, k.alea());
-      const q = T.point(a, y, V(), calotte.epaisseur * 1.02 + 0.01 * h);
-      q.y += calotte.epaisseur * 0.3;
+  k.aplat(g, adn.cheveux.coupe === 'rase' ? vers(c.v.peau, couleur, 0.62) : adn.cheveux.coupe === 'afro' ? couleur : sombre);
+  if (afro) {
+    const centre = V(0, 0.52 * h, -0.04 * h);
+    for (let i = 0; i < 54; i++) {
+      const q = V();
+      cal(k.alea(), mix(0.12, 0.98, k.alea()), q);
+      const n = q.clone().sub(centre).normalize();
+      const x = V().crossVectors(V(0, 1, 0), n).normalize();
+      const y = V().crossVectors(n, x);
       const r = 0.03 * h;
       const d = k.alea.entre(0, 6);
-      k.trait([0, 1, 2, 3].map((j) => q.clone().add(V(Math.cos(d + j * 1.3) * r * Math.cos(a), Math.sin(d + j * 1.3) * r, -Math.cos(d + j * 1.3) * r * Math.sin(a)))), 0.008 * h, { plume: [0, 0] });
+      q.addScaledVector(n, 0.02 * h);
+      k.trait([0, 1, 2, 3].map((j) => q.clone().addScaledVector(x, Math.cos(d + j * 1.3) * r).addScaledVector(y, Math.sin(d + j * 1.3) * r)), 0.008 * h, { plume: [0, 0] });
     }
   }
-  const pasDeDessus = (q) => couvre && (q.zone === 'frange' || (q.zone === 'front' && q.rang === 0) || (c.v.coiffe && q.pts[q.pts.length - 1].y > 0.5 * h));
   for (const q of meches) {
-    if (pasDeDessus(q)) continue;
     if (q.zone === 'tresse') {
       const n = 9;
       const courbe = new THREE.CatmullRomCurve3(q.pts);
@@ -356,7 +348,6 @@ function cheveux(k, c) {
   }
   for (const b of boules) {
     if (b.genre === 'boucle') {
-      if (couvre && b.c.y > 0.55 * h) continue;
       k.aplat(placer(ellipsoide(b.r, b.r * 0.92, b.r * 0.92, { nu: 12, nv: 8 }), b.c.toArray()), k.alea.chance(0.3) ? ton(couleur, 0.035) : couleur);
       // Une virgule de plume par boucle.
       const x = V(Math.cos(b.a), 0, -Math.sin(b.a));
@@ -364,7 +355,7 @@ function cheveux(k, c) {
       const d = k.alea.entre(0, 6);
       if (k.alea.chance(0.75)) k.trait([0, 1, 2, 3, 4].map((j) => o.clone().addScaledVector(x, Math.cos(d + b.sens * j * 0.95) * b.r * (0.62 - j * 0.09)).add(V(0, Math.sin(d + b.sens * j * 0.95) * b.r * (0.62 - j * 0.09), 0))), 0.0085 * h, { plume: [0.1, 0.5], tremble: 0 });
     } else if (b.genre === 'lien') k.aplat(placer(ellipsoide(b.r, b.r * 0.62, b.r, { nu: 14, nv: 10 }), b.c.toArray()), c.v.accent);
-    else if (!couvre || b.c.y < 0.72 * h) {
+    else {
       k.aplat(placer(ellipsoide(b.r, b.r * 0.92, b.r * 0.92, { nu: 24, nv: 16 }), b.c.toArray()), couleur);
       for (let j = 0; j < 3; j++) k.trait(Array.from({ length: 12 }, (_, i) => V(b.c.x + Math.cos(i * 0.5 + j) * b.r * (1 - j * 0.27), b.c.y + Math.sin(i * 0.5 + j) * b.r * 0.92 * (1 - j * 0.27), b.c.z - b.r * 0.92 * Math.sqrt(Math.max(0, 1 - (1 - j * 0.27) ** 2)) - 0.004)), 0.008 * h, { plume: [0, 0] });
     }
@@ -374,134 +365,51 @@ function cheveux(k, c) {
 function barbe(k, c) {
   const { type, couleur } = c.adn.pilosite;
   if (type === 'aucune') return;
-  const { T, h, m } = c;
-  const by = m.face.boucheY;
+  const { h } = c;
+  const B = patronBarbe(c);
   const teinte = type === 'naissante' ? vers(c.v.peau, couleur, 0.34) : couleur;
-  const moustache = () => {
-    for (const s of [-1, 1]) {
-      const P = (x, y, e) => T.sur(s * x * h, y * h, e * h);
-      k.aplat(tube([P(0.004, by + 0.062, 0.02), P(0.05, by + 0.06, 0.028), P(0.1, by + 0.035, 0.02), P(0.145, by + 0.005 - (type === 'longue' ? 0.03 : 0), 0.012)], (t) => [0.013 * h * (1 - 0.75 * t), 0.026 * h * (1 - 0.8 * t ** 1.5)], { segL: 10, segR: 8, haut: V(0, 0, 1), boutK: 2 }), teinte);
-    }
-  };
-  if (type === 'moustache') return moustache();
-  const a1 = type === 'bouc' ? 0.42 : 1.42;
-  const long = { naissante: 0.004, bouc: 0.045, barbe: 0.04, longue: 0.06 }[type];
-  const pend = { naissante: 0, bouc: 0.09, barbe: 0.045, longue: 0.36 }[type];
-  const hautDe = (a) => {
-    const x = Math.abs(a);
-    return x < 0.42 ? by - 0.035 : mix(by - 0.035, x < 1 ? by + 0.09 : 0.42, x < 1 ? lisse(0.42, 0.62, x) : lisse(1, 1.42, x));
-  };
-  const g = grille(34, 14, (x, t, p) => {
-    const a = mix(-a1, a1, x);
-    const y1 = hautDe(a) * h;
-    const y = mix(y1, 0.004 * h, t);
-    const bord = Math.sin(Math.min(1, t * 5) * (Math.PI / 2)) * lisse(1, 0.86, Math.abs(a) / a1);
-    T.point(a * (1 - 0.1 * t), y, p, long * h * bord);
-    p.y -= pend * h * lisse(0.45, 1, t) * Math.cos((a / a1) * 1.3) ** 1.4;
-    p.z += pend * h * 0.16 * lisse(0.5, 1, t) * Math.cos(a);
-  }, { inverser: true });
-  k.aplat(g, teinte, { cerne: type !== 'naissante', materiau: type === 'naissante' ? 'peau' : 'feuille' });
-  if (type !== 'naissante') {
+  if (type !== 'moustache') {
+    const g = grille(34, 14, B.surface, { inverser: true });
+    k.aplat(g, teinte, { cerne: type !== 'naissante', materiau: type === 'naissante' ? 'peau' : 'feuille' });
     const P = g.attributes.position;
-    for (let i = 3; i < 32; i += 3) k.trait([9, 11, 13].map((j) => V().fromBufferAttribute(P, j * 35 + i).add(V(0, 0, 0.003 * h))), 0.007 * h, { plume: [0, 0.6] });
-    if (type !== 'bouc' || c.adn.age > 30) moustache();
+    if (type !== 'naissante') for (let i = 3; i < 32; i += 3) k.trait([9, 11, 13].map((j) => V().fromBufferAttribute(P, j * 35 + i).add(V(0, 0, 0.003 * h))), 0.007 * h, { plume: [0, 0.6] });
   }
+  if (B.aMoustache) for (const s of [-1, 1]) k.aplat(tube(B.moustache(s), (t) => [0.013 * h * (1 - 0.75 * t), 0.026 * h * (1 - 0.8 * t ** 1.5)], { segL: 10, segR: 8, haut: V(0, 0, 1), boutK: 2 }), teinte);
 }
 
 function lunettes(k, c) {
-  const { lunettes: l } = c.adn.signes;
-  if (l === 'aucune') return;
-  const { T, h, m } = c;
-  const f = m.face;
-  const r = Math.max(0.092, f.oeilR * 1.32) * h;
-  const x0 = f.oeilX * 1.02 * h;
-  const y0 = (f.oeilY - 0.008) * h;
-  const z = T.sur(0, y0, 0).z + 0.05 * h;
+  if (c.adn.signes.lunettes === 'aucune') return;
+  const { h } = c;
+  const L = patronLunettes(c);
   const couleur = '#2a2430';
-  for (const s of [-1, 1]) {
-    const pts = Array.from({ length: 25 }, (_, i) => {
-      const a = (i / 24) * 6.283;
-      const p = l === 'rondes' ? 1 : 0.45;
-      const q = (v) => Math.sign(v) * Math.abs(v) ** p;
-      const x = s * x0 + q(Math.cos(a)) * r * (l === 'rondes' ? 1 : 1.04);
-      return V(x, y0 + q(Math.sin(a)) * r * (l === 'rondes' ? 1 : 0.74), z - 0.55 * (x / h) ** 2 * h);
-    });
-    k.aplat(tube(pts, 0.0085 * h, { segL: 48, segR: 7 }), couleur);
-    const bout = V(s * (x0 + r), y0 + 0.02 * h, z - 0.55 * ((x0 + r) / h) ** 2 * h);
-    const oreille = T.point(s * 1.62, (f.oreilleY + 0.055) * h, V(), 0.03 * h);
-    k.aplat(tube([bout, bout.clone().lerp(oreille, 0.5).add(V(s * 0.02 * h, 0, 0)), oreille], 0.0075 * h, { segL: 12, segR: 6 }), couleur);
-    k.trait([[s * x0 - r * 0.35, y0 + r * 0.42, z - 0.02 * h], [s * x0 - r * 0.02, y0 + r * 0.62, z - 0.02 * h]], 0.012 * h, { couleur: '#ffffff', plume: [0.2, 0.2] });
+  for (const q of L.cotes) {
+    k.aplat(tube(q.cercle(25), 0.0115 * h, { segL: 48, segR: 7 }), couleur, { cerne: false });
+    k.aplat(tube(q.branche, 0.01 * h, { segL: 12, segR: 6 }), couleur, { cerne: false });
+    k.trait([q.centre.clone().add(V(-L.r * 0.35, L.r * 0.42, -0.02 * h)), q.centre.clone().add(V(-L.r * 0.02, L.r * 0.62, -0.02 * h))], 0.012 * h, { couleur: '#ffffff', plume: [0.2, 0.2] });
   }
-  k.aplat(tube([[-x0 + r * 0.92, y0 + r * 0.2, z], [0, y0 + r * 0.36, z + 0.012 * h], [x0 - r * 0.92, y0 + r * 0.2, z]], 0.008 * h, { segL: 10, segR: 6 }), couleur);
+  k.aplat(tube(L.pont, 0.0105 * h, { segL: 10, segR: 6 }), couleur, { cerne: false });
 }
 
 function coiffe(k, c) {
-  const o = c.v.coiffe;
-  if (!o) return;
-  const { T, h } = c;
-  const e = 0.045 * h;
-  const calot = (y0, enfle, fn = () => 0) => grille(40, 14, (x, t, p) => {
-    const a = -Math.PI + x * Math.PI * 2;
-    const b = y0(a);
-    T.point(a, mix(b, h, 1 - Math.cos((t * Math.PI) / 2)), p, enfle);
-    p.y += fn(a, t) + enfle * 0.6 * t;
-  });
-  if (o.type === 'bonnet') {
-    const bas = (a) => (0.66 - 0.2 * lisse(0.6, 2.4, Math.abs(a))) * h;
-    k.aplat(calot(bas, e, (a, t) => 0.09 * h * t ** 3), o.couleur);
-    const bord = grille(40, 5, (x, t, p) => {
-      const a = -Math.PI + x * Math.PI * 2;
-      T.point(a, bas(a) + (t - 0.12) * 0.13 * h, p, e + 0.022 * h * Math.sin((0.1 + t * 0.8) * Math.PI));
-    });
-    k.aplat(bord, ton(o.couleur, -0.06));
-    for (let i = 0; i < 34; i++) {
-      const a = (i / 34) * 6.283;
-      k.trait([0.05, 0.5, 0.95].map((t) => T.point(a, bas(a) + (t - 0.12) * 0.13 * h, V(), e + 0.026 * h)), 0.006 * h, { plume: [0.4, 0.4], n: 3 });
-    }
-    k.aplat(placer(ellipsoide(0.07 * h, 0.065 * h, 0.07 * h, { nu: 14, nv: 10 }), [0, h + 0.155 * h, -0.05 * h]), ton(o.couleur, 0.12));
-  } else if (o.type === 'casquette') {
-    const bas = () => 0.72 * h;
-    k.aplat(calot(bas, e, (a, t) => 0.02 * h * t), o.couleur);
-    k.aplat(grille(20, 6, (x, t, p) => {
-      const a = mix(-1.0, 1.0, x);
-      T.point(a, 0.725 * h, p, e * 0.9);
-      p.z += t * 0.3 * h * Math.cos(a * 1.25) ** 0.7;
-      p.y -= t * t * 0.055 * h + 0.02 * h * (a * a) * t;
-    }, { inverser: true }), ton(o.couleur, -0.05), { materiau: 'feuille' });
-    for (const a of [0, 1.05, 2.1, 3.14, -1.05, -2.1]) k.trait([0.02, 0.3, 0.6, 0.98].map((t) => { const p = T.point(a, mix(bas(a), h, 1 - Math.cos((t * Math.PI) / 2)), V(), e + 0.004 * h); p.y += 0.02 * h * t + e * 0.6 * t; return p; }), 0.006 * h, { plume: [0.3, 0.3] });
-    k.aplat(placer(ellipsoide(0.022 * h, 0.014 * h, 0.022 * h, { nu: 10, nv: 6 }), [0, h + 0.09 * h, -0.045 * h]), o.couleur);
-  } else if (o.type === 'chapeau') {
-    const y0 = 0.76 * h;
-    k.aplat(grille(44, 8, (x, t, p) => {
-      const a = -Math.PI + x * Math.PI * 2;
-      T.point(a, y0, p, e * 0.9 + t * 0.24 * h);
-      p.y += 0.02 * h * Math.cos(2 * a) * t - 0.03 * h * t * t + 0.05 * h * Math.abs(Math.sin(a)) ** 3 * t;
-    }, { inverser: true }), o.couleur, { materiau: 'feuille' });
-    k.aplat(grille(40, 12, (x, t, p) => {
-      const a = -Math.PI + x * Math.PI * 2;
-      T.point(a, y0, p, e * 0.9);
-      const r = t < 0.7 ? 1 - 0.12 * (t / 0.7) : 0.88 * Math.cos(((t - 0.7) / 0.3) * Math.PI * 0.5) ** 0.6;
-      p.x *= r;
-      p.z = (p.z + 0.04 * h) * r - 0.04 * h;
-      p.y += (t < 0.7 ? t / 0.7 : 1 + 0.08 * Math.sin(((t - 0.7) / 0.3) * Math.PI) - 0.1 * lisse(0.85, 1, t)) * 0.4 * h;
-    }), o.couleur);
-    k.aplat(grille(40, 2, (x, t, p) => T.point(-Math.PI + x * Math.PI * 2, y0, p, e * 0.9 + 0.006 * h).add(V(0, (0.015 + t * 0.07) * h, 0))), ton(o.couleur, -0.24));
-  } else {
-    const y0 = 0.76 * h;
-    k.aplat(grille(40, 12, (x, t, p) => {
-      const a = -Math.PI + x * Math.PI * 2;
-      T.point(a, y0, p, e * 0.7);
-      const g = Math.sin(Math.min(1, t * 1.7) * Math.PI * 0.5);
-      const r = t < 0.5 ? 1 + 0.26 * g : 1.26 * Math.cos(((t - 0.5) / 0.5) * Math.PI * 0.5);
-      p.x = p.x * r + 0.09 * h * t * (t < 0.95 ? 1 : 1);
-      p.z = (p.z + 0.04 * h) * r - 0.04 * h;
-      p.y += 0.17 * h * Math.sin(t * Math.PI * 0.5) - 0.05 * h * t * Math.sin(a);
-    }), o.couleur);
-    k.aplat(placer(ellipsoide(0.014 * h, 0.035 * h, 0.014 * h, { nu: 8, nv: 6 }), [0.09 * h, y0 + 0.2 * h, -0.04 * h]), o.couleur);
-  }
+  if (!c.v.coiffe) return;
+  const { h } = c;
+  const { couleur } = c.v.coiffe;
+  const O = patronCoiffe(c);
+  const piece = (q, nu, nv, o = {}, inverser = false) => k.aplat(grille(nu, nv, q.fn, { inverser }), ton(couleur, q.ton), o);
+  const ligne = (fn, a, ts, avance) => ts.map((t) => { const p = V(); fn(0.5 + a / (Math.PI * 2), t, p); return p.addScaledVector(V(p.x, 0.35 * h * t, p.z + 0.05 * h).normalize(), avance * h); });
+  piece(O.calot, 44, 14);
+  if (O.bord) piece(O.bord, 44, O.type === 'chapeau' ? 8 : 5, O.type === 'chapeau' ? { materiau: 'feuille' } : {}, O.type === 'chapeau');
+  if (O.ruban) piece(O.ruban, 40, 2);
+  if (O.visiere) piece(O.visiere, 20, 6, { materiau: 'feuille' }, true);
+  // Côtes du bonnet, coutures de la casquette, plis du béret : à la plume.
+  if (O.type === 'bonnet') for (let i = 0; i < 34; i++) k.trait(ligne(O.bord.fn, (i / 34) * Math.PI * 2 - Math.PI, [0.08, 0.5, 0.92], 0.006), 0.006 * h, { plume: [0.4, 0.4], n: 3 });
+  if (O.type === 'casquette') for (const a of [0, 1.05, 2.1, 3.14, -1.05, -2.1]) k.trait(ligne(O.calot.fn, a, [0.02, 0.3, 0.6, 0.98], 0.005), 0.006 * h, { plume: [0.3, 0.3] });
+  if (O.type === 'beret') for (const a of [0.5, 1.4, -0.7, -1.7]) k.trait(ligne(O.calot.fn, a, [0.06, 0.2, 0.38], 0.005), 0.006 * h, { plume: [0.2, 0.7] });
+  if (O.pompon) k.aplat(placer(ellipsoide(O.pompon.r, O.pompon.r * 0.93, O.pompon.r, { nu: 14, nv: 10 }), O.pompon.c.toArray()), ton(couleur, 0.12));
+  if (O.bouton) k.aplat(placer(ellipsoide(0.022 * h, 0.014 * h, 0.022 * h, { nu: 10, nv: 6 }), O.bouton.toArray()), couleur);
+  if (O.queue) k.aplat(placer(ellipsoide(0.014 * h, 0.035 * h, 0.014 * h, { nu: 8, nv: 6 }), O.queue.toArray()), couleur);
 }
 
-/** Blanc de l'œil et paupières tracées. */
 function oeil(k, c, { cote, etat, ouverture, x, y, r, dessin }) {
   const { T, h, adn } = c;
   const P = ([dx, dy], e = 0.006) => T.sur(x + cote * dx * h, y + dy * h, e * h);
@@ -561,9 +469,8 @@ function sourcil(k, c, { cote, origine }) {
   const { T, h, m, adn } = c;
   const f = m.face;
   const ep = 0.021 * h * (1 + 0.5 * adn.sourcils.epaisseur);
-  const arc = 0.026 + 0.012 * adn.sourcils.arc;
   const couleur = adn.cheveux.couleur === '#dcd9d4' ? '#8f8a89' : ton(adn.cheveux.couleur, -0.17);
-  const pts = [-1, -0.5, 0, 0.5, 1].map((t) => T.sur(origine.x + cote * t * f.sourcilL * h, origine.y + (arc * (1 - (t - 0.25) ** 2) - 0.02) * h, 0.012 * h).sub(origine));
+  const pts = [-1, -0.5, 0, 0.5, 1].map((t) => T.sur(origine.x + cote * t * f.sourcilL * h, origine.y + arcSourcil(adn, t) * h, 0.012 * h).sub(origine));
   k.trait(pts, ep, { couleur, plume: [0.75, 0.05], tremble: 0 });
 }
 

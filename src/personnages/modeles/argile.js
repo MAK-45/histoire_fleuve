@@ -3,17 +3,12 @@
  * colombins, les cheveux sont roulés un par un, les yeux sont des billes enfoncées au pouce.
  */
 import * as THREE from 'three';
+import { ton, vers } from '../../moteur/couleurs.js';
 import { borne, lisse, mix, V } from '../../moteur/geo.js';
 import { chaussure } from '../gabarit.js';
 import { dessinMain, gaine, paroi, pastille } from '../vetements.js';
-import { cercle, COTES, encolure, patronBarbe, patronBavette, patronCalotte, patronCoiffe, patronCol, patronEcharpe, patronLunettes, patronOreille, patronSemelle, patronSourcil, patronVeste, sousLaCoiffe, surface } from '../patrons.js';
+import { cercle, COTES, encolure, patronBarbe, patronBavette, patronCalotte, patronCoiffe, patronCol, patronEcharpe, patronLunettes, patronOreille, patronSemelle, patronSourcil, patronVeste, surface } from '../patrons.js';
 
-const ton = (c, l, s = 0) => {
-  const x = new THREE.Color(c);
-  const h = x.getHSL({});
-  return x.setHSL(h.h, borne(h.s + s), borne(h.l + l));
-};
-const vers = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
 const FIN = { bosse: 0.0016, pouces: 1, profond: 0.002, rayonPouce: 0.014, irreg: 0.05 };
 
 function corps(k, c) {
@@ -62,8 +57,8 @@ function corps(k, c) {
     if (haut.type === 'mariniere') for (let i = 0; i < 7; i++) k.boudin(cercle((a) => S(a, mix(haut.y0 + C * 0.02, m.yEpaule - C * 0.01, i / 6), -0.002 * u), 21), 0.0088 * u, haut.second, { segL: 46, segR: 8, ...FIN });
     if (haut.type === 'chemise') {
       k.boudin([0.02, 0.35, 0.7, 0.97].map((t) => S(0.05, mix(haut.y0, haut.y1 - C * 0.02, t), -0.002 * u)), 0.007 * u, ton(haut.couleur, -0.06), { segL: 26, segR: 8, ...FIN });
-      for (let i = 0; i < 4; i++) k.boule(0.0105 * u, 0.0105 * u, 0.0065 * u, S(-0.09, mix(haut.y0, haut.y1, 0.14 + i * 0.21), 0.003 * u).toArray(), haut.second, { nu: 14, nv: 10, ...FIN });
-      k.presser(surface((x, t, p) => S(mix(0.36, 0.76, x), m.yPoitrine + C * (0.02 - 0.055 * t), 0.006 * u * Math.min(1, 5 * x, 5 * (1 - x), 5 * t, 5 * (1 - t))).toArray().forEach((q, i) => p.setComponent(i, q)), 8, 8, { inverser: true }), ton(haut.couleur, 0.03), { ...FIN });
+      for (let i = 0; i < 4; i++) if (!v.sousBavette(mix(haut.y0, haut.y1, 0.14 + i * 0.21))) k.boule(0.0105 * u, 0.0105 * u, 0.0065 * u, S(-0.09, mix(haut.y0, haut.y1, 0.14 + i * 0.21), 0.003 * u).toArray(), haut.second, { nu: 14, nv: 10, ...FIN });
+      if (bas?.type !== 'salopette') k.presser(surface((x, t, p) => S(mix(0.36, 0.76, x), m.yPoitrine + C * (0.02 - 0.055 * t), 0.006 * u * Math.min(1, 5 * x, 5 * (1 - x), 5 * t, 5 * (1 - t))).toArray().forEach((q, i) => p.setComponent(i, q)), 8, 8, { inverser: true }), ton(haut.couleur, 0.03), { ...FIN });
     }
     if (haut.col === 'rond') k.boudin(encolure(c, 17), 0.0135 * u, haut.type === 'mariniere' || haut.type === 'pull' ? haut.second : ton(haut.couleur, -0.05), { segL: 34, segR: 10, ...FIN });
     if (haut.col === 'roule') for (const [y, r] of [[-0.012, 0.016], [0.008, 0.018], [0.028, 0.016]]) k.boudin(cercle((a) => V(Math.sin(a) * (m.r.cou * 1.2 + 0.013 * u), haut.y1 + C * y, -C * 0.006 + Math.cos(a) * (m.r.cou * 1.2 + 0.013 * u)), 15), r * u, haut.couleur, { segL: 32, segR: 9, ...FIN });
@@ -136,7 +131,7 @@ function corps(k, c) {
   const S = chaussure(m, v.chaussures.type);
   for (const [q] of COTES) {
     const pied = m.jambe[q][2];
-    k.suivre(att.rigide(`pied${q}`), () => k.en([pied.x, 0, pied.z], [0, 0, 0], () => {
+    k.suivre(att.pied(q), () => k.en([pied.x, 0, pied.z], [0, 0, 0], () => {
       k.presser(surface(patronSemelle(S, u), 34, 10), v.chaussures.type === 'baskets' ? '#f1e6cf' : ton(v.chaussures.couleur, -0.12), { ...FIN, pouces: 2 });
       k.presser(paroi(S.vol, { y0: S.semelle * 0.85, y1: S.haut, enfle: 0.004 * u, nu: 32, nv: 22 }), v.chaussures.couleur, { ...press, pouces: 5 });
       k.boudin(cercle((a) => S.vol.point(a, S.haut, V(), 0.002 * u), 15), 0.0105 * u, ton(v.chaussures.couleur, 0.04), { segL: 30, segR: 8, ...FIN });
@@ -191,10 +186,9 @@ function tete(k, c) {
   if (calotte) {
     const afro = adn.cheveux.coupe === 'afro';
     const rase = adn.cheveux.coupe === 'rase';
-    if (rase || !c.v.coiffe || c.v.coiffe.type === 'chapeau') k.presser(surface(patronCalotte(c), 54, 24), rase ? vers(v.peau, couleur, 0.6) : ton(couleur, -0.03), { bosse: (afro ? 0.02 : 0.006) * h, freq: afro ? 13 : 8, pouces: afro ? 26 : 2, profond: 0.018 * h, rayonPouce: 0.05 * h });
+    k.presser(surface(patronCalotte(c), 54, 24), rase ? vers(v.peau, couleur, 0.6) : ton(couleur, -0.03), { bosse: (afro ? 0.02 : 0.006) * h, freq: afro ? 13 : 8, pouces: afro ? 26 : 2, profond: 0.018 * h, rayonPouce: 0.05 * h });
   }
   for (const q of meches) {
-    if (sousLaCoiffe(c, q)) continue;
     if (q.zone === 'tresse') {
       const cr = new THREE.CatmullRomCurve3(q.pts);
       for (let i = 0; i < 8; i++) {
@@ -208,7 +202,6 @@ function tete(k, c) {
     k.boudin(q.pts, (t) => { const e = Math.min(1, 0.55 + t * 2) * (1 - 0.55 * lisse(0.6, 1, t)); return [q.e * 0.72 * e, q.l * 0.5 * e]; }, q.rang === 1 ? ton(couleur, 0.03) : couleur, { segL: 18, segR: 9, haut, bosse: 0.004 * h, pouces: 1, profond: 0.006 * h, rayonPouce: 0.03 * h, melange: 0.09 });
   }
   for (const b of boules) {
-    if (sousLaCoiffe(c, b)) continue;
     if (b.genre === 'boucle') {
       // Escargot : un boudin enroulé sur lui-même.
       const nn = b.c.clone().sub(V(0, 0.55 * h, -0.02 * h)).normalize();
@@ -286,16 +279,16 @@ function oeil(k, c, { cote, etat, ouverture, x, y, r }) {
   const lisseP = { bosse: 0.0012 * h, pouces: 0, melange: 0.01 };
   const cil = '#33201f';
   k.en(p.toArray(), rot, () => {
-    if (ouverture > 0) k.boule(R, R * (etat === 'large' ? 1.14 : 1.02), R * 0.62, [0, 0, 0], '#fbf6ea', { ...lisseP, brillant: true, nu: 26, nv: 18 });
+    if (ouverture > 0) k.boule(R, R * (etat === 'large' ? 1.14 : 1.02), R * 0.5, [0, 0, 0], '#fbf6ea', { ...lisseP, brillant: true, nu: 26, nv: 18 });
     if (etat === 'mi') {
       // Paupière : une demi-lune de pâte rabattue sur la bille.
       k.presser(surface((a, t, q) => {
         const lat = (a - 0.5) * Math.PI;
         const phi = mix(0.12, 1.9, t);
         const e = R * 1.13;
-        q.set(Math.sin(lat) * e, Math.sin(phi) * Math.cos(lat) * e, Math.cos(phi) * Math.cos(lat) * e * 0.66);
+        q.set(Math.sin(lat) * e, Math.sin(phi) * Math.cos(lat) * e, Math.cos(phi) * Math.cos(lat) * e * 0.55);
       }, 18, 9), ton(v.peau, -0.035), { ...lisseP });
-      k.boudin([-0.95, -0.5, 0, 0.5, 0.95].map((t) => [t * R * 1.08, R * 0.13 * (1 - t * t), R * 0.76 * Math.sqrt(Math.max(0, 1 - t * t * 0.96))]), 0.008 * h, cil, { segL: 20, segR: 6, ...lisseP });
+      k.boudin([-0.95, -0.5, 0, 0.5, 0.95].map((t) => [t * R * 1.08, R * 0.13 * (1 - t * t), R * 0.64 * Math.sqrt(Math.max(0, 1 - t * t * 0.96))]), 0.008 * h, cil, { segL: 20, segR: 6, ...lisseP });
     }
     if (etat === 'ouvert' || etat === 'large') {
       const yy = etat === 'large' ? 1.0 : 0.82;
@@ -314,12 +307,12 @@ function regard(k, c, { etat, x, y, r }) {
   const { h, adn } = c;
   const { p, rot } = pose(c, x, y, 0.002);
   const R = r * 1.16;
-  const ri = R * (etat === 'large' ? 0.42 : 0.52);
+  const ri = R * (etat === 'large' ? 0.45 : 0.57);
   const lisseP = { bosse: 0.0006 * h, pouces: 0, melange: 0.02, brillant: true };
   k.en(p.toArray(), rot, () => {
-    k.boule(ri, ri, R * 0.12, [0, etat === 'mi' ? -R * 0.14 : 0, R * 0.57], adn.yeux.couleur, { ...lisseP, nu: 20, nv: 10 });
-    k.boule(ri * 0.6, ri * 0.6, R * 0.09, [0, etat === 'mi' ? -R * 0.14 : 0, R * 0.645], '#1c1417', { ...lisseP, nu: 18, nv: 10 });
-    k.boule(ri * 0.2, ri * 0.2, R * 0.04, [ri * 0.24, ri * 0.28 - (etat === 'mi' ? R * 0.14 : 0), R * 0.715], '#ffffff', { ...lisseP, nu: 8, nv: 6 });
+    k.boule(ri, ri, R * 0.12, [0, etat === 'mi' ? -R * 0.14 : 0, R * 0.455], adn.yeux.couleur, { ...lisseP, nu: 20, nv: 10 });
+    k.boule(ri * 0.6, ri * 0.6, R * 0.09, [0, etat === 'mi' ? -R * 0.14 : 0, R * 0.53], '#1c1417', { ...lisseP, nu: 18, nv: 10 });
+    k.boule(ri * 0.2, ri * 0.2, R * 0.04, [ri * 0.24, ri * 0.28 - (etat === 'mi' ? R * 0.14 : 0), R * 0.6], '#ffffff', { ...lisseP, nu: 8, nv: 6 });
   });
 }
 

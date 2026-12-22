@@ -31,7 +31,7 @@ function materiau({ coup }) {
       uniform float uTemps;
       varying vec3 vN;
       #ifdef COUP
-        attribute vec2 aCoup; // hasard du coup, valeur ajoutée
+        attribute vec3 aCoup; // hasard du coup, valeur ajoutée, amplitude du frémissement
         varying vec2 vCoup;
       #endif
       void main() {
@@ -42,10 +42,10 @@ function materiau({ coup }) {
         #include <defaultnormal_vertex>
         #include <begin_vertex>
         #ifdef COUP
-          vCoup = aCoup;
+          vCoup = aCoup.xy;
           // La touche frémit très légèrement, comme repeinte six fois par seconde.
           float pas = floor(uTemps * 6.0);
-          transformed += objectNormal * 0.0012 * sin(aCoup.x * 91.0 + pas * 2.4);
+          transformed += objectNormal * aCoup.z * sin(aCoup.x * 91.0 + pas * 2.4);
         #endif
         #include <skinning_vertex>
         #include <project_vertex>
@@ -75,8 +75,10 @@ function materiau({ coup }) {
         float t = smoothstep(-0.55, 0.98, jour);
         t = min(t, mix(0.34 + 0.1 * t, 1.0, libre));
         // L'ombre se peint en froid, la lumière en chaud : jamais de noir ni de gris.
-        vec3 sombre = mix(base * 0.56, uOmbre * (0.42 + 1.1 * dot(base, vec3(0.33))), 0.38);
-        vec3 clair = mix(base * 1.12, uLumiere, 0.2);
+        // Les tons foncés prennent moins de voile : un brun reste brun, un bleu nuit reste bleu.
+        float corps = smoothstep(0.0, 0.3, dot(base, vec3(0.333)));
+        vec3 sombre = mix(base * 0.58, uOmbre * (0.42 + 1.1 * dot(base, vec3(0.33))), 0.06 + 0.32 * corps);
+        vec3 clair = mix(base * 1.3, uLumiere, 0.035 + 0.165 * corps);
         vec3 c = t < 0.55 ? mix(sombre, base, t / 0.55) : mix(base, clair, (t - 0.55) / 0.45);
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
@@ -100,8 +102,8 @@ export class KitPeinture extends Etabli {
   }
 
   /** Sous-couche : volume sombre et chaud qui bouche les vides entre les touches et porte l'ombre. */
-  fond(geo, couleur, { force = 0.62 } = {}) {
-    const c = new THREE.Color(couleur).lerp(new THREE.Color('#5a3247'), 0.35).multiplyScalar(force);
+  fond(geo, couleur, { force = 0.62, voile = 0.3 } = {}) {
+    const c = new THREE.Color(couleur).lerp(new THREE.Color('#5a3247'), voile).multiplyScalar(force);
     return this.poser(teinter(geo, c), materiaux().fond, { recoit: false });
   }
 
@@ -121,11 +123,11 @@ export class KitPeinture extends Etabli {
     const hsl = (couleur.isColor ? couleur : new THREE.Color(couleur)).getHSL({});
     const accent = A.chance(0.07 * varie);
     const teinte = new THREE.Color().setHSL(
-      (hsl.h + A.entre(-0.018, 0.018) * varie + (accent ? A.signe() * 0.06 : 0) + 1) % 1,
+      (hsl.h + A.entre(-0.018, 0.018) * varie + (accent ? A.signe() * 0.038 : 0) + 1) % 1,
       borne(hsl.s * (1 + A.entre(-0.14, 0.14) * varie)),
       borne(hsl.l * (1 + A.entre(-0.11, 0.11) * varie)),
     );
-    this.coups.push({ pts, nors, seule, moyenne, largeur, teinte, valeur, poils, hasard: A(), leve: leve ?? A.entre(0.0012, 0.0055) * charge, graine: A() * 100, franc, attache: this.attache });
+    this.coups.push({ pts, nors, seule, moyenne, largeur, teinte, valeur, poils, hasard: A(), leve: leve ?? A.entre(0.0012, 0.0055) * charge, graine: A() * 100, franc, attache: this.suivi });
     this.nbCoups++;
     return this;
   }
@@ -343,7 +345,7 @@ function touches(coups) {
           nor.push(t.moyenne.x, t.moyenne.y, t.moyenne.z);
           c.copy(t.teinte).multiplyScalar(ton * (1 - 0.07 * x));
           col.push(c.r, c.g, c.b);
-          info.push(t.hasard, t.valeur);
+          info.push(t.hasard, t.valeur, Math.min(0.0012, t.leve * 0.3));
           if (t.attache) os.push(t.attache);
         }
         if (s > 0) {
@@ -357,7 +359,7 @@ function touches(coups) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  g.setAttribute('aCoup', new THREE.Float32BufferAttribute(info, 2));
+  g.setAttribute('aCoup', new THREE.Float32BufferAttribute(info, 3));
   g.setIndex(index);
   if (os.length) {
     let i = 0;
