@@ -12,7 +12,7 @@ Livre illustré interactif : chaque scène du livre devient une planche de BD do
 
 - `npm run dev` : page en direct. `npm run build` : construit `dist/`.
 - `npm run verifier` : lint, catalogue, tests, construction. **À faire passer avant chaque commit.**
-- `npm run controle` : ouvre la page construite dans un navigateur (ordinateur et téléphone) ; à lancer dès qu'une vue ou une scène change.
+- `npm run controle` : ouvre la page construite dans un navigateur (ordinateur ; téléphone, comme le voit Firefox) ; à lancer dès qu'une vue ou une scène change.
 - `npm run asset -- <mots>` : cherche un asset existant (français ou anglais).
 - `npm run casting -- --genre f --ages 30-40 roux` : cherche des graines de personnages proches d'une description.
 - `npm run capture -- --scene <id>` (ou `--asset`, `--perso`) : photographie le rendu dans `captures/`. Regarder l'image avant de dire que c'est réussi.
@@ -50,7 +50,7 @@ Ces rendus sont lourds : deux à la fois, jamais plus.
 
 - Mètres, Y vers le haut, tout objet regarde vers +Z, origine au sol.
 - Jamais `Math.random` : `creerAlea(graine)`. Le livre doit se redessiner à l'identique.
-- Un seul contexte WebGL pour toute la page (`studio()`), copié dans des canvas 2D. Ne jamais créer de `WebGLRenderer`.
+- Un seul contexte WebGL pour toute la page (`studio()`), copié dans des canvas 2D. Ne jamais créer de `WebGLRenderer`, ni recopier son image hors du studio : Firefox, sur téléphone, mettrait dans une case l'image d'une autre.
 - Aucune géométrie créée à chaque image : on anime des positions, des rotations, des instances.
 - Un nouvel asset se découvre tout seul (`import.meta.glob`) : rien à déclarer.
 - Le texte affiché passe par `h()` de `src/vues/dom.js`, donc par `textContent`.

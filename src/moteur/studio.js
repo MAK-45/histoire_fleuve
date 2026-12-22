@@ -11,6 +11,15 @@ export const ecran = {
 };
 
 /**
+ * Firefox recopie une image 3D un peu après qu'on le lui demande. Sur un téléphone, la suivante l'a parfois déjà remplacée :
+ * une case montre alors l'image d'une autre. Une toile gardée en mémoire ordinaire reçoit la sienne sur-le-champ.
+ * Les autres navigateurs copient dans l'ordre, et y perdraient en vitesse.
+ */
+const COPIE_TARDIVE = /Gecko\/\d/.test(globalThis.navigator?.userAgent ?? '');
+/** De quoi peindre dans une toile qui reçoit une image du studio : toujours par ici, jamais par un simple getContext. */
+const pinceau = (toile) => toile.getContext('2d', { willReadFrequently: COPIE_TARDIVE });
+
+/**
  * Prévient quand un élément approche de l'écran, avec une marge d'avance. La racine est nommée exprès : dans un cadre
  * d'un autre site, comme la page ouverte dans Claude, le navigateur ignore sinon la marge.
  */
@@ -45,7 +54,7 @@ export class Studio {
     this.plafond = 60;
     this.numero = 0;
     /** Image complète, fond compris, avant son fondu dans la vue. */
-    this.brouillon = document.createElement('canvas').getContext('2d');
+    this.brouillon = pinceau(document.createElement('canvas'));
     this.vues = new Set();
     this.environnements = new Map();
     this.temps = 0;
@@ -114,7 +123,7 @@ export class Studio {
   ajouter(options) {
     // phase : les vues ne sont pas toutes redessinées au même instant, le travail se répartit.
     const vue = { animee: true, visible: !this.observateur, sale: true, tic: -1, maj: null, phase: etager(this.numero++), ...options };
-    vue.ctx = vue.toile.getContext('2d');
+    vue.ctx = pinceau(vue.toile);
     vue.toile.__vue = vue;
     this.vues.add(vue);
     this.observateur?.observe(vue.toile);
@@ -132,6 +141,8 @@ export class Studio {
     this.observateur?.unobserve(vue.toile);
     this.mesureur?.unobserve(vue.toile);
     delete vue.toile.__vue;
+    // Le rendu se refait à la mesure des vues qui restent : le copier coûte selon sa taille entière.
+    this.largeur = this.hauteur = 0;
   }
 
   /** Dessine une vue tout de suite, même hors de l'écran : elle a déjà son image quand on y arrive. */
@@ -178,21 +189,19 @@ export class Studio {
       dessine++;
       this.tour = attente.indexOf(vue) + 1;
     }
-    // Appareil modeste : les vues rapides rejoignent d'abord les autres, puis toutes ralentissent de moitié, puis on baisse la définition.
+    // Appareil modeste : les vues rapides rejoignent d'abord les autres, la définition baisse d'un cran, toutes ralentissent de moitié, puis la définition baisse encore.
     if (dessine && !this.pause) {
       const cout = Math.max(dt * 1000, performance.now() - debut);
       this.lent = cout > 45 ? this.lent + 1 : Math.max(0, this.lent - 0.5);
       const plancher = 0.5 * Math.min(1, densite() / this.dprMax);
-      if (this.lent > 30 && this.plafond === 60) {
-        this.plafond = 30;
+      if (this.lent > 30) {
         this.lent = 0;
-      } else if (this.lent > 30 && this.allure === 1) {
-        this.allure = 0.5;
-        this.lent = 0;
-      } else if (this.lent > 30 && this.qualite > plancher) {
-        this.qualite = Math.max(plancher, this.qualite * 0.8);
-        this.lent = 0;
-        for (const vue of this.vues) vue.sale = true;
+        if (this.plafond === 60) this.plafond = 30;
+        else if (this.qualite < 1 && this.allure === 1) this.allure = 0.5;
+        else if (this.qualite > plancher) {
+          this.qualite = Math.max(plancher, this.qualite * 0.8);
+          for (const vue of this.vues) vue.sale = true;
+        }
       }
     }
   }
@@ -268,7 +277,7 @@ export class Studio {
     const toile = document.createElement('canvas');
     toile.width = w;
     toile.height = h;
-    const ctx = toile.getContext('2d');
+    const ctx = pinceau(toile);
     if (!scene.background) peindreFond(ctx, w, h, scene.userData.fond || style?.fond);
     ctx.drawImage(this.rendu.domElement, 0, this.hauteur - h, w, h, 0, 0, w, h);
     return toile;

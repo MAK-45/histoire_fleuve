@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Ouvre la page construite (dist/) dans un vrai navigateur, sur ordinateur et sur téléphone, et échoue si
- * une rubrique lève une erreur, déborde en largeur, laisse une image vide ou perd un bouton.
+ * une rubrique lève une erreur, déborde en largeur, laisse une image vide, risque de mélanger deux images ou perd un bouton.
  *   npm run build && npm run controle            (captures dans captures/controle/)
  *   npm run controle -- --vue histoire
  */
@@ -17,6 +17,19 @@ const tenirCarte = (refuser) => {
   HTMLCanvasElement.prototype.getContext = function (type, ...o) {
     if (!/webgl/.test(type)) return getContext.call(this, type, ...o);
     return refuser ? null : (window.carte ??= getContext.call(this, type, ...o));
+  };
+};
+
+/** Compte les copies de l'image 3D dans une case ; differees : celles que la carte graphique fera quand elle voudra. */
+const compterCopies = () => {
+  const { drawImage } = CanvasRenderingContext2D.prototype;
+  window.copies = { toutes: 0, differees: 0 };
+  CanvasRenderingContext2D.prototype.drawImage = function (source, ...o) {
+    if (window.carte && source === window.carte.canvas) {
+      window.copies.toutes++;
+      if (!this.getContextAttributes().willReadFrequently) window.copies.differees++;
+    }
+    return drawImage.call(this, source, ...o);
   };
 };
 
@@ -172,7 +185,12 @@ const RUBRIQUES = {
     },
   },
 };
-const ECRANS = { ordinateur: { viewport: { width: 1280, height: 860 } }, telephone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } };
+/** L'auteur lit sur un téléphone Android, avec Firefox : la page doit s'y croire. */
+const FIREFOX = 'Mozilla/5.0 (Android 14; Mobile; rv:146.0) Gecko/146.0 Firefox/146.0';
+const ECRANS = {
+  ordinateur: { viewport: { width: 1280, height: 860 } },
+  telephone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, userAgent: FIREFOX },
+};
 
 await mkdir('captures/controle', { recursive: true });
 const serveur = await preview({ preview: { port: 0 }, logLevel: 'error' });
@@ -194,6 +212,7 @@ async function controler(rubrique, ecran) {
   // Les polices sont facultatives : le contrôle ne dépend pas du réseau.
   await contexte.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   await contexte.addInitScript(tenirCarte, sans3D);
+  await contexte.addInitScript(compterCopies);
   const onglet = await contexte.newPage();
   const attendue = sans3D ? /ERR_FAILED|WebGL/ : /ERR_FAILED/;
   // Un clone public n'a ni le texte du livre ni les affiches : la page s'en passe.
@@ -219,6 +238,11 @@ async function controler(rubrique, ecran) {
     const perdu = (await page.locator('main').innerText()).match(/^.*\b(null|undefined|NaN|\[object \w+\])\b.*$/m);
     if (perdu) maux.push(`${nom} : texte de programme visible, « ${perdu[0].slice(0, 80)} »`);
     if (image && (await page.locator(image).first().evaluate(relief)) < 0.02) maux.push(`${nom} : la première image est vide`);
+    // Firefox fait les copies différées trop tard : une case y reçoit l'image d'une autre. Ailleurs, elles sont justes et plus rapides.
+    const { toutes, differees } = await page.evaluate(() => window.copies);
+    if (!sans3D && !toutes) maux.push(`${nom} : aucune image 3D n’a été copiée dans une case`);
+    if (differees !== (ECRANS[ecran].userAgent === FIREFOX ? 0 : toutes))
+      maux.push(`${nom} : ${differees} copies sur ${toutes} sont différées ; toute toile qui reçoit une image 3D passe par pinceau(), dans src/moteur/studio.js`);
     await onglet.screenshot({ path: `captures/controle/${rubrique}-${ecran}.png` });
   } catch (e) {
     maux.push(`${nom} : ${e.message.split('\n')[0]}`);

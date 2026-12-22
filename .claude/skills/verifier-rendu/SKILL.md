@@ -40,4 +40,4 @@ La capture utilise un rendu logiciel : elle est plus lente et un peu moins fine 
 
 **SFW.** Rien de sexuel ni de complaisant.
 
-Corriger, puis reprendre une capture du même plan. Terminer par `npm run verifier` et, si une vue ou une scène a changé, `npm run build && npm run controle`.
+Corriger, puis reprendre une capture du même plan. Terminer par `npm run verifier` et, si une vue, une scène ou le moteur a changé, `npm run build && npm run controle`.
