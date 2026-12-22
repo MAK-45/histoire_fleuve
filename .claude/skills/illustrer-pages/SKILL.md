@@ -13,6 +13,7 @@ Avant tout, lire `docs/style.md` (le style est-il validé ? sinon s'arrêter là
 
 ## 1. Lire les pages
 
+- Si `livre/textes.json` manque (nouvelle session), le reprendre d'abord dans la page privée de l'auteur, comme le dit `CLAUDE.md` : sans lui, les scènes déjà parues perdraient leur texte.
 - Ranger les pages reçues dans `livre/pages/` et leur transcription, mot pour mot, dans `livre/texte/`. Ce dossier est ignoré par Git : il doit le rester.
 - Lire chaque page en entier. Noter les mots illisibles au lieu de les deviner.
 - Relire pour le sens : qui parle, à qui, ce qui est dit, ce qui est tu, ce que le personnage croit, ce qui est un souvenir ou une image et non un fait.

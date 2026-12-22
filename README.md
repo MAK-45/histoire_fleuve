@@ -28,7 +28,7 @@ Puis ouvrir l'adresse affichée. `npm run build` construit la version à publier
 2. Demander : « Illustre ces pages ». Claude suit la procédure de `.claude/skills/illustrer-pages/`.
 3. Relire la page, puis dire ce qui ne va pas : un visage, un décor, un cadrage. Les scènes déjà validées ne bougent plus.
 
-Le dépôt est public. Les pages reçues restent dans le dossier `livre/`, que Git ignore ; aucun passage du livre n'est poussé sans ton accord.
+Le dépôt est public. Les pages reçues restent dans le dossier `livre/`, que Git ignore ; aucun passage du livre n'est poussé sans ton accord. Le texte affiché sous les cases est donc gardé avec ta page privée, et une nouvelle session l'y reprend : ne partage pas cette page.
 
 ## Commandes
 

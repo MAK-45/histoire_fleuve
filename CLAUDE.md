@@ -20,6 +20,7 @@ Livre illustré interactif : chaque scène du livre devient une planche de BD do
 - Une scène NSFW devient une scène SFW qui garde l'enjeu et l'émotion (ellipse, hors-champ, visage, décor, objet).
 - Un personnage récurrent garde son ADN pour toujours (`src/histoire/personnages.js`). Il change par une `evolution` datée ; on ne retouche jamais une scène déjà parue.
 - Le dépôt est **public** : ne jamais pousser les pages du livre ni de nouveaux passages de son texte sans accord explicite. Les pages reçues vont dans `livre/`, ignoré par Git ; les légendes dans `livre/textes.json`, rattachées aux plans par `chargerScene`.
+- Une nouvelle session démarre sans `livre/`. Avant de construire, reprendre `livre/textes.json` parmi les fichiers de la page privée de l'auteur (artefact « Histoire fleuve »), puis `npm run fidelite -- --reconstituer`. Mettre la page à jour sans ce fichier effacerait le texte du livre. La page reste privée : elle contient ce texte.
 - Style retenu par l'auteur : Peinture (`docs/style.md`). La peinture tient en place, sans frémissement ni scintillement.
 
 ## Où est quoi
