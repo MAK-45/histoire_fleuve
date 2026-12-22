@@ -12,9 +12,16 @@ export default function canoeCinema(k, { pagaie: avecPagaie }) {
   const cannage = M.tissu('#c8a062', { fil: 0.007, relief: 5 });
   const NT = 96;
   for (const cote of [-1, 1]) {
-    k.poser(grille(NT, 20, (u, v, p) => coque(u * 2 - 1, cote * v, 0, p), { inverser: cote > 0 }), laque);
+    k.poser(
+      grille(NT, 20, (u, v, p) => coque(u * 2 - 1, cote * v, 0, p), { inverser: cote > 0 }),
+      laque,
+    );
     // Filet peint en légère surépaisseur.
-    k.poser(grille(NT, 2, (u, v, p) => coque((u * 2 - 1) * 0.985, cote * mix(0.735, 0.785, v), -0.0012, p), { inverser: cote > 0 }), filet, { ombre: false });
+    k.poser(
+      grille(NT, 2, (u, v, p) => coque((u * 2 - 1) * 0.985, cote * mix(0.735, 0.785, v), -0.0012, p), { inverser: cote > 0 }),
+      filet,
+      { ombre: false },
+    );
     // Vaigrage : sept lattes à joints creux.
     for (let i = 0; i < 7; i++) {
       const s0 = i / 7 + 0.004;
@@ -24,14 +31,28 @@ export default function canoeCinema(k, { pagaie: avecPagaie }) {
         cedre,
       );
     }
-    k.poser(grille(NT, 12, (u, v, p) => coque((u * 2 - 1) * 0.998, cote * v, 0.0055, p), { inverser: cote < 0 }), M.bois('#5d3a22'), { piece: false });
+    k.poser(
+      grille(NT, 12, (u, v, p) => coque((u * 2 - 1) * 0.998, cote * v, 0.0055, p), { inverser: cote < 0 }),
+      M.bois('#5d3a22'),
+      { piece: false },
+    );
     // Plats-bords intérieur et extérieur.
     k.cintre(lisseDe(cote, -0.985, 0.985, 36, -0.006), [0.013, 0.0085], frene, { segL: 72, segR: 12 });
     k.cintre(lisseDe(cote * 0.995, -0.96, 0.96, 36, 0.02), [0.011, 0.008], frene, { segL: 72, segR: 12 });
     // Vis de laiton.
     for (let i = -8; i <= 8; i++) {
       const p = coque(i * 0.104, cote, -0.006);
-      const vis = grille(10, 3, (u, v, q) => q.set(Math.cos(u * Math.PI * 2) * 0.0042 * Math.sin((v * Math.PI) / 2), Math.cos((v * Math.PI) / 2) * 0.0022, Math.sin(u * Math.PI * 2) * 0.0042 * Math.sin((v * Math.PI) / 2)), { inverser: true });
+      const vis = grille(
+        10,
+        3,
+        (u, v, q) =>
+          q.set(
+            Math.cos(u * Math.PI * 2) * 0.0042 * Math.sin((v * Math.PI) / 2),
+            Math.cos((v * Math.PI) / 2) * 0.0022,
+            Math.sin(u * Math.PI * 2) * 0.0042 * Math.sin((v * Math.PI) / 2),
+          ),
+        { inverser: true },
+      );
       k.poser(placer(vis, [p.x, p.y + 0.0125, p.z]), M.laiton(), { ombre: false, piece: false });
     }
   }
@@ -40,14 +61,19 @@ export default function canoeCinema(k, { pagaie: avecPagaie }) {
     const pts = Array.from({ length: 16 }, (_, i) => coque(bout * 0.997, i / 15, -0.003));
     k.cintre(pts, (t) => [0.0085, 0.006 + 0.003 * t], M.laiton(), { segL: 28, segR: 10 });
     k.poser(
-      grille(12, 16, (u, v, p) => {
-        const t = bout * mix(0.79, 0.982, v);
-        coque(t, 1, 0.002, p);
-        const w = Math.max(0.003, section(t).demi - 0.002);
-        const x = u * 2 - 1;
-        const echancre = v < 0.25 ? (1 - x * x) * 0.05 * (1 - v * 4) : 0;
-        p.set(x * w, p.y + 0.009 + (1 - x * x) * 0.012, p.z + bout * echancre * 1.2);
-      }, { inverser: bout > 0 }),
+      grille(
+        12,
+        16,
+        (u, v, p) => {
+          const t = bout * mix(0.79, 0.982, v);
+          coque(t, 1, 0.002, p);
+          const w = Math.max(0.003, section(t).demi - 0.002);
+          const x = u * 2 - 1;
+          const echancre = v < 0.25 ? (1 - x * x) * 0.05 * (1 - v * 4) : 0;
+          p.set(x * w, p.y + 0.009 + (1 - x * x) * 0.012, p.z + bout * echancre * 1.2);
+        },
+        { inverser: bout > 0 },
+      ),
       frene,
     );
   }
@@ -68,13 +94,18 @@ export default function canoeCinema(k, { pagaie: avecPagaie }) {
   }
   const w = largeurA(0.05, 0.335) * 2;
   k.poser(
-    grille(40, 16, (u, v, p) => {
-      const x = (u * 2 - 1) * (w / 2);
-      const a = v * Math.PI * 2;
-      const e = Math.abs(u * 2 - 1);
-      const large = 0.034 - 0.012 * Math.cos(e * Math.PI) - 0.02 * Math.exp(-((e / 0.18) ** 2));
-      p.set(x, 0.338 + Math.sin(a) * 0.009, 0.1 + Math.cos(a) * large + 0.02 * Math.exp(-((e / 0.2) ** 2)));
-    }, { ferme: true }),
+    grille(
+      40,
+      16,
+      (u, v, p) => {
+        const x = (u * 2 - 1) * (w / 2);
+        const a = v * Math.PI * 2;
+        const e = Math.abs(u * 2 - 1);
+        const large = 0.034 - 0.012 * Math.cos(e * Math.PI) - 0.02 * Math.exp(-((e / 0.18) ** 2));
+        p.set(x, 0.338 + Math.sin(a) * 0.009, 0.1 + Math.cos(a) * large + 0.02 * Math.exp(-((e / 0.2) ** 2)));
+      },
+      { ferme: true },
+    ),
     frene,
   );
   // Bout d'amarrage lové à l'avant.

@@ -28,8 +28,7 @@ export default {
   id: 'cinema',
   nom: 'Cinéma',
   accroche: 'Un film d’animation : vraies matières, lumière de plateau.',
-  modelage:
-    'Pièces tournées, cintrées et assemblées comme en atelier ; bois veiné, toile tramée, passepoil, capitons, laiton.',
+  modelage: 'Pièces tournées, cintrées et assemblées comme en atelier ; bois veiné, toile tramée, passepoil, capitons, laiton.',
   atouts: ['Le plus immersif et le plus « 3D »', 'La lumière raconte l’heure et l’humeur d’une scène', 'Idéal pour les gros plans et les mouvements de caméra'],
   limites: ['Le plus long à fabriquer par scène', 'Le plus exigeant pour un téléphone'],
   fond: ['#a3937f', '#40352d'],

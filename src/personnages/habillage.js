@@ -111,7 +111,8 @@ export function geometriesPiece(piece, q, peau, { osFixe = null, retoucher = nul
     let index = p.index;
     if (garder) {
       const l = [];
-      for (let i = 0; i < index.length; i += 3) if (garder(sommet[index[i]]) || garder(sommet[index[i + 1]]) || garder(sommet[index[i + 2]])) l.push(index[i], index[i + 1], index[i + 2]);
+      for (let i = 0; i < index.length; i += 3)
+        if (garder(sommet[index[i]]) || garder(sommet[index[i + 1]]) || garder(sommet[index[i + 2]])) l.push(index[i], index[i + 1], index[i + 2]);
       index = index.constructor.from(l);
     }
     g.setIndex(new THREE.BufferAttribute(index, 1));

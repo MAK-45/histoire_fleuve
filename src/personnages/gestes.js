@@ -67,8 +67,33 @@ export function clipGeste(gestes, nom, echelle, base) {
 /** Gestes rangés par usage, avec un nom lisible pour l'éditeur. */
 export const FAMILLES_GESTES = {
   'Au repos': { attente: 'Attente', discussion: 'Discuter debout', attenteTorche: 'Tenir une torche', accroupi: 'Accroupi', assis: 'Assis', assisDiscussion: 'Discuter assis' },
-  'Se déplacer': { marche: 'Marcher', marcheDigne: 'Marche solennelle', footing: 'Trottiner', sprint: 'Courir', marcheAccroupie: 'Avancer accroupi', nage: 'Nager', surPlace: 'Surnager' },
-  Agir: { interagir: 'Actionner', ramasserTable: 'Ramasser', reparerAGenoux: 'Réparer à genoux', pousser: 'Pousser', conduite: 'Conduire', danse: 'Danser', sAsseoir: 'S’asseoir', seLever: 'Se lever' },
+  'Se déplacer': {
+    marche: 'Marcher',
+    marcheDigne: 'Marche solennelle',
+    footing: 'Trottiner',
+    sprint: 'Courir',
+    marcheAccroupie: 'Avancer accroupi',
+    nage: 'Nager',
+    surPlace: 'Surnager',
+  },
+  Agir: {
+    interagir: 'Actionner',
+    ramasserTable: 'Ramasser',
+    reparerAGenoux: 'Réparer à genoux',
+    pousser: 'Pousser',
+    conduite: 'Conduire',
+    danse: 'Danser',
+    sAsseoir: 'S’asseoir',
+    seLever: 'Se lever',
+  },
   Bondir: { saut: 'Sauter', enLAir: 'En l’air', atterrissage: 'Atterrir', roulade: 'Roulade' },
-  Affronter: { directGauche: 'Direct gauche', directDroit: 'Direct droit', coupTorse: 'Touché au torse', coupTete: 'Touché à la tête', gardeEpee: 'Garde à l’épée', coupEpee: 'Coup d’épée', chuteFinale: 'S’effondrer' },
+  Affronter: {
+    directGauche: 'Direct gauche',
+    directDroit: 'Direct droit',
+    coupTorse: 'Touché au torse',
+    coupTete: 'Touché à la tête',
+    gardeEpee: 'Garde à l’épée',
+    coupEpee: 'Coup d’épée',
+    chuteFinale: 'S’effondrer',
+  },
 };

@@ -29,7 +29,7 @@ export default function litPapier(k) {
   const tete = (m) => {
     const s = new THREE.Shape();
     s.moveTo(-0.78, 0);
-    s.lineTo(-0.78 , 0.8 + m);
+    s.lineTo(-0.78, 0.8 + m);
     s.quadraticCurveTo(-0.76, 0.93 + m, -0.62, 0.9 + m);
     s.quadraticCurveTo(-0.45, 0.88 + m, -0.36, 1.0 + m);
     s.quadraticCurveTo(-0.2, 1.14 + m, 0, 1.13 + m);
@@ -45,10 +45,34 @@ export default function litPapier(k) {
     return s;
   };
   k.feuille(tete(0.03), bois, { ep: 0.012, pos: [0, 0, zT - 0.03], seg: 12 });
-  k.feuille(percer(tete(-0.03), [lune, etoile(-0.3, 0.84, 0.045), etoile(0.32, 0.8, 0.05), etoile(-0.5, 0.74, 0.034), etoile(0.5, 0.7, 0.03), etoile(0.2, 0.98, 0.028)]), bois2, { ep: 0.012, pos: [0, 0, zT], seg: 12 });
+  k.feuille(percer(tete(-0.03), [lune, etoile(-0.3, 0.84, 0.045), etoile(0.32, 0.8, 0.05), etoile(-0.5, 0.74, 0.034), etoile(0.5, 0.7, 0.03), etoile(0.2, 0.98, 0.028)]), bois2, {
+    ep: 0.012,
+    pos: [0, 0, zT],
+    seg: 12,
+  });
   k.feuille(rectangle(1.14, 0.36, 0.02), '#f6d98b', { ep: 0.004, pos: [0, 0.72, zT - 0.018] });
   k.feuille(rectangle(0.56, 0.2, 0.02), '#f6d98b', { ep: 0.004, pos: [0, 0.95, zT - 0.016] });
-  const pied = (m) => forme([[-0.78, 0], [-0.78, 0.42 + m], [-0.7, 0.5 + m], [-0.45, 0.47 + m], [0, 0.56 + m], [0.45, 0.47 + m], [0.7, 0.5 + m], [0.78, 0.42 + m], [0.78, 0], [0.69, 0], [0.64, 0.18], [0.45, 0.22], [-0.45, 0.22], [-0.64, 0.18], [-0.69, 0]], false);
+  const pied = (m) =>
+    forme(
+      [
+        [-0.78, 0],
+        [-0.78, 0.42 + m],
+        [-0.7, 0.5 + m],
+        [-0.45, 0.47 + m],
+        [0, 0.56 + m],
+        [0.45, 0.47 + m],
+        [0.7, 0.5 + m],
+        [0.78, 0.42 + m],
+        [0.78, 0],
+        [0.69, 0],
+        [0.64, 0.18],
+        [0.45, 0.22],
+        [-0.45, 0.22],
+        [-0.64, 0.18],
+        [-0.69, 0],
+      ],
+      false,
+    );
   k.feuille(pied(0), bois, { ep: 0.012, pos: [0, 0, zP] });
   k.feuille(rectangle(1.2, 0.15, 0.05), bois2, { ep: 0.006, pos: [0, 0.36, zP + 0.01] });
   for (const s of [-1, 1]) {
@@ -63,22 +87,40 @@ export default function litPapier(k) {
       const bomber = (f) => (q) => (q.z += f * (1 - (q.x / 0.36) ** 2) * (1 - (q.y / 0.26) ** 2));
       k.feuille(rectangle(0.62, 0.42, 0.06), '#fffaf0', { ep: 0.004, rot: [-Math.PI / 2, 0, 0], plier: bomber(-0.05), maille: 0.07 });
       k.feuille(rectangle(0.62, 0.42, 0.06), '#fffaf0', { ep: 0.004, pos: [0, 0.006, 0], rot: [-Math.PI / 2, 0, 0], plier: bomber(0.075), maille: 0.07 });
-      k.feuille(rectangle(0.47, 0.28, 0.05), papier('#fdf3df', { motif: 'croisillons', encre: '#e2a08a', cote: 0.12 }), { ep: 0.003, pos: [0, 0.014, 0], rot: [-Math.PI / 2, 0, 0], plier: bomber(0.075), maille: 0.07 });
+      k.feuille(rectangle(0.47, 0.28, 0.05), papier('#fdf3df', { motif: 'croisillons', encre: '#e2a08a', cote: 0.12 }), {
+        ep: 0.003,
+        pos: [0, 0.014, 0],
+        rot: [-Math.PI / 2, 0, 0],
+        plier: bomber(0.075),
+        maille: 0.07,
+      });
     });
   }
   // Couverture en papier imprimé : dessus tendu, pans plissés en accordéon.
   const plis = (o, mat, ep) => {
     const g = drape({ nu: 110, nv: 60, r: 0.045, ...o });
-    deformer(g, (q, n) => {
-      const cote = Math.max(0, Math.abs(n.x) - 0.5) * 2;
-      if (cote > 0) q.x += Math.sign(q.x) * (Math.abs(((q.z * 11) % 2) + (q.z < 0 ? 2 : 0) - 1) - 0.5) * 0.02 * cote;
-    }, { normales: false });
+    deformer(
+      g,
+      (q, n) => {
+        const cote = Math.max(0, Math.abs(n.x) - 0.5) * 2;
+        if (cote > 0) q.x += Math.sign(q.x) * (Math.abs(((q.z * 11) % 2) + (q.z < 0 ? 2 : 0) - 1) - 0.5) * 0.02 * cote;
+      },
+      { normales: false },
+    );
     g.computeVertexNormals();
     const d = g.clone();
     deformer(d, (q, n) => q.addScaledVector(n, -ep), { normales: false });
     k.poser(g, mat);
     k.poser(d, papier('#fdf8ec'), { piece: false });
   };
-  plis({ l: 1.56, y: 0.525, z0: -0.38, z1: p / 2 + 0.02, tombe: 0.24, tombePied: 0.1, gonfle: 0.022, onde: 0 }, papier('#3d7f9a', { motif: 'croisillons', encre: '#f6d98b', cote: 0.19 }), 0.005);
-  plis({ l: 1.585, y: 0.538, z0: -0.46, z1: -0.2, tombe: 0.2, gonfle: 0.022, onde: 0, pied: false, nv: 10 }, papier('#fffaf0', { motif: 'rayures', encre: '#e2604c', cote: 0.07 }), 0.004);
+  plis(
+    { l: 1.56, y: 0.525, z0: -0.38, z1: p / 2 + 0.02, tombe: 0.24, tombePied: 0.1, gonfle: 0.022, onde: 0 },
+    papier('#3d7f9a', { motif: 'croisillons', encre: '#f6d98b', cote: 0.19 }),
+    0.005,
+  );
+  plis(
+    { l: 1.585, y: 0.538, z0: -0.46, z1: -0.2, tombe: 0.2, gonfle: 0.022, onde: 0, pied: false, nv: 10 },
+    papier('#fffaf0', { motif: 'rayures', encre: '#e2604c', cote: 0.07 }),
+    0.004,
+  );
 }

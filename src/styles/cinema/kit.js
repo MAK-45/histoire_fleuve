@@ -34,54 +34,80 @@ export const M = {
       });
     }),
   tissu: (couleur, { fil = 0.0028, relief = 1.6, rugosite = 0.92, map = null, face = THREE.FrontSide } = {}) =>
-    une(`tissu${couleur}${fil}${relief}${map?.uuid}${face}`, () =>
-      new THREE.MeshPhysicalMaterial({
-        color: couleur,
-        map,
-        bumpMap: T.toileTissee(fil),
-        bumpScale: relief,
-        roughness: rugosite,
-        sheen: 0.35,
-        sheenRoughness: 0.5,
-        sheenColor: new THREE.Color(couleur).lerp(new THREE.Color('#fff'), 0.25),
-        side: face,
-      })),
+    une(
+      `tissu${couleur}${fil}${relief}${map?.uuid}${face}`,
+      () =>
+        new THREE.MeshPhysicalMaterial({
+          color: couleur,
+          map,
+          bumpMap: T.toileTissee(fil),
+          bumpScale: relief,
+          roughness: rugosite,
+          sheen: 0.35,
+          sheenRoughness: 0.5,
+          sheenColor: new THREE.Color(couleur).lerp(new THREE.Color('#fff'), 0.25),
+          side: face,
+        }),
+    ),
   maille: (couleur, { pas = 0.012, relief = 4 } = {}) =>
-    une(`maille${couleur}${pas}`, () =>
-      new THREE.MeshPhysicalMaterial({
-        color: couleur,
-        bumpMap: T.maille(pas),
-        bumpScale: relief,
-        roughness: 0.95,
-        sheen: 0.4,
-        sheenRoughness: 0.6,
-        sheenColor: new THREE.Color(couleur).lerp(new THREE.Color('#fff'), 0.3),
-        side: THREE.DoubleSide,
-      })),
+    une(
+      `maille${couleur}${pas}`,
+      () =>
+        new THREE.MeshPhysicalMaterial({
+          color: couleur,
+          bumpMap: T.maille(pas),
+          bumpScale: relief,
+          roughness: 0.95,
+          sheen: 0.4,
+          sheenRoughness: 0.6,
+          sheenColor: new THREE.Color(couleur).lerp(new THREE.Color('#fff'), 0.3),
+          side: THREE.DoubleSide,
+        }),
+    ),
   laque: (couleur, { rugosite = 0.35, vernis = 0.9 } = {}) =>
-    une(`laque${couleur}${rugosite}${vernis}`, () =>
-      new THREE.MeshPhysicalMaterial({
-        color: couleur,
-        roughness: rugosite,
-        bumpMap: T.grain(0.25),
-        bumpScale: 0.25,
-        clearcoat: vernis,
-        clearcoatRoughness: 0.18,
-        side: THREE.DoubleSide,
-      })),
+    une(
+      `laque${couleur}${rugosite}${vernis}`,
+      () =>
+        new THREE.MeshPhysicalMaterial({
+          color: couleur,
+          roughness: rugosite,
+          bumpMap: T.grain(0.25),
+          bumpScale: 0.25,
+          clearcoat: vernis,
+          clearcoatRoughness: 0.18,
+          side: THREE.DoubleSide,
+        }),
+    ),
   ceramique: (couleur) =>
-    une(`ceram${couleur}`, () =>
-      new THREE.MeshPhysicalMaterial({ color: couleur, roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.12, bumpMap: T.grain(0.09), bumpScale: 0.18 })),
-  laiton: () =>
-    une('laiton', () => new THREE.MeshPhysicalMaterial({ color: '#c79a4a', metalness: 1, roughness: 0.32, bumpMap: T.grain(0.03), bumpScale: 0.15 })),
-  metal: (couleur = '#9aa1a8') =>
-    une(`metal${couleur}`, () => new THREE.MeshPhysicalMaterial({ color: couleur, metalness: 1, roughness: 0.4 })),
+    une(
+      `ceram${couleur}`,
+      () => new THREE.MeshPhysicalMaterial({ color: couleur, roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.12, bumpMap: T.grain(0.09), bumpScale: 0.18 }),
+    ),
+  laiton: () => une('laiton', () => new THREE.MeshPhysicalMaterial({ color: '#c79a4a', metalness: 1, roughness: 0.32, bumpMap: T.grain(0.03), bumpScale: 0.15 })),
+  metal: (couleur = '#9aa1a8') => une(`metal${couleur}`, () => new THREE.MeshPhysicalMaterial({ color: couleur, metalness: 1, roughness: 0.4 })),
   cuir: (couleur) =>
-    une(`cuir${couleur}`, () => new THREE.MeshPhysicalMaterial({ color: couleur, roughness: 0.55, bumpMap: T.grain(0.03), bumpScale: 0.8, clearcoat: 0.25, clearcoatRoughness: 0.5 })),
+    une(
+      `cuir${couleur}`,
+      () => new THREE.MeshPhysicalMaterial({ color: couleur, roughness: 0.55, bumpMap: T.grain(0.03), bumpScale: 0.8, clearcoat: 0.25, clearcoatRoughness: 0.5 }),
+    ),
   pierre: (couleur, { relief = 5 } = {}) =>
-    une(`pierre${couleur}${relief}`, () => new THREE.MeshPhysicalMaterial({ color: couleur, roughness: 0.88, bumpMap: T.grain(0.5, 5), bumpScale: relief, side: THREE.DoubleSide })),
+    une(
+      `pierre${couleur}${relief}`,
+      () => new THREE.MeshPhysicalMaterial({ color: couleur, roughness: 0.88, bumpMap: T.grain(0.5, 5), bumpScale: relief, side: THREE.DoubleSide }),
+    ),
   feuillage: (couleur) =>
-    une(`feuillage${couleur}`, () => new THREE.MeshPhysicalMaterial({ color: couleur, roughness: 0.72, sheen: 0.5, sheenRoughness: 0.5, sheenColor: new THREE.Color(couleur).lerp(new THREE.Color('#e8ffd0'), 0.35), side: THREE.DoubleSide })),
+    une(
+      `feuillage${couleur}`,
+      () =>
+        new THREE.MeshPhysicalMaterial({
+          color: couleur,
+          roughness: 0.72,
+          sheen: 0.5,
+          sheenRoughness: 0.5,
+          sheenColor: new THREE.Color(couleur).lerp(new THREE.Color('#e8ffd0'), 0.35),
+          side: THREE.DoubleSide,
+        }),
+    ),
   liquide: (couleur) => une(`liq${couleur}`, () => new THREE.MeshPhysicalMaterial({ color: couleur, roughness: 0.08, clearcoat: 1 })),
 };
 
@@ -105,7 +131,11 @@ export class KitCinema extends Etabli {
     const L = A.distanceTo(B);
     const g = tournage([[0, 0], ...profil.map(([r, t]) => [r, t * L]), [0, L]], seg, { doux: false });
     if (sub) {
-      const fin = tournage(lisser(profil, sub).map(([r, t]) => [r, t * L]), seg, { doux: false });
+      const fin = tournage(
+        lisser(profil, sub).map(([r, t]) => [r, t * L]),
+        seg,
+        { doux: false },
+      );
       g.dispose();
       fin.translate(0, -L / 2, 0);
       decalerUV(fin, this.alea.entre(0, 3), true);

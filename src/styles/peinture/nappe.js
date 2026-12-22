@@ -162,7 +162,22 @@ export class Nappe {
         }
       }
     }
-    this.coups.push({ centre: points[n >> 1], d: [1, 0, 0], largeur: largeur(0.5), longueur: 0, couche, valeur, hasard: this.alea(), leve: leve * 0.3, v0, v1: this.leve.length, i0, i1: this.index.length, trait: true, ...infos });
+    this.coups.push({
+      centre: points[n >> 1],
+      d: [1, 0, 0],
+      largeur: largeur(0.5),
+      longueur: 0,
+      couche,
+      valeur,
+      hasard: this.alea(),
+      leve: leve * 0.3,
+      v0,
+      v1: this.leve.length,
+      i0,
+      i1: this.index.length,
+      trait: true,
+      ...infos,
+    });
     return this;
   }
 
@@ -222,7 +237,10 @@ export class Nappe {
         const l2 = nx * nx + ny * ny + nz * nz;
         if (l2 < 1e-18) continue;
         const l = Math.sqrt(l2);
-        const [i0, i1, j0, j1, k0, k1] = [0, 1, 2].flatMap((e) => [Math.floor((Math.min(A3[e], B3[e], C3[e]) - epais) / rayon), Math.floor((Math.max(A3[e], B3[e], C3[e]) + epais) / rayon)]);
+        const [i0, i1, j0, j1, k0, k1] = [0, 1, 2].flatMap((e) => [
+          Math.floor((Math.min(A3[e], B3[e], C3[e]) - epais) / rayon),
+          Math.floor((Math.max(A3[e], B3[e], C3[e]) + epais) / rayon),
+        ]);
         for (let gx = i0; gx <= i1; gx++)
           for (let gy = j0; gy <= j1; gy++)
             for (let gz = k0; gz <= k1; gz++) {
@@ -251,7 +269,18 @@ export class Nappe {
       const [nx, ny, nz] = [normale[m], normale[m + 1], normale[m + 2]];
       const [c, s] = [Math.cos(a), Math.sin(a)];
       const e = [d[0] * c + (ny * d[2] - nz * d[1]) * s, d[1] * c + (nz * d[0] - nx * d[2]) * s, d[2] * c + (nx * d[1] - ny * d[0]) * s];
-      const o = { champ, largeur: w, longueur: longueur(q) * A.entre(0.7, 1.25) * k, leve: leve(q), poils, arret, virage, couche: couche + (k < 1 ? 1 : 0), avance: A.entre(0.35, 0.65), ...infos };
+      const o = {
+        champ,
+        largeur: w,
+        longueur: longueur(q) * A.entre(0.7, 1.25) * k,
+        leve: leve(q),
+        poils,
+        arret,
+        virage,
+        couche: couche + (k < 1 ? 1 : 0),
+        avance: A.entre(0.35, 0.65),
+        ...infos,
+      };
       // Bande étroite (col, ourlet) : on la peint dans sa longueur, avec une brosse plus fine.
       return this.coup(q, e, o) ?? this.coup(q, [ny * e[2] - nz * e[1], nz * e[0] - nx * e[2], nx * e[1] - ny * e[0]], { ...o, champ: null, largeur: w * 0.5 });
     };

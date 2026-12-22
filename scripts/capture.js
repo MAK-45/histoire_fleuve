@@ -63,11 +63,16 @@ try {
     for (const perso of liste(args.perso))
       for (const geste of liste(args.geste, ['debout']))
         for (const expression of liste(args.expression, [null]))
-          for (const age of liste(args.age, [null]).map(Number)) for (const az of tour) for (const t of temps) demandes.push({ perso, age, geste, expression, cadre: args.cadre || 'pied', az, t, ...optionnel });
+          for (const age of liste(args.age, [null]).map(Number))
+            for (const az of tour) for (const t of temps) demandes.push({ perso, age, geste, expression, cadre: args.cadre || 'pied', az, t, ...optionnel });
   } else {
-    for (const asset of liste(args.asset, connus.assets)) for (const style of liste(args.style, args.style === 'tous' ? connus.styles : ['peinture'])) for (const az of tour) for (const t of temps) demandes.push({ asset, style, az, t, ...optionnel });
+    for (const asset of liste(args.asset, connus.assets))
+      for (const style of liste(args.style, args.style === 'tous' ? connus.styles : ['peinture']))
+        for (const az of tour) for (const t of temps) demandes.push({ asset, style, az, t, ...optionnel });
   }
-  const [w, h] = String(args.taille || (args.scene ? '900x600' : args.perso ? '520x680' : '640x480')).split('x').map(Number);
+  const [w, h] = String(args.taille || (args.scene ? '900x600' : args.perso ? '520x680' : '640x480'))
+    .split('x')
+    .map(Number);
   const colonnes = Number(args.colonnes || (angles > 1 ? angles : args.scene ? 2 : 3));
   const { image, infos } = await page.evaluate((o) => window.banc.planche(o), { demandes, colonnes, w, h });
   const sortie = resolve(String(args.sortie || 'captures/planche.png'));

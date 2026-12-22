@@ -14,13 +14,53 @@ export default function piecePeinture(k, { largeur: L, profondeur: P, hauteur: H
   for (let i = 0; i < n; i++) {
     const z = -P / 2 + ((i + 0.5) * P) / n;
     const c = teinte(bois, A.entre(-0.055, 0.05), A.entre(-0.05, 0.05), A.entre(-0.012, 0.012));
-    k.couvrir((u, v, p) => p.set((u - 0.5) * L, 0, z + (v - 0.5) * (P / n)), c, { largeur: lame * 0.62, longueur: 0.75, deborde: 0.01, inverser: true, poils: 6, penche: 0.12, varie: 0.6 });
-    k.coup([[-L / 2, 0.001, z + P / n / 2], [0, 0.001, z + P / n / 2 + A.entre(-0.004, 0.004)], [L / 2, 0.001, z + P / n / 2]], [0, 1, 0], 0.011, teinte(bois, -0.24, 0.05), { poils: 2, leve: 0.004, varie: 0.4 });
+    k.couvrir((u, v, p) => p.set((u - 0.5) * L, 0, z + (v - 0.5) * (P / n)), c, {
+      largeur: lame * 0.62,
+      longueur: 0.75,
+      deborde: 0.01,
+      inverser: true,
+      poils: 6,
+      penche: 0.12,
+      varie: 0.6,
+    });
+    k.coup(
+      [
+        [-L / 2, 0.001, z + P / n / 2],
+        [0, 0.001, z + P / n / 2 + A.entre(-0.004, 0.004)],
+        [L / 2, 0.001, z + P / n / 2],
+      ],
+      [0, 1, 0],
+      0.011,
+      teinte(bois, -0.24, 0.05),
+      { poils: 2, leve: 0.004, varie: 0.4 },
+    );
     // Abouts de lames et veines claires.
     for (let j = 0; j < 3; j++) {
       const x = A.entre(-L / 2, L / 2);
-      if (j === 0) k.coup([[x, 0.001, z - lame * 0.46], [x, 0.001, z], [x, 0.001, z + lame * 0.46]], [0, 1, 0], 0.01, teinte(bois, -0.22), { poils: 2, leve: 0.004 });
-      else k.coup([[x, 0.001, z], [x + 0.16, 0.001, z + A.entre(-0.012, 0.012)], [x + A.entre(0.25, 0.45), 0.001, z]], [0, 1, 0], A.entre(0.012, 0.026), teinte(bois, A.entre(0.08, 0.15), 0.04), { poils: 3, leve: 0.005 });
+      if (j === 0)
+        k.coup(
+          [
+            [x, 0.001, z - lame * 0.46],
+            [x, 0.001, z],
+            [x, 0.001, z + lame * 0.46],
+          ],
+          [0, 1, 0],
+          0.01,
+          teinte(bois, -0.22),
+          { poils: 2, leve: 0.004 },
+        );
+      else
+        k.coup(
+          [
+            [x, 0.001, z],
+            [x + 0.16, 0.001, z + A.entre(-0.012, 0.012)],
+            [x + A.entre(0.25, 0.45), 0.001, z],
+          ],
+          [0, 1, 0],
+          A.entre(0.012, 0.026),
+          teinte(bois, A.entre(0.08, 0.15), 0.04),
+          { poils: 3, leve: 0.005 },
+        );
     }
   }
 
@@ -40,7 +80,12 @@ export default function piecePeinture(k, { largeur: L, profondeur: P, hauteur: H
     // Un mur percé se découpe en quatre panneaux autour du trou.
     const o = ouverture?.mur === nom ? ouverture : null;
     const panneaux = o
-      ? [[-W / 2, o.a - o.l / 2, 0, H], [o.a + o.l / 2, W / 2, 0, H], [o.a - o.l / 2, o.a + o.l / 2, 0, o.y], [o.a - o.l / 2, o.a + o.l / 2, o.y + o.h, H]]
+      ? [
+          [-W / 2, o.a - o.l / 2, 0, H],
+          [o.a + o.l / 2, W / 2, 0, H],
+          [o.a - o.l / 2, o.a + o.l / 2, 0, o.y],
+          [o.a - o.l / 2, o.a + o.l / 2, o.y + o.h, H],
+        ]
       : [[-W / 2, W / 2, 0, H]];
     const e = 0.12;
     for (const [a0, a1, y0, y1] of panneaux) {
@@ -62,17 +107,36 @@ export default function piecePeinture(k, { largeur: L, profondeur: P, hauteur: H
           const nuage = bruit(a * 1.3 + 7, y * 1.6);
           return teinte(couleur, mix(-0.06, 0.01, coin) + 0.03 * (y / H) + 0.05 * nuage + A.entre(-0.014, 0.014), 0.03 * nuage, 0.012 * nuage);
         };
-        k.couvrir((u, v, p) => place(mix(a0, a1, v), mix(b0, b1, u), p), couleur, { largeur: brosse, longueur, serre: 0.56, deborde: 0.006, poils: 8, penche: 0.9, varie: 0.45, inverser: true, couleurPar: (u, v) => ton(mix(a0, a1, v), mix(b0, b1, u)) });
+        k.couvrir((u, v, p) => place(mix(a0, a1, v), mix(b0, b1, u), p), couleur, {
+          largeur: brosse,
+          longueur,
+          serre: 0.56,
+          deborde: 0.006,
+          poils: 8,
+          penche: 0.9,
+          varie: 0.45,
+          inverser: true,
+          couleurPar: (u, v) => ton(mix(a0, a1, v), mix(b0, b1, u)),
+        });
         const reprises = Math.round(((a1 - a0) * (b1 - b0)) / 0.2);
         for (let i = 0; i < reprises; i++) {
           const [a, y] = [A.entre(a0 + 0.12, a1 - 0.12), A.entre(b0 + 0.1, b1 - 0.1)];
           const [l, pente] = [A.entre(0.1, 0.26), A.entre(0.9, 2.4) * A.signe()];
-          const pts = [-1, 0, 1].map((s) => place(Math.min(a1, Math.max(a0, a + (s * l) / 2)), Math.min(b1, Math.max(b0, y + (s * l * pente) / 2 + (s ? 0 : 0.012))), new THREE.Vector3()));
+          const pts = [-1, 0, 1].map((s) =>
+            place(Math.min(a1, Math.max(a0, a + (s * l) / 2)), Math.min(b1, Math.max(b0, y + (s * l * pente) / 2 + (s ? 0 : 0.012))), new THREE.Vector3()),
+          );
           k.coup(pts, cotes[nom].n, A.entre(0.07, 0.15), ton(a, y).offsetHSL(0, 0, A.entre(-0.012, 0.022)), { poils: 7, leve: A.entre(0.002, 0.005), varie: 0.4 });
         }
       }
       // Cimaise et plinthe.
-      const moulure = (y, l, couleur) => k.coup(Array.from({ length: 7 }, (_, i) => place(mix(a0, a1, i / 6), y, new THREE.Vector3())), cotes[nom].n, l, couleur, { poils: 4, leve: 0.012, varie: 0.5, franc: 0.8 });
+      const moulure = (y, l, couleur) =>
+        k.coup(
+          Array.from({ length: 7 }, (_, i) => place(mix(a0, a1, i / 6), y, new THREE.Vector3())),
+          cotes[nom].n,
+          l,
+          couleur,
+          { poils: 4, leve: 0.012, varie: 0.5, franc: 0.8 },
+        );
       if (y0 < 0.92 && y1 > 0.92) {
         moulure(0.935, 0.06, teinte(mur, 0.16));
         moulure(0.9, 0.022, teinte(soubassement, -0.12));

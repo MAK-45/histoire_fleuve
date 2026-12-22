@@ -157,15 +157,18 @@ export function texture(nom, { couleur = false } = {}) {
   if (!textures.has(cle)) {
     textures.set(
       cle,
-      chargeur.loadAsync(adresse(nom)).catch(() => {
-        throw new Error(`Image introuvable : corps/${nom}`);
-      }).then((t) => {
-        t.colorSpace = couleur ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-        t.wrapS = t.wrapT = THREE.RepeatWrapping;
-        t.anisotropy = 8;
-        t.userData.partage = true;
-        return t;
-      }),
+      chargeur
+        .loadAsync(adresse(nom))
+        .catch(() => {
+          throw new Error(`Image introuvable : corps/${nom}`);
+        })
+        .then((t) => {
+          t.colorSpace = couleur ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+          t.wrapS = t.wrapT = THREE.RepeatWrapping;
+          t.anisotropy = 8;
+          t.userData.partage = true;
+          return t;
+        }),
     );
     textures.get(cle).catch(() => textures.delete(cle));
   }

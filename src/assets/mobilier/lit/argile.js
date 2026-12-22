@@ -10,14 +10,53 @@ export default function litArgile(k) {
   const zT = -p / 2 - 0.02;
   const zP = p / 2 + 0.05;
   for (const s of [-1, 1]) {
-    k.boudin([[s * 0.76, 0.05, zT], [s * 0.755, 0.5, zT], [s * 0.75, 1.0, zT]], 0.06, bois, { segL: 34, segR: 18, pouces: 4 });
-    k.boudin([[s * 0.76, 0.05, zP], [s * 0.755, 0.3, zP], [s * 0.75, 0.56, zP]], 0.058, bois, { segL: 26, segR: 18, pouces: 3 });
+    k.boudin(
+      [
+        [s * 0.76, 0.05, zT],
+        [s * 0.755, 0.5, zT],
+        [s * 0.75, 1.0, zT],
+      ],
+      0.06,
+      bois,
+      { segL: 34, segR: 18, pouces: 4 },
+    );
+    k.boudin(
+      [
+        [s * 0.76, 0.05, zP],
+        [s * 0.755, 0.3, zP],
+        [s * 0.75, 0.56, zP],
+      ],
+      0.058,
+      bois,
+      { segL: 26, segR: 18, pouces: 3 },
+    );
     k.boule(0.078, 0.074, 0.078, [s * 0.75, 1.07, zT], '#e3b23c', { pouces: 2 });
     k.boule(0.074, 0.07, 0.074, [s * 0.75, 0.63, zP], '#e3b23c', { pouces: 2 });
     k.pave(0.075, 0.17, p + 0.04, [s * 0.74, 0.28, 0], bois, { r: 0.034, plat: 7, sillons: KitArgile.veines('z', 'y', 0.045, 0.005, 'x') });
   }
-  k.boudin([[-0.74, 0.86, zT], [-0.38, 0.99, zT], [0, 1.03, zT], [0.38, 0.99, zT], [0.74, 0.86, zT]], [0.075, 0.045], clair, { segL: 50, segR: 20, haut: V(0, 1, 0), pouces: 7 });
-  for (let i = -2; i <= 2; i++) k.boudin([[i * 0.25, 0.4, zT], [i * 0.25 + k.alea.entre(-0.02, 0.02), 0.7, zT + 0.01], [i * 0.245, 0.96 - Math.abs(i) * 0.025, zT]], 0.036, bois, { segL: 26 });
+  k.boudin(
+    [
+      [-0.74, 0.86, zT],
+      [-0.38, 0.99, zT],
+      [0, 1.03, zT],
+      [0.38, 0.99, zT],
+      [0.74, 0.86, zT],
+    ],
+    [0.075, 0.045],
+    clair,
+    { segL: 50, segR: 20, haut: V(0, 1, 0), pouces: 7 },
+  );
+  for (let i = -2; i <= 2; i++)
+    k.boudin(
+      [
+        [i * 0.25, 0.4, zT],
+        [i * 0.25 + k.alea.entre(-0.02, 0.02), 0.7, zT + 0.01],
+        [i * 0.245, 0.96 - Math.abs(i) * 0.025, zT],
+      ],
+      0.036,
+      bois,
+      { segL: 26 },
+    );
   k.pave(1.46, 0.23, 0.075, [0, 0.4, zP], clair, { r: 0.036, plat: 7, sillons: KitArgile.veines('x', 'y', 0.05, 0.006, 'z') });
   const matelas = boite(1.38, 0.24, p - 0.02, 0.1, { coin: 6, plat: 5 });
   k.presser(placer(matelas, [0, 0.42, 0]), '#efe5d2', { bosse: 0.008, pouces: 5 });

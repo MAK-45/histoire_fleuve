@@ -36,8 +36,16 @@ export const MAINS = {
   ouverte: sym(doigts(2, 2, 3, 5, [0, -10, 0])),
   poing: sym(doigts(62, 66, 68, 70, [0, 35, -20])),
   prise: sym(doigts(48, 52, 55, 58, [0, 26, -14])),
-  tasse: sym(doigts(24, 26, 28, 31, [0, 12, -10])),
-  pointe: { ...sym(doigts(62, 66, 68, 70, [0, 35, -20])), index_01_r: [0, 0, 4], index_02_r: [0, 0, 6], index_03_r: [0, 0, 4], index_01_l: [0, 0, -4], index_02_l: [0, 0, -6], index_03_l: [0, 0, -4] },
+  tasse: sym(doigts(20, 22, 25, 29, [-10, -20, 25])),
+  pointe: {
+    ...sym(doigts(62, 66, 68, 70, [0, 35, -20])),
+    index_01_r: [0, 0, 4],
+    index_02_r: [0, 0, 6],
+    index_03_r: [0, 0, 4],
+    index_01_l: [0, 0, -4],
+    index_02_l: [0, 0, -6],
+    index_03_l: [0, 0, -4],
+  },
 };
 
 const JAMBES_DEBOUT = {
@@ -278,7 +286,10 @@ export function tableBase(os) {
 
 function mainsDe(pose) {
   const r = {};
-  for (const [cote, cle] of [['l', 'mainGauche'], ['r', 'mainDroite']]) {
+  for (const [cote, cle] of [
+    ['l', 'mainGauche'],
+    ['r', 'mainDroite'],
+  ]) {
     const m = MAINS[pose[cle] || pose.mains || 'detendue'];
     for (const [n, v] of Object.entries(m)) if (n.endsWith(`_${cote}`)) r[n] = v;
   }

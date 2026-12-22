@@ -6,13 +6,8 @@ export default {
   id: 'encre',
   nom: 'Encre',
   accroche: 'Une planche de BD dans laquelle on peut tourner.',
-  modelage:
-    'Volumes à deux tons, silhouettes cernées, et de vrais traits de plume posés un par un : arêtes, veines du bois, plis du tissu.',
-  atouts: [
-    'Le plus proche d’une bande dessinée',
-    'Visages et émotions très lisibles, même de loin',
-    'Nuit, pluie et vitesse se dessinent au trait',
-  ],
+  modelage: 'Volumes à deux tons, silhouettes cernées, et de vrais traits de plume posés un par un : arêtes, veines du bois, plis du tissu.',
+  atouts: ['Le plus proche d’une bande dessinée', 'Visages et émotions très lisibles, même de loin', 'Nuit, pluie et vitesse se dessinent au trait'],
   limites: ['Moins de matière : un métal et un bois se distinguent surtout par le dessin'],
   fond: '#f2c14e',
   cadence: 24,

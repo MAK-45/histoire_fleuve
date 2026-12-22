@@ -23,7 +23,7 @@ export class KitFacettes extends Etabli {
    * jeu : décalage aléatoire des sommets en mètres ; varie : écart de clarté entre faces voisines.
    */
   tailler(geo, couleur, { jeu = 0.004, varie = 0.05, degrade = 0.1, vers = null } = {}) {
-    let g = geo.index ? geo.toNonIndexed() : geo;
+    const g = geo.index ? geo.toNonIndexed() : geo;
     const pos = g.attributes.position;
     const graine = this.alea();
     const A = creerAlea(`${this.graine}/${graine}`);
@@ -109,7 +109,11 @@ export class KitFacettes extends Etabli {
     const q = (j, i) => {
       const a = (i / n) * Math.PI * 2 + (j % 2) * (Math.PI / n);
       const e = r(j / seg);
-      return pts[j].clone().addScaledVector(N[j], Math.cos(a) * e).addScaledVector(B[j], Math.sin(a) * e).toArray();
+      return pts[j]
+        .clone()
+        .addScaledVector(N[j], Math.cos(a) * e)
+        .addScaledVector(B[j], Math.sin(a) * e)
+        .toArray();
     };
     for (let j = 0; j < seg; j++) {
       for (let i = 0; i < n; i++) {
@@ -137,7 +141,7 @@ export class KitFacettes extends Etabli {
   coussin(w, h, d, pos, couleur, { rot = [0, 0, 0], nu = 12, nv = 6, ...o } = {}) {
     const g = ellipsoide(w / 2, h / 2, d / 2, { e1: 0.75, e2: 0.42, nu, nv });
     deformer(g, (p) => {
-      const k = (2 * p.x / w) ** 2 * (2 * p.z / d) ** 2;
+      const k = ((2 * p.x) / w) ** 2 * ((2 * p.z) / d) ** 2;
       p.x *= 1 - 0.1 * k;
       p.z *= 1 - 0.1 * k;
     });

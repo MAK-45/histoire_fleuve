@@ -86,7 +86,7 @@ export async function matierePeau(adn, images) {
     uPoils: { value: grisonner(barbe.couleur || adn.cheveux.couleur, barbe.gris ?? adn.cheveux.gris) },
     uModele: { value: barbe.style || 0 },
     uOmbre: { value: barbe.style ? (barbe.ombre ?? 0) : 0 },
-    uBarbe: { value: barbe.longueur > 0 ? Math.max(barbe.ombre ?? 0, 0.85 * (barbe.densite ?? 0.8)) : barbe.ombre ?? 0 },
+    uBarbe: { value: barbe.longueur > 0 ? Math.max(barbe.ombre ?? 0, 0.85 * (barbe.densite ?? 0.8)) : (barbe.ombre ?? 0) },
     uCheveux: { value: cheveux },
     uCrane: { value: adn.cheveux.coupe === 'chauve' ? 0 : 1 },
     uMouille: { value: 0 },
@@ -94,7 +94,11 @@ export async function matierePeau(adn, images) {
   m.userData.uniformes = u;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = remplacer(s.vertexShader, '#include <common>', '#include <common>\nattribute vec4 masque;\nattribute float occlusion;\nvarying vec4 vMasque;\nvarying float vOcclusion;\nvarying vec3 vRepos;');
+    s.vertexShader = remplacer(
+      s.vertexShader,
+      '#include <common>',
+      '#include <common>\nattribute vec4 masque;\nattribute float occlusion;\nvarying vec4 vMasque;\nvarying float vOcclusion;\nvarying vec3 vRepos;',
+    );
     s.vertexShader = remplacer(s.vertexShader, '#include <begin_vertex>', '#include <begin_vertex>\nvMasque = masque; vOcclusion = occlusion; vRepos = position;');
     let f = remplacer(
       s.fragmentShader,
@@ -248,11 +252,23 @@ diffuseColor.rgb *= oeil;
 
 /** Cornée : fine lentille transparente qui porte le reflet humide de l'œil. */
 export function matiereCornee() {
-  return new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.03, transparent: true, opacity: 0.1, specularIntensity: 1, ior: 1.38, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 0.4, depthWrite: false });
+  return new THREE.MeshPhysicalMaterial({
+    color: '#ffffff',
+    roughness: 0.03,
+    transparent: true,
+    opacity: 0.1,
+    specularIntensity: 1,
+    ior: 1.38,
+    clearcoat: 1,
+    clearcoatRoughness: 0.02,
+    envMapIntensity: 0.4,
+    depthWrite: false,
+  });
 }
 
-/** Couleur de cheveux grisonnante : gris de 0 à 1. */
-export const grisonner = (couleur, gris = 0) => new THREE.Color(couleur).lerp(new THREE.Color('#aaa7a3'), gris);
+const GRIS = new THREE.Color('#aaa7a3').convertLinearToSRGB();
+/** Couleur de cheveux grisonnante, gris de 0 à 1. Mélange en sRGB, comme l'œil le voit : un tiers de gris reste une chevelure foncée. */
+export const grisonner = (couleur, gris = 0) => new THREE.Color(couleur).convertLinearToSRGB().lerp(GRIS, gris).convertSRGBToLinear();
 
 /**
  * Cheveux : la texture donne les mèches (niveaux de gris), la couleur vient du personnage.
@@ -266,7 +282,14 @@ export async function matiereCheveux(coupe, couleur, { gris = 0, meches = null }
     uFonce: { value: base.clone().multiplyScalar(0.3) },
     uMoyen: { value: base.clone() },
     // Les reflets d'une mèche sont plus clairs et moins colorés que la mèche.
-    uClair: { value: meches ? new THREE.Color(meches) : base.clone().lerp(new THREE.Color(l, l, l), 0.3).multiplyScalar(1.7) },
+    uClair: {
+      value: meches
+        ? new THREE.Color(meches)
+        : base
+            .clone()
+            .lerp(new THREE.Color(l, l, l), 0.3)
+            .multiplyScalar(1.7),
+    },
     uMouille: { value: 0 },
     // Sur des cheveux clairs, un contraste trop fort ferait du bois veiné.
     uContraste: { value: 0.95 - 0.75 * Math.min(1, l * 2.2) },
@@ -352,7 +375,11 @@ export function matierePoilsCourts({ couleur, longueur = 0.006, densite = 0.8, z
       float dehors = uLong * vCouche * smoothstep( 0.05, 0.6, vZone );
       transformed += objectNormal * dehors * ( 1.0 - 0.35 * uChute * vCouche ) + vec3( 0.0, - 1.0, 0.0 ) * dehors * uChute * vCouche;`,
     );
-    let f = remplacer(s.fragmentShader, '#include <common>', `#include <common>\nuniform vec3 uPoil;\nuniform float uDense, uLong, uModele;\nvarying float vZone, vCouche, vOcc;\nvarying vec3 vRepos;\n${BRUIT}${BARBE}`);
+    let f = remplacer(
+      s.fragmentShader,
+      '#include <common>',
+      `#include <common>\nuniform vec3 uPoil;\nuniform float uDense, uLong, uModele;\nvarying float vZone, vCouche, vOcc;\nvarying vec3 vRepos;\n${BRUIT}${BARBE}`,
+    );
     f = remplacer(
       f,
       '#include <map_fragment>',
@@ -372,7 +399,11 @@ export function matierePoilsCourts({ couleur, longueur = 0.006, densite = 0.8, z
       float prof = mix( 0.42, 1.12, vCouche );
       diffuseColor.rgb = uPoil * prof * mix( 0.8, 1.3, mix( 0.5, bruit3( c * 0.37 + 11.0 ), 0.4 + 0.6 * net ) );`,
     );
-    f = remplacer(f, '#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= vOcc; reflectedLight.directSpecular *= vCouche * 0.7; reflectedLight.indirectSpecular *= vCouche * 0.4;');
+    f = remplacer(
+      f,
+      '#include <aomap_fragment>',
+      '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= vOcc; reflectedLight.directSpecular *= vCouche * 0.7; reflectedLight.indirectSpecular *= vCouche * 0.4;',
+    );
     s.fragmentShader = f;
   };
   m.customProgramCacheKey = () => `poils-courts-${zone}`;
@@ -456,7 +487,11 @@ export async function matiereTissu({ tissu, matiere, couleur, accent, fonce, rel
     Object.assign(s.uniforms, u);
     s.vertexShader = remplacer(s.vertexShader, '#include <common>', '#include <common>\nattribute vec3 atelier;\nvarying vec3 vAtelier;');
     s.vertexShader = remplacer(s.vertexShader, '#include <begin_vertex>', '#include <begin_vertex>\nvAtelier = atelier;');
-    let f = remplacer(s.fragmentShader, '#include <common>', `#include <common>\nvarying vec3 vAtelier;\nuniform vec3 uFonce, uMoyen, uClair;\nuniform float uTrame, uMouille, uLisere;\nuniform vec4 uCoupe;\n${BRUIT}`);
+    let f = remplacer(
+      s.fragmentShader,
+      '#include <common>',
+      `#include <common>\nvarying vec3 vAtelier;\nuniform vec3 uFonce, uMoyen, uClair;\nuniform float uTrame, uMouille, uLisere;\nuniform vec4 uCoupe;\n${BRUIT}`,
+    );
     f = remplacer(
       f,
       '#include <map_fragment>',

@@ -37,9 +37,24 @@ async function attablee(p, { regard = [-3.6, 1.25, 1.2], tete = 0.8, expression 
   p.scene.add(tasse);
   p.poser('tasse', { dans: tasse, rot: Math.PI * 0.8, ech: 1.06 });
   a.regarder(regard, { tete });
-  a.saisir('r', { objet: tasse, p: [-0.05, 0.034, 0.004], doigts: [0.42, 0.05, 0.9], paume: [0.9, 0, -0.42], coude: [-0.75, -0.75, -0.3], epaisseur: 0.012 });
-  a.saisir('l', { objet: tasse, p: [0.05, 0.032, 0.004], doigts: [-0.42, 0.05, 0.9], paume: [-0.9, 0, -0.42], coude: [0.75, -0.75, -0.3], epaisseur: 0.012 });
-  for (const [c, s] of [['l', 1], ['r', -1]]) a.appuyer(c, { point: new THREE.Vector3(CHAISE[0] + s * 0.12, 0, CHAISE[2] + 0.48) });
+  // La main longe la tasse, les doigts en font le tour.
+  for (const [c, s] of [
+    ['l', 1],
+    ['r', -1],
+  ])
+    a.saisir(c, {
+      objet: tasse,
+      p: [s * 0.0535, 0.037 - s * 0.002, -0.006],
+      doigts: [-s * 0.02, 0.05, 1],
+      paume: [-s, 0, -0.02],
+      coude: [s * 0.75, -0.75, -0.3],
+      epaisseur: 0.013,
+    });
+  for (const [c, s] of [
+    ['l', 1],
+    ['r', -1],
+  ])
+    a.appuyer(c, { point: new THREE.Vector3(CHAISE[0] + s * 0.12, 0, CHAISE[2] + 0.48) });
   return { a, tasse };
 }
 

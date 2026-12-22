@@ -18,7 +18,13 @@ function reliefPate() {
   const image = ctx.createImageData(n, n);
   const A = creerAlea('empreintes');
   const doigts = Array.from({ length: 13 }, () => ({
-    x: A(), y: A(), r: A.entre(0.07, 0.11), a: A.entre(0, 6.28), f: A.entre(150, 190), s: A() * 50, k: A.entre(0.5, 1),
+    x: A(),
+    y: A(),
+    r: A.entre(0.07, 0.11),
+    a: A.entre(0, 6.28),
+    f: A.entre(150, 190),
+    s: A() * 50,
+    k: A.entre(0.5, 1),
   }));
   for (let j = 0; j < n; j++) {
     for (let i = 0; i < n; i++) {
@@ -140,9 +146,9 @@ export class KitArgile extends Etabli {
     const g = boite(w, h, d, r, { coin, plat });
     // Les faces se bombent, comme un pain de pâte qu'on tapote.
     deformer(g, (p) => {
-      const a = 1 - (2 * p.x / w) ** 2;
-      const b = 1 - (2 * p.y / h) ** 2;
-      const c = 1 - (2 * p.z / d) ** 2;
+      const a = 1 - ((2 * p.x) / w) ** 2;
+      const b = 1 - ((2 * p.y) / h) ** 2;
+      const c = 1 - ((2 * p.z) / d) ** 2;
       p.x *= 1 + galbe * b * c;
       p.y *= 1 + galbe * a * c;
       p.z *= 1 + galbe * a * b;
@@ -155,11 +161,15 @@ export class KitArgile extends Etabli {
   boudin(points, r, couleur, { segL = 26, segR = 14, irreg = 0.07, haut, ...o } = {}) {
     const s = this.alea() * 60;
     const lire = typeof r === 'function' ? r : () => r;
-    const g = tube(points, (t) => {
-      const k = 1 + irreg * 2 * bruit(s, t * 7);
-      const x = lire(t);
-      return Array.isArray(x) ? [x[0] * k, x[1] * k] : x * k;
-    }, { segL, segR, boutK: 5, haut });
+    const g = tube(
+      points,
+      (t) => {
+        const k = 1 + irreg * 2 * bruit(s, t * 7);
+        const x = lire(t);
+        return Array.isArray(x) ? [x[0] * k, x[1] * k] : x * k;
+      },
+      { segL, segR, boutK: 5, haut },
+    );
     return this.presser(g, couleur, { pouces: 1, bosse: 0.0035, ...o });
   }
 
@@ -184,7 +194,7 @@ export class KitArgile extends Etabli {
       if (Math.abs(n[face]) < 0.6) return 0;
       const long = p[axe];
       const t = p[travers] + Math.sin(long * 7 + p[travers] * 20) * 0.006;
-      const c = Math.abs((((t / pas) % 1) + 1) % 1 - 0.5) * 2;
+      const c = Math.abs(((((t / pas) % 1) + 1) % 1) - 0.5) * 2;
       const interrompu = borne(1.5 + 2.4 * bruit(long * 5, Math.floor(t / pas) * 3.7, 2));
       return profond * Math.max(0, 1 - (1 - c) * 5.5) * interrompu;
     };

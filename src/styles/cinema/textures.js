@@ -52,11 +52,18 @@ function veinage(x, y) {
 /** Bois : couleur (à multiplier par la teinte du matériau) et relief. */
 export const bois = () =>
   une('bois', () => ({
-    map: calculer(1024, 384, 1.1, 0.32, (x, y) => {
-      const { cernes, fibre, pores, large } = veinage(x, y);
-      const v = 0.88 - cernes * 0.15 + fibre * 0.16 + large * 0.16 - pores * 0.2;
-      return [v, v * (0.985 - cernes * 0.05), v * (0.955 - cernes * 0.1)];
-    }, { srgb: true }),
+    map: calculer(
+      1024,
+      384,
+      1.1,
+      0.32,
+      (x, y) => {
+        const { cernes, fibre, pores, large } = veinage(x, y);
+        const v = 0.88 - cernes * 0.15 + fibre * 0.16 + large * 0.16 - pores * 0.2;
+        return [v, v * (0.985 - cernes * 0.05), v * (0.955 - cernes * 0.1)];
+      },
+      { srgb: true },
+    ),
     bump: calculer(1024, 384, 1.1, 0.32, (x, y) => {
       const { cernes, fibre, pores } = veinage(x, y);
       return 0.62 - cernes * 0.08 + fibre * 0.32 - pores * 0.4;
@@ -68,28 +75,42 @@ export const toileTissee = (fil = 0.0028) =>
   une(`toile${fil}`, () => {
     const n = 24;
     const t = fil * n;
-    return calculer(384, 384, t, t, (x, y) => {
-      const i = Math.floor(x / fil);
-      const j = Math.floor(y / fil);
-      const u = (x / fil - i) * 2 - 1;
-      const v = (y / fil - j) * 2 - 1;
-      const dessus = (i + j) % 2 === 0;
-      const h = dessus ? Math.sqrt(1 - v * v * 0.85) * (0.72 + 0.28 * Math.cos(u * 1.5)) : Math.sqrt(1 - u * u * 0.85) * (0.72 + 0.28 * Math.cos(v * 1.5));
-      return borne(h * 0.82 + 0.16 * bruit(i * 3.1 + (dessus ? 9 : 0), j * 2.7));
-    }, { miroir: false });
+    return calculer(
+      384,
+      384,
+      t,
+      t,
+      (x, y) => {
+        const i = Math.floor(x / fil);
+        const j = Math.floor(y / fil);
+        const u = (x / fil - i) * 2 - 1;
+        const v = (y / fil - j) * 2 - 1;
+        const dessus = (i + j) % 2 === 0;
+        const h = dessus ? Math.sqrt(1 - v * v * 0.85) * (0.72 + 0.28 * Math.cos(u * 1.5)) : Math.sqrt(1 - u * u * 0.85) * (0.72 + 0.28 * Math.cos(v * 1.5));
+        return borne(h * 0.82 + 0.16 * bruit(i * 3.1 + (dessus ? 9 : 0), j * 2.7));
+      },
+      { miroir: false },
+    );
   });
 
 /** Maille tricotée : rangs de V. */
 export const maille = (pas = 0.012) =>
   une(`maille${pas}`, () => {
     const n = 12;
-    return calculer(384, 384, pas * n, pas * n, (x, y) => {
-      const i = Math.floor(x / pas);
-      const u = x / pas - i - 0.5;
-      const v = (((y / pas) * 1.25 + Math.abs(u) * 0.9) % 1 + 1) % 1;
-      const brin = Math.sin(v * Math.PI) ** 0.7;
-      return borne(brin * (1 - Math.abs(Math.abs(u) - 0.25) * 2.6));
-    }, { miroir: false });
+    return calculer(
+      384,
+      384,
+      pas * n,
+      pas * n,
+      (x, y) => {
+        const i = Math.floor(x / pas);
+        const u = x / pas - i - 0.5;
+        const v = ((((y / pas) * 1.25 + Math.abs(u) * 0.9) % 1) + 1) % 1;
+        const brin = Math.sin(v * Math.PI) ** 0.7;
+        return borne(brin * (1 - Math.abs(Math.abs(u) - 0.25) * 2.6));
+      },
+      { miroir: false },
+    );
   });
 
 /** Micro-relief irrégulier : cuir, plâtre, peau, peinture. */
@@ -104,8 +125,15 @@ export const rayures = (pas = 0.06, a = '#ffffff', b = '#c8d4dc') =>
   une(`ray${pas}${a}${b}`, () => {
     const ca = new THREE.Color(a).getRGB({}, THREE.SRGBColorSpace);
     const cb = new THREE.Color(b).getRGB({}, THREE.SRGBColorSpace);
-    return calculer(128, 8, pas, pas, (x) => {
-      const c = x / pas < 0.32 ? cb : ca;
-      return [c.r, c.g, c.b];
-    }, { srgb: true, miroir: false });
+    return calculer(
+      128,
+      8,
+      pas,
+      pas,
+      (x) => {
+        const c = x / pas < 0.32 ? cb : ca;
+        return [c.r, c.g, c.b];
+      },
+      { srgb: true, miroir: false },
+    );
   });

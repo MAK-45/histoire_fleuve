@@ -25,7 +25,13 @@ export function monter(zone, { etat }) {
     const toile = h('canvas');
     const b = h(
       'button.style-case',
-      { type: 'button', style: { '--sur': clarte([style.fond].flat().at(-1)) > 0.3 ? '#16201f' : '#ffffff' }, 'aria-pressed': 'false', 'aria-label': `${style.nom} : ${style.accroche}`, onclick: () => !main.aBouge() && choisir(style.id) },
+      {
+        type: 'button',
+        style: { '--sur': clarte([style.fond].flat().at(-1)) > 0.3 ? '#16201f' : '#ffffff' },
+        'aria-pressed': 'false',
+        'aria-label': `${style.nom} : ${style.accroche}`,
+        onclick: () => !main.aBouge() && choisir(style.id),
+      },
       toile,
       h('span', {}, h('strong', {}, style.nom), h('em', {}, style.accroche)),
     );
@@ -34,10 +40,7 @@ export function monter(zone, { etat }) {
   }
   const main = orbite(grille, vue, { au: salir, zoom: false });
 
-  zone.append(
-    h('div.bandeau', {}, h('h1', {}, 'Le même objet, modélisé six fois'), objets),
-    h('div.styles', {}, grille, fiche),
-  );
+  zone.append(h('div.bandeau', {}, h('h1', {}, 'Le même objet, modélisé six fois'), objets), h('div.styles', {}, grille, fiche));
 
   function salir() {
     depart = null;
@@ -100,11 +103,25 @@ export function monter(zone, { etat }) {
       h('h2', {}, style.nom),
       h('p', {}, style.modelage),
       h('h3', {}, 'Ce qu’il apporte'),
-      h('ul', {}, style.atouts.map((x) => h('li', {}, x))),
+      h(
+        'ul',
+        {},
+        style.atouts.map((x) => h('li', {}, x)),
+      ),
       h('h3', {}, 'Ce qu’il coûte'),
-      h('ul', {}, style.limites.map((x) => h('li', {}, x))),
+      h(
+        'ul',
+        {},
+        style.limites.map((x) => h('li', {}, x)),
+      ),
       h('p.mesure', {}, `${ASSETS.get(s.objet).nom} : ${infos.pieces} pièces, ${infos.triangles.toLocaleString('fr-FR')} triangles.`),
-      h('div.actions', {}, valider, retenu ? h('button', { type: 'button', onclick: (e) => copier(phrase, e.currentTarget) }, 'Copier la phrase') : null, h('label.coche', {}, h('input', { type: 'checkbox', id: 'fil', checked: s.fil, onchange: (e) => maillage(e.target.checked) }), 'Voir le maillage')),
+      h(
+        'div.actions',
+        {},
+        valider,
+        retenu ? h('button', { type: 'button', onclick: (e) => copier(phrase, e.currentTarget) }, 'Copier la phrase') : null,
+        h('label.coche', {}, h('input', { type: 'checkbox', id: 'fil', checked: s.fil, onchange: (e) => maillage(e.target.checked) }), 'Voir le maillage'),
+      ),
       note,
     );
   }

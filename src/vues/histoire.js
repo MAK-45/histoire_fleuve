@@ -15,7 +15,18 @@ export async function monter(zone, { etat, suite, encore }) {
   // ---------------------------------------------------------------- mise en page
   const chapitres = CHAPITRES.length ? CHAPITRES : [{ titre: null, scenes: ESSAIS }];
   if (!CHAPITRES.length)
-    zone.append(h('header.ouverture', {}, h('h1', {}, 'Le style Peinture, en scène'), h('p', {}, 'Le récit commencera ici. En attendant, voici des scènes d’essai, hors du livre, pour juger si les personnages et les décors vont ensemble. Touche une case pour l’ouvrir en plein cadre.')));
+    zone.append(
+      h(
+        'header.ouverture',
+        {},
+        h('h1', {}, 'Le style Peinture, en scène'),
+        h(
+          'p',
+          {},
+          'Le récit commencera ici. En attendant, voici des scènes d’essai, hors du livre, pour juger si les personnages et les décors vont ensemble. Touche une case pour l’ouvrir en plein cadre.',
+        ),
+      ),
+    );
   for (const c of chapitres) {
     if (c.titre) zone.append(h('header.ouverture', {}, h('h1', {}, c.titre)));
     for (const id of c.scenes) {
@@ -32,7 +43,13 @@ export async function monter(zone, { etat, suite, encore }) {
       'article.planche',
       { id: `scene-${id}`, 'aria-label': scene.titre },
       scene.titre ? h('h2', {}, scene.titre) : null,
-      rangs.map((rang) => h('div.rang', {}, rang.map((pid) => unCase(id, parId.get(pid))))),
+      rangs.map((rang) =>
+        h(
+          'div.rang',
+          {},
+          rang.map((pid) => unCase(id, parId.get(pid))),
+        ),
+      ),
     );
   }
 
@@ -49,7 +66,12 @@ export async function monter(zone, { etat, suite, encore }) {
   /** Le texte du livre, mot pour mot ; à défaut, le nom du plan. */
   function legende(plan) {
     const textes = [plan.texte].flat().filter(Boolean);
-    if (textes.length) return h('figcaption.recit', {}, textes.map((t) => h('p', {}, t)));
+    if (textes.length)
+      return h(
+        'figcaption.recit',
+        {},
+        textes.map((t) => h('p', {}, t)),
+      );
     return plan.nom ? h('figcaption', {}, plan.nom) : null;
   }
 
@@ -90,7 +112,7 @@ export async function monter(zone, { etat, suite, encore }) {
   }
 
   async function installer(k) {
-    const p = new Plateau(style, { format: k.plan.format });
+    const p = new Plateau(style, { format: k.plan.format, scene: k.scene });
     await k.plan.tourner(p);
     if (fini || !k.voulue) return p.liberer();
     k.plateau = p;
@@ -128,15 +150,18 @@ export async function monter(zone, { etat, suite, encore }) {
 
   const parFigure = new Map(cases.map((k) => [k.figure, k]));
   // On installe un écran et demi à l'avance, on range les plateaux restés loin derrière.
-  const approche = new IntersectionObserver((l) => {
-    for (const e of l) {
-      const k = parFigure.get(e.target);
-      k.voulue = e.isIntersecting;
-      if (e.isIntersecting && !k.plateau) file.push(k);
-      else if (!e.isIntersecting && k !== grand?.k) ranger(k);
-    }
-    tourner();
-  }, { rootMargin: '150% 0px' });
+  const approche = new IntersectionObserver(
+    (l) => {
+      for (const e of l) {
+        const k = parFigure.get(e.target);
+        k.voulue = e.isIntersecting;
+        if (e.isIntersecting && !k.plateau) file.push(k);
+        else if (!e.isIntersecting && k !== grand?.k) ranger(k);
+      }
+      tourner();
+    },
+    { rootMargin: '150% 0px' },
+  );
   for (const k of cases) approche.observe(k.figure);
 
   // ---------------------------------------------------------------- plein cadre
@@ -147,15 +172,12 @@ export async function monter(zone, { etat, suite, encore }) {
   const avant = h('button', { type: 'button', onclick: () => passer(-1) }, 'Précédente');
   const apres = h('button', { type: 'button', onclick: () => passer(1) }, 'Suivante');
   const bouger = h('button', { type: 'button', onclick: () => document.getElementById('pause').click() });
-  const cinema = h('dialog.cinema', { 'aria-label': 'Lecture en plein cadre' },
+  const cinema = h(
+    'dialog.cinema',
+    { 'aria-label': 'Lecture en plein cadre' },
     image,
-    h('div.cinema-bas', {}, texte,
-      h('div.cinema-boutons', {},
-        avant,
-        avancee,
-        apres,
-        bouger,
-        h('button', { type: 'button', onclick: () => cinema.close() }, 'Fermer'))));
+    h('div.cinema-bas', {}, texte, h('div.cinema-boutons', {}, avant, avancee, apres, bouger, h('button', { type: 'button', onclick: () => cinema.close() }, 'Fermer'))),
+  );
   zone.append(cinema);
   const direPause = () => (bouger.textContent = st.pause ? 'Animer' : 'Pause');
   document.getElementById('pause').addEventListener('click', direPause);
@@ -239,7 +261,14 @@ export async function monter(zone, { etat, suite, encore }) {
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(e.clientY - doigt.y) * 1.5) passer(dx < 0 ? 1 : -1);
     doigt = null;
   });
-  suivrePointeur(image, { get vue() { return grand?.vue; }, set vise(v) { if (grand) grand.k.vise = v; } });
+  suivrePointeur(image, {
+    get vue() {
+      return grand?.vue;
+    },
+    set vise(v) {
+      if (grand) grand.k.vise = v;
+    },
+  });
 
   const demande = suite && cases.find((k) => `${k.scene}/${k.plan.id}` === suite || k.plan.id === s.ouverte);
   if (demande) ouvrir(demande);

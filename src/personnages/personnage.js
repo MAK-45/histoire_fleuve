@@ -279,7 +279,8 @@ export class Personnage {
       piece.atelier ??= ajuster(piece, corps.sommets);
       const coupe = choix.coupe || null;
       if (coupe) x.cache = (p, v) => p[v * 3 + 1] > (coupe.bas ?? -9) + 0.012 && Math.abs(p[v * 3]) < (coupe.bras ?? 9) - 0.012;
-      x.garder = coupe || couverts ? (s) => !couverts?.[s] && (!coupe || (piece.atelier[s * 3 + 1] >= (coupe.bas ?? -9) && Math.abs(piece.atelier[s * 3]) <= (coupe.bras ?? 9))) : null;
+      x.garder =
+        coupe || couverts ? (s) => !couverts?.[s] && (!coupe || (piece.atelier[s * 3 + 1] >= (coupe.bas ?? -9) && Math.abs(piece.atelier[s * 3]) <= (coupe.bras ?? 9))) : null;
     }
     this.chapeau = trouver('couvreChef')?.q ?? null;
     return portees;
@@ -336,11 +337,16 @@ export class Personnage {
   temoins() {
     if (this.points) return this.points;
     const l = [];
-    for (const [nom, pas] of [['peau', 5], ['chaussures', 3], ['bas', 6]]) {
+    for (const [nom, pas] of [
+      ['peau', 5],
+      ['chaussures', 3],
+      ['bas', 6],
+    ]) {
       const g = this.mailles.get(nom)?.[0]?.geometry;
       if (!g) continue;
       const { position: p, skinIndex: o, skinWeight: w } = g.attributes;
-      for (let i = 0; i < p.count; i += pas) l.push({ x: p.getX(i), y: p.getY(i), z: p.getZ(i), o: [o.getX(i), o.getY(i), o.getZ(i), o.getW(i)], w: [w.getX(i), w.getY(i), w.getZ(i), w.getW(i)] });
+      for (let i = 0; i < p.count; i += pas)
+        l.push({ x: p.getX(i), y: p.getY(i), z: p.getZ(i), o: [o.getX(i), o.getY(i), o.getZ(i), o.getW(i)], w: [w.getX(i), w.getY(i), w.getZ(i), w.getW(i)] });
     }
     const nos = indexOs(this.paquet.corps);
     const assise = new Set(['pelvis', 'thigh_l', 'thigh_r'].map((n) => nos.get(n)));
@@ -461,7 +467,12 @@ export class Personnage {
 
   maj(t, dt = 1 / 60) {
     // Le mélangeur ne réécrit que ce qui change : on lui rend les os tels qu'il les avait laissés.
-    this.avant ??= ['root', 'spine_03', 'neck_01', 'Head', 'clavicle_l', 'clavicle_r', ...['l', 'r'].flatMap((c) => [`upperarm_${c}`, `lowerarm_${c}`, `hand_${c}`])].map((n) => ({ b: this.os.get(n), p: V(), q: new THREE.Quaternion(), pret: false }));
+    this.avant ??= ['root', 'spine_03', 'neck_01', 'Head', 'clavicle_l', 'clavicle_r', ...['l', 'r'].flatMap((c) => [`upperarm_${c}`, `lowerarm_${c}`, `hand_${c}`])].map((n) => ({
+      b: this.os.get(n),
+      p: V(),
+      q: new THREE.Quaternion(),
+      pret: false,
+    }));
     for (const a of this.avant)
       if (a.pret) {
         a.b.position.copy(a.p);
@@ -524,7 +535,10 @@ export class Personnage {
     this.vue.ty += (borne(lacet * part, -0.9, 0.9) - this.vue.ty) * f;
     this.vue.tx += (borne(tangage * part, -0.5, 0.5) - this.vue.tx) * f;
     if (Math.abs(this.vue.ty) + Math.abs(this.vue.tx) > 1e-4) {
-      this.os.get('neck_01').rotateY(this.vue.ty * 0.4).rotateX(this.vue.tx * 0.35);
+      this.os
+        .get('neck_01')
+        .rotateY(this.vue.ty * 0.4)
+        .rotateX(this.vue.tx * 0.35);
       tete.rotateY(this.vue.ty * 0.6).rotateX(this.vue.tx * 0.65);
     }
     // Petites saccades : un regard parfaitement fixe paraît mort.

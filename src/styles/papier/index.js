@@ -7,8 +7,7 @@ export default {
   id: 'papier',
   nom: 'Papier',
   accroche: 'Un livre pop-up dont les pages se dressent.',
-  modelage:
-    'Uniquement des feuilles : silhouettes découpées, plis, languettes, superpositions, tranches blanches et attaches parisiennes.',
+  modelage: 'Uniquement des feuilles : silhouettes découpées, plis, languettes, superpositions, tranches blanches et attaches parisiennes.',
   atouts: ['Un livre dans le livre : le support et l’histoire se répondent', 'Eau, forêts et nuages en couches superbes', 'Léger, fluide même sur téléphone'],
   limites: ['Les vues de côté montrent la minceur des feuilles', 'Émotions plus symboliques que réalistes'],
   fond: ['#f3b7a2', '#dc8574'],

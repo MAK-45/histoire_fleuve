@@ -22,7 +22,23 @@ const CHAMPS = {
   tenue: ['tenue'],
 };
 const OCCASIONS = { quotidien: 'Quotidien', ville: 'Ville', voyage: 'Voyage', soiree: 'Soirée', sport: 'Sport', chantier: 'Chantier' };
-const NOMS_EXPRESSIONS = { neutre: 'Neutre', sourire: 'Sourire', rire: 'Rire', tristesse: 'Tristesse', colere: 'Colère', peur: 'Peur', surprise: 'Surprise', degout: 'Dégoût', mefiance: 'Méfiance', effort: 'Effort', douleur: 'Douleur', fatigue: 'Fatigue', concentration: 'Concentration', reverie: 'Rêverie', sommeil: 'Sommeil' };
+const NOMS_EXPRESSIONS = {
+  neutre: 'Neutre',
+  sourire: 'Sourire',
+  rire: 'Rire',
+  tristesse: 'Tristesse',
+  colere: 'Colère',
+  peur: 'Peur',
+  surprise: 'Surprise',
+  degout: 'Dégoût',
+  mefiance: 'Méfiance',
+  effort: 'Effort',
+  douleur: 'Douleur',
+  fatigue: 'Fatigue',
+  concentration: 'Concentration',
+  reverie: 'Rêverie',
+  sommeil: 'Sommeil',
+};
 const CADRES = { visage: 'Visage', buste: 'Buste', pied: 'En pied' };
 const PLACES = { haut: 'Haut', bas: 'Bas', chaussures: 'Chaussures', couvreChef: 'Chapeau' };
 /** Fond d'atelier, du vert d'eau au bleu sourd : il fait ressortir toutes les carnations. */
@@ -31,7 +47,21 @@ const FOND = ['#9cb9b2', '#3f5d5f'];
 export async function monter(zone, { etat, encore }) {
   const st = studio();
   const style = { ...STYLES[STYLE], fond: FOND };
-  const s = (etat.perso ??= { graine: memoire.lire('graine') || 'lomira-482', relances: {}, verrous: {}, genre: null, tranche: null, adn: memoire.lire('adn'), onglet: 'silhouette', cadre: 'pied', geste: 'debout', expression: 'neutre', os: false, regard: true, planche: 1 });
+  const s = (etat.perso ??= {
+    graine: memoire.lire('graine') || 'lomira-482',
+    relances: {},
+    verrous: {},
+    genre: null,
+    tranche: null,
+    adn: memoire.lire('adn'),
+    onglet: 'silhouette',
+    cadre: 'pied',
+    geste: 'debout',
+    expression: 'neutre',
+    os: false,
+    regard: true,
+    planche: 1,
+  });
   if (!s.adn || verifierAdn(s.adn).length) s.adn = creerAdn(s.graine);
   const passe = [];
 
@@ -88,7 +118,10 @@ export async function monter(zone, { etat, encore }) {
       const aspect = toile.clientWidth / Math.max(1, toile.clientHeight);
       const large = s.cadre === 'pied' ? 0.62 : 0.8;
       const d = Math.max(visee.haut, (visee.haut * large) / aspect) / (2 * Math.tan((camera.fov * Math.PI) / 360)) / vue.zoom;
-      camera.position.set(Math.sin(vue.az) * Math.cos(vue.el), Math.sin(vue.el), Math.cos(vue.az) * Math.cos(vue.el)).multiplyScalar(d + 0.08).add(visee.centre);
+      camera.position
+        .set(Math.sin(vue.az) * Math.cos(vue.el), Math.sin(vue.el), Math.cos(vue.az) * Math.cos(vue.el))
+        .multiplyScalar(d + 0.08)
+        .add(visee.centre);
       camera.position.y = Math.max(0.05, camera.position.y);
       camera.lookAt(visee.centre);
       camera.updateMatrixWorld();
@@ -170,26 +203,111 @@ export async function monter(zone, { etat, encore }) {
   }
 
   // ---------------------------------------------------------------- panneau
-  const champGraine = h('input', { type: 'text', id: 'graine', value: s.graine, autocomplete: 'off', spellcheck: false, onchange: () => { s.relances = {}; tirer(champGraine.value.trim() || graineAuHasard()); } });
-  const annuler = h('button', { type: 'button', disabled: true, onclick: () => { s.adn = passe.pop(); annuler.disabled = !passe.length; s.graine = s.adn.graine; champGraine.value = s.graine; rebatir(); afficherOnglet(); } }, 'Annuler');
+  const champGraine = h('input', {
+    type: 'text',
+    id: 'graine',
+    value: s.graine,
+    autocomplete: 'off',
+    spellcheck: false,
+    onchange: () => {
+      s.relances = {};
+      tirer(champGraine.value.trim() || graineAuHasard());
+    },
+  });
+  const annuler = h(
+    'button',
+    {
+      type: 'button',
+      disabled: true,
+      onclick: () => {
+        s.adn = passe.pop();
+        annuler.disabled = !passe.length;
+        s.graine = s.adn.graine;
+        champGraine.value = s.graine;
+        rebatir();
+        afficherOnglet();
+      },
+    },
+    'Annuler',
+  );
   const corpsOnglet = h('div.onglet', { role: 'tabpanel', id: 'onglet' });
   const onglets = { ...GROUPES, jeu: 'Jeu', fiche: 'Fiche' };
-  const barre = h('div.onglets', { role: 'tablist', 'aria-label': 'Réglages' }, Object.entries(onglets).map(([k, t]) => h('button', { type: 'button', role: 'tab', id: `onglet-${k}`, 'aria-controls': 'onglet', onclick: () => { s.onglet = k; afficherOnglet(); } }, t)));
+  const barre = h(
+    'div.onglets',
+    { role: 'tablist', 'aria-label': 'Réglages' },
+    Object.entries(onglets).map(([k, t]) =>
+      h(
+        'button',
+        {
+          type: 'button',
+          role: 'tab',
+          id: `onglet-${k}`,
+          'aria-controls': 'onglet',
+          onclick: () => {
+            s.onglet = k;
+            afficherOnglet();
+          },
+        },
+        t,
+      ),
+    ),
+  );
 
   const lire = (chemin) => (chemin.startsWith('traits.') ? s.adn.traits[chemin.slice(7)] || 0 : chemin.split('.').reduce((o, m) => o?.[m], s.adn));
   const glissiere = (chemin, titre, o = {}) => curseur({ id: `r-${chemin}`, titre, min: 0, max: 1, valeur: lire(chemin) ?? 0, au: (v) => regler({ [chemin]: v }), ...o });
   const traits = (liste) => liste.map(([cle, titre, bas, haut, positif]) => glissiere(`traits.${cle}`, titre, { min: positif ? 0 : -1, max: 1, bas, haut }));
-  const liste = (id, titre, options, valeur, au) => h('label.liste', { for: id }, titre, h('select', { id, onchange: (e) => au(e.target.value) }, options.map(([v, t]) => h('option', { value: v, selected: v === valeur }, t))));
+  const liste = (id, titre, options, valeur, au) =>
+    h(
+      'label.liste',
+      { for: id },
+      titre,
+      h(
+        'select',
+        { id, onchange: (e) => au(e.target.value) },
+        options.map(([v, t]) => h('option', { value: v, selected: v === valeur }, t)),
+      ),
+    );
 
   function outilsGroupe(g) {
-    const verrou = h('input', { type: 'checkbox', id: `verrou-${g}`, checked: !!s.verrous[g], onchange: () => { s.verrous[g] = verrou.checked; relance.disabled = verrou.checked; } });
-    const relance = h('button', { type: 'button', disabled: !!s.verrous[g], onclick: () => { s.relances[g] = (s.relances[g] || 0) + 1; tirer(s.graine, [g]); } }, 'Relancer ce groupe');
+    const verrou = h('input', {
+      type: 'checkbox',
+      id: `verrou-${g}`,
+      checked: !!s.verrous[g],
+      onchange: () => {
+        s.verrous[g] = verrou.checked;
+        relance.disabled = verrou.checked;
+      },
+    });
+    const relance = h(
+      'button',
+      {
+        type: 'button',
+        disabled: !!s.verrous[g],
+        onclick: () => {
+          s.relances[g] = (s.relances[g] || 0) + 1;
+          tirer(s.graine, [g]);
+        },
+      },
+      'Relancer ce groupe',
+    );
     return h('div.actions', {}, relance, h('label.coche', {}, verrou, 'Verrouiller'));
   }
 
   const PANNEAUX = {
     silhouette: () => [
-      choix({ nom: 'genre', legende: 'Genre', options: [['0', 'Femme'], ['1', 'Homme']], valeur: String(Math.round(s.adn.genre)), au: (v) => { regler({ genre: +v }); afficherOnglet(); } }),
+      choix({
+        nom: 'genre',
+        legende: 'Genre',
+        options: [
+          ['0', 'Femme'],
+          ['1', 'Homme'],
+        ],
+        valeur: String(Math.round(s.adn.genre)),
+        au: (v) => {
+          regler({ genre: +v });
+          afficherOnglet();
+        },
+      }),
       glissiere('age', 'Âge', { min: 4, max: 90, pas: 1, lire: (v) => `${v} ans` }),
       glissiere('taille', 'Stature', { bas: 'petite', haut: 'grande' }),
       glissiere('corpulence', 'Corpulence', { bas: 'mince', haut: 'forte' }),
@@ -203,30 +321,74 @@ export async function monter(zone, { etat, encore }) {
       h('h3', {}, 'Allure'),
       traits(CURSEURS.Corps.filter(([k]) => k !== 'ventre.grossesse' || (s.adn.genre < 0.5 && s.adn.age >= 18))),
     ],
-    visage: () => Object.entries(CURSEURS).filter(([n]) => n !== 'Corps').map(([n, l], i) => h('details', { open: i === 0 }, h('summary', {}, n), traits(l))),
+    visage: () =>
+      Object.entries(CURSEURS)
+        .filter(([n]) => n !== 'Corps')
+        .map(([n, l], i) => h('details', { open: i === 0 }, h('summary', {}, n), traits(l))),
     peau: () => [
       glissiere('teint.clarte', 'Carnation', { bas: 'foncée', haut: 'claire' }),
       glissiere('teint.chaleur', 'Sous-ton', { min: -1, max: 1, bas: 'rosé', haut: 'doré' }),
       glissiere('teint.rougeurs', 'Joues', { bas: 'pâles', haut: 'rouges' }),
       glissiere('teint.taches', 'Taches de rousseur', { bas: 'aucune', haut: 'nombreuses' }),
       nuancier({ id: 'n-yeux', legende: 'Yeux', couleurs: COULEURS_YEUX, valeur: s.adn.yeux, au: (c) => regler({ yeux: c }) }),
-      s.adn.age >= 16 ? [glissiere('levres.force', 'Rouge à lèvres', { bas: 'aucun', haut: 'soutenu' }), nuancier({ id: 'n-levres', legende: 'Teinte des lèvres', couleurs: { rouge: '#a4443f', carmin: '#8c3040', brique: '#b35b52', prune: '#7a2a35', rose: '#c0705f' }, valeur: s.adn.levres?.couleur || '#a4443f', au: (c) => regler({ 'levres.couleur': c }) })] : null,
+      s.adn.age >= 16
+        ? [
+            glissiere('levres.force', 'Rouge à lèvres', { bas: 'aucun', haut: 'soutenu' }),
+            nuancier({
+              id: 'n-levres',
+              legende: 'Teinte des lèvres',
+              couleurs: { rouge: '#a4443f', carmin: '#8c3040', brique: '#b35b52', prune: '#7a2a35', rose: '#c0705f' },
+              valeur: s.adn.levres?.couleur || '#a4443f',
+              au: (c) => regler({ 'levres.couleur': c }),
+            }),
+          ]
+        : null,
     ],
     cheveux: () => [
-      liste('coupe', 'Coupe', Object.entries(COUPES).map(([k, c]) => [k, c.titre]), s.adn.cheveux.coupe, (v) => regler({ 'cheveux.coupe': v })),
+      liste(
+        'coupe',
+        'Coupe',
+        Object.entries(COUPES).map(([k, c]) => [k, c.titre]),
+        s.adn.cheveux.coupe,
+        (v) => regler({ 'cheveux.coupe': v }),
+      ),
       nuancier({ id: 'n-cheveux', legende: 'Couleur', couleurs: COULEURS_CHEVEUX, valeur: s.adn.cheveux.couleur, au: (c) => regler({ 'cheveux.couleur': c }) }),
       glissiere('cheveux.gris', 'Cheveux gris', { bas: 'aucun', haut: 'blancs' }),
       glissiere('sourcils.forme', 'Forme des sourcils', { min: 1, max: 12, pas: 1, lire: (v) => `n° ${v}` }),
       glissiere('sourcils.densite', 'Densité des sourcils', { min: 0.3, bas: 'légers', haut: 'fournis' }),
       s.adn.genre >= 0.5 && s.adn.age >= 16
-        ? liste('barbe', 'Barbe', Object.entries(BARBES).map(([k, b]) => [k, b.titre]), s.adn.barbe?.modele || 'aucune', (v) => {
-            const { titre: _t, ...b } = BARBES[v];
-            regler({ barbe: { modele: v, ombre: 0.12, ...b } });
-          })
+        ? liste(
+            'barbe',
+            'Barbe',
+            Object.entries(BARBES).map(([k, b]) => [k, b.titre]),
+            s.adn.barbe?.modele || 'aucune',
+            (v) => {
+              const { titre: _t, ...b } = BARBES[v];
+              regler({ barbe: { modele: v, ombre: 0.12, ...b } });
+            },
+          )
         : null,
     ],
     tenue: () => [
-      choix({ nom: 'occasion', legende: 'Tirer une tenue pour', cache: false, options: Object.entries(OCCASIONS), valeur: s.adn.tenue.occasion, au: (v) => { s.relances.tenue = (s.relances.tenue || 0) + 1; regler({ tenue: creerAdn(s.graine, { relances: s.relances, genre: s.adn.genre >= 0.5 ? 'h' : 'f', tranche: Object.keys(TRANCHES).find((t) => s.adn.age <= TRANCHES[t].ages[1]) || 'ancien', occasion: v }).tenue }); afficherOnglet(); } }),
+      choix({
+        nom: 'occasion',
+        legende: 'Tirer une tenue pour',
+        cache: false,
+        options: Object.entries(OCCASIONS),
+        valeur: s.adn.tenue.occasion,
+        au: (v) => {
+          s.relances.tenue = (s.relances.tenue || 0) + 1;
+          regler({
+            tenue: creerAdn(s.graine, {
+              relances: s.relances,
+              genre: s.adn.genre >= 0.5 ? 'h' : 'f',
+              tranche: Object.keys(TRANCHES).find((t) => s.adn.age <= TRANCHES[t].ages[1]) || 'ancien',
+              occasion: v,
+            }).tenue,
+          });
+          afficherOnglet();
+        },
+      }),
       Object.entries(PLACES).map(([place, titre]) => {
         const porte = s.adn.tenue[place];
         const entier = place === 'bas' && PIECES.haut[s.adn.tenue.haut?.piece]?.entier;
@@ -234,28 +396,103 @@ export async function monter(zone, { etat, encore }) {
         const options = Object.entries(PIECES[place]).map(([k, p]) => [k, p.titre]);
         if (place === 'couvreChef') options.unshift(['', 'Aucun']);
         const panneaux = porte && PIECES[place][porte.piece]?.panneaux;
-        const teindre = (chemin, valeur, legende) => nuancier({ id: `n-${chemin.replace(/\./g, '-')}`, legende, couleurs: TEINTURES, valeur: valeur || '#7f8489', au: (c) => regler({ [chemin]: c }) });
+        const teindre = (chemin, valeur, legende) =>
+          nuancier({ id: `n-${chemin.replace(/\./g, '-')}`, legende, couleurs: TEINTURES, valeur: valeur || '#7f8489', au: (c) => regler({ [chemin]: c }) });
         return h(
           'div.piece',
           {},
           liste(`p-${place}`, titre, options, porte?.piece || '', (v) => {
             const p = PIECES[place][v];
             const c = porte?.couleur || porte?.teintes?.tissu?.couleur || '#4a5560';
-            const neuf = !v ? null : p.rayures ? { piece: v, fonce: '#26334d', couleur: '#8b93a3', accent: '#dfe4ea' } : p.panneaux && place === 'haut' ? { piece: v, teintes: { tissu: { couleur: c }, chemise: { couleur: '#a7a7ae', accent: '#f1eee8', fonce: '#5f2a33' }, tshirt: { couleur: '#e0d8c7' } } } : { piece: v, couleur: c };
-            const plus = place === 'haut' && !p?.entier && !s.adn.tenue.bas ? { 'tenue.bas': { piece: 'jean', couleur: '#3f5877', accent: '#a9b7c4' } } : place === 'haut' && p?.entier ? { 'tenue.bas': null } : {};
+            const neuf = !v
+              ? null
+              : p.rayures
+                ? { piece: v, fonce: '#26334d', couleur: '#8b93a3', accent: '#dfe4ea' }
+                : p.panneaux && place === 'haut'
+                  ? { piece: v, teintes: { tissu: { couleur: c }, chemise: { couleur: '#a7a7ae', accent: '#f1eee8', fonce: '#5f2a33' }, tshirt: { couleur: '#e0d8c7' } } }
+                  : { piece: v, couleur: c };
+            const plus =
+              place === 'haut' && !p?.entier && !s.adn.tenue.bas
+                ? { 'tenue.bas': { piece: 'jean', couleur: '#3f5877', accent: '#a9b7c4' } }
+                : place === 'haut' && p?.entier
+                  ? { 'tenue.bas': null }
+                  : {};
             regler({ [`tenue.${place}`]: neuf, ...plus });
             afficherOnglet();
           }),
-          !porte ? null : panneaux && porte.teintes ? Object.entries(panneaux).filter(([k]) => porte.teintes[k]).map(([k, t]) => teindre(`tenue.${place}.teintes.${k}.${k === 'chemise' ? 'fonce' : 'couleur'}`, porte.teintes[k][k === 'chemise' ? 'fonce' : 'couleur'], t)) : teindre(`tenue.${place}.${PIECES[place][porte.piece].rayures ? 'fonce' : 'couleur'}`, PIECES[place][porte.piece].rayures ? porte.fonce : porte.couleur, 'Couleur'),
+          !porte
+            ? null
+            : panneaux && porte.teintes
+              ? Object.entries(panneaux)
+                  .filter(([k]) => porte.teintes[k])
+                  .map(([k, t]) => teindre(`tenue.${place}.teintes.${k}.${k === 'chemise' ? 'fonce' : 'couleur'}`, porte.teintes[k][k === 'chemise' ? 'fonce' : 'couleur'], t))
+              : teindre(`tenue.${place}.${PIECES[place][porte.piece].rayures ? 'fonce' : 'couleur'}`, PIECES[place][porte.piece].rayures ? porte.fonce : porte.couleur, 'Couleur'),
         );
       }),
     ],
     jeu: () => [
-      liste('expression', 'Expression', Object.keys(EXPRESSIONS).map((k) => [k, NOMS_EXPRESSIONS[k] || k]), s.expression, (v) => { s.expression = v; perso.exprimer(v === 'neutre' ? s.adn.expression || 'neutre' : v); if (st.pause) perso.visage.maj(0); vueStudio.sale = true; }),
-      h('label.coche', {}, h('input', { type: 'checkbox', id: 'regard', checked: s.regard, onchange: (e) => { s.regard = e.target.checked; vueStudio.sale = true; } }), 'Me suivre du regard'),
-      h('label.coche', {}, h('input', { type: 'checkbox', id: 'os', checked: s.os, onchange: (e) => { s.os = e.target.checked; squelette(); vueStudio.sale = true; } }), 'Montrer le squelette du Héros de Projet Vie 3D'),
-      [['Poses du livre', Object.fromEntries(Object.entries(POSES).filter(([k]) => k !== 'assisCanoe').map(([k, p]) => [k, p.titre]))], ...Object.entries(FAMILLES_GESTES)].map(([famille, gestes], i) =>
-        h('details', { open: i === 0 || s.geste in gestes }, h('summary', {}, famille), h('div.gestes', {}, Object.entries(gestes).map(([k, t]) => h('button', { type: 'button', value: k, 'aria-pressed': String(k === s.geste), onclick: (e) => jouer(k, e.currentTarget) }, t)))),
+      liste(
+        'expression',
+        'Expression',
+        Object.keys(EXPRESSIONS).map((k) => [k, NOMS_EXPRESSIONS[k] || k]),
+        s.expression,
+        (v) => {
+          s.expression = v;
+          perso.exprimer(v === 'neutre' ? s.adn.expression || 'neutre' : v);
+          if (st.pause) perso.visage.maj(0);
+          vueStudio.sale = true;
+        },
+      ),
+      h(
+        'label.coche',
+        {},
+        h('input', {
+          type: 'checkbox',
+          id: 'regard',
+          checked: s.regard,
+          onchange: (e) => {
+            s.regard = e.target.checked;
+            vueStudio.sale = true;
+          },
+        }),
+        'Me suivre du regard',
+      ),
+      h(
+        'label.coche',
+        {},
+        h('input', {
+          type: 'checkbox',
+          id: 'os',
+          checked: s.os,
+          onchange: (e) => {
+            s.os = e.target.checked;
+            squelette();
+            vueStudio.sale = true;
+          },
+        }),
+        'Montrer le squelette du Héros de Projet Vie 3D',
+      ),
+      [
+        [
+          'Poses du livre',
+          Object.fromEntries(
+            Object.entries(POSES)
+              .filter(([k]) => k !== 'assisCanoe')
+              .map(([k, p]) => [k, p.titre]),
+          ),
+        ],
+        ...Object.entries(FAMILLES_GESTES),
+      ].map(([famille, gestes], i) =>
+        h(
+          'details',
+          { open: i === 0 || s.geste in gestes },
+          h('summary', {}, famille),
+          h(
+            'div.gestes',
+            {},
+            Object.entries(gestes).map(([k, t]) => h('button', { type: 'button', value: k, 'aria-pressed': String(k === s.geste), onclick: (e) => jouer(k, e.currentTarget) }, t)),
+          ),
+        ),
       ),
     ],
     fiche: () => {
@@ -267,30 +504,47 @@ export async function monter(zone, { etat, encore }) {
         h('p', {}, 'Cette fiche suffit à recréer le personnage à l’identique, partout dans le livre. Colle-la-moi dans la conversation pour lui donner un rôle.'),
         h('label.liste', { for: 'nom-perso' }, 'Nom', nom),
         h('label.liste', { for: 'fiche' }, 'Fiche', texte),
-        h('div.actions', {},
+        h(
+          'div.actions',
+          {},
           h('button.principal', { type: 'button', onclick: (e) => copier(texte.value, e.currentTarget) }, 'Copier la fiche'),
-          h('button', { type: 'button', onclick: () => {
-            try {
-              const adn = JSON.parse(texte.value);
-              const p = verifierAdn(adn, paquet.corps);
-              if (p.length) throw new Error(p.join(' '));
-              changer(adn);
-              s.graine = champGraine.value = adn.graine || s.graine;
-              rebatir();
-              avis.textContent = 'Fiche appliquée.';
-            } catch (e) {
-              avis.textContent = `Fiche refusée : ${e.message}`;
-            }
-          } }, 'Appliquer la fiche'),
-          h('button', { type: 'button', onclick: () => {
-            const n = nom.value.trim();
-            if (!n) return (avis.textContent = 'Donne-lui d’abord un nom.');
-            const adn = { ...structuredClone(s.adn), nom: n };
-            const gardes = memoire.lire('gardes', []).filter((x) => x.nom !== n);
-            memoire.ecrire('gardes', [...gardes, adn]);
-            avis.textContent = `${n} est gardé dans ce navigateur.`;
-            troupe();
-          } }, 'Garder dans ce navigateur')),
+          h(
+            'button',
+            {
+              type: 'button',
+              onclick: () => {
+                try {
+                  const adn = JSON.parse(texte.value);
+                  const p = verifierAdn(adn, paquet.corps);
+                  if (p.length) throw new Error(p.join(' '));
+                  changer(adn);
+                  s.graine = champGraine.value = adn.graine || s.graine;
+                  rebatir();
+                  avis.textContent = 'Fiche appliquée.';
+                } catch (e) {
+                  avis.textContent = `Fiche refusée : ${e.message}`;
+                }
+              },
+            },
+            'Appliquer la fiche',
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              onclick: () => {
+                const n = nom.value.trim();
+                if (!n) return (avis.textContent = 'Donne-lui d’abord un nom.');
+                const adn = { ...structuredClone(s.adn), nom: n };
+                const gardes = memoire.lire('gardes', []).filter((x) => x.nom !== n);
+                memoire.ecrire('gardes', [...gardes, adn]);
+                avis.textContent = `${n} est gardé dans ce navigateur.`;
+                troupe();
+              },
+            },
+            'Garder dans ce navigateur',
+          ),
+        ),
         avis,
       ];
     },
@@ -321,7 +575,24 @@ export async function monter(zone, { etat, encore }) {
     const cases = graines.map((g) => {
       const adn = creerAdn(g, { genre: s.genre, tranche: s.tranche });
       const toile2 = h('canvas', { width: '300', height: '380' });
-      const b = h('button', { type: 'button', 'aria-label': decrire(adn), title: decrire(adn), onclick: () => { s.relances = {}; changer(adn); s.graine = champGraine.value = g; rebatir(); afficherOnglet(); toile.scrollIntoView({ behavior: calme() ? 'auto' : 'smooth', block: 'center' }); } }, toile2, h('span', {}, g));
+      const b = h(
+        'button',
+        {
+          type: 'button',
+          'aria-label': decrire(adn),
+          title: decrire(adn),
+          onclick: () => {
+            s.relances = {};
+            changer(adn);
+            s.graine = champGraine.value = g;
+            rebatir();
+            afficherOnglet();
+            toile.scrollIntoView({ behavior: calme() ? 'auto' : 'smooth', block: 'center' });
+          },
+        },
+        toile2,
+        h('span', {}, g),
+      );
       return { adn, toile2, b };
     });
     grille.replaceChildren(...cases.map((c) => c.b));
@@ -355,31 +626,137 @@ export async function monter(zone, { etat, encore }) {
   const rang = h('div.troupe');
   function troupe() {
     const gardes = memoire.lire('gardes', []);
-    const tous = [...PERSONNAGES.map((p) => ({ nom: p.nom, adn: p.adn, note: p.role, tenues: p.tenues })), ...gardes.map((adn) => ({ nom: adn.nom, adn, note: 'gardé dans ce navigateur' }))];
+    const tous = [
+      ...PERSONNAGES.map((p) => ({ nom: p.nom, adn: p.adn, note: p.role, tenues: p.tenues })),
+      ...gardes.map((adn) => ({ nom: adn.nom, adn, note: 'gardé dans ce navigateur' })),
+    ];
     rang.replaceChildren(
       ...(tous.length
         ? tous.map((p) => {
             const c = h('canvas', { width: '300', height: '380' });
             portrait(p.adn).then((i) => c.getContext('2d').drawImage(i, 0, 0));
-            return h('button', { type: 'button', onclick: () => { changer(structuredClone(p.adn)); s.graine = champGraine.value = p.adn.graine; rebatir(); afficherOnglet(); } }, c, h('strong', {}, p.nom), h('span', {}, p.note));
+            return h(
+              'button',
+              {
+                type: 'button',
+                onclick: () => {
+                  changer(structuredClone(p.adn));
+                  s.graine = champGraine.value = p.adn.graine;
+                  rebatir();
+                  afficherOnglet();
+                },
+              },
+              c,
+              h('strong', {}, p.nom),
+              h('span', {}, p.note),
+            );
           })
-        : [h('p', {}, 'Aucun personnage de l’histoire pour l’instant. Dès les premières pages, chacun aura ici sa fiche, ses tenues et son évolution ; toutes les scènes viendront y puiser.')]),
+        : [
+            h(
+              'p',
+              {},
+              'Aucun personnage de l’histoire pour l’instant. Dès les premières pages, chacun aura ici sa fiche, ses tenues et son évolution ; toutes les scènes viendront y puiser.',
+            ),
+          ]),
     );
   }
 
-  const filtre = () => { s.planche = 1; distribuer(); };
+  const filtre = () => {
+    s.planche = 1;
+    distribuer();
+  };
   zone.append(
-    h('div.perso', {},
-      h('div.plateau', {}, toile, phrase, choix({ nom: 'cadre', legende: 'Cadrage', options: Object.entries(CADRES), valeur: s.cadre, au: (v) => { s.cadre = v; recadrer(); } })),
-      h('section.reglages', { 'aria-label': 'Réglages du personnage' },
-        h('div.graine', {}, h('label', { for: 'graine' }, 'Graine'), champGraine, h('button.principal', { type: 'button', id: 'hasard', onclick: () => { s.relances = {}; tirer(graineAuHasard()); } }, 'Au hasard'), annuler),
-        barre, corpsOnglet)),
-    h('section.bande', {},
-      h('div.bandeau', {}, h('h2', {}, 'Distribution'),
-        choix({ nom: 'f-genre', legende: 'Genre', options: [['', 'Tous'], ['f', 'Femmes'], ['h', 'Hommes']], valeur: s.genre || '', au: (v) => { s.genre = v || null; filtre(); } }),
-        choix({ nom: 'f-age', legende: 'Âge', options: [['', 'Tous les âges'], ...Object.entries(TRANCHES).map(([k, t]) => [k, t.titre])], valeur: s.tranche || '', au: (v) => { s.tranche = v || null; filtre(); } }),
-        h('button', { type: 'button', id: 'autres', onclick: () => { s.planche++; distribuer(); } }, 'Douze autres')),
-      grille),
+    h(
+      'div.perso',
+      {},
+      h(
+        'div.plateau',
+        {},
+        toile,
+        phrase,
+        choix({
+          nom: 'cadre',
+          legende: 'Cadrage',
+          options: Object.entries(CADRES),
+          valeur: s.cadre,
+          au: (v) => {
+            s.cadre = v;
+            recadrer();
+          },
+        }),
+      ),
+      h(
+        'section.reglages',
+        { 'aria-label': 'Réglages du personnage' },
+        h(
+          'div.graine',
+          {},
+          h('label', { for: 'graine' }, 'Graine'),
+          champGraine,
+          h(
+            'button.principal',
+            {
+              type: 'button',
+              id: 'hasard',
+              onclick: () => {
+                s.relances = {};
+                tirer(graineAuHasard());
+              },
+            },
+            'Au hasard',
+          ),
+          annuler,
+        ),
+        barre,
+        corpsOnglet,
+      ),
+    ),
+    h(
+      'section.bande',
+      {},
+      h(
+        'div.bandeau',
+        {},
+        h('h2', {}, 'Distribution'),
+        choix({
+          nom: 'f-genre',
+          legende: 'Genre',
+          options: [
+            ['', 'Tous'],
+            ['f', 'Femmes'],
+            ['h', 'Hommes'],
+          ],
+          valeur: s.genre || '',
+          au: (v) => {
+            s.genre = v || null;
+            filtre();
+          },
+        }),
+        choix({
+          nom: 'f-age',
+          legende: 'Âge',
+          options: [['', 'Tous les âges'], ...Object.entries(TRANCHES).map(([k, t]) => [k, t.titre])],
+          valeur: s.tranche || '',
+          au: (v) => {
+            s.tranche = v || null;
+            filtre();
+          },
+        }),
+        h(
+          'button',
+          {
+            type: 'button',
+            id: 'autres',
+            onclick: () => {
+              s.planche++;
+              distribuer();
+            },
+          },
+          'Douze autres',
+        ),
+      ),
+      grille,
+    ),
     h('section.bande', {}, h('div.bandeau', {}, h('h2', {}, 'Troupe de l’histoire')), rang),
   );
   afficherOnglet();

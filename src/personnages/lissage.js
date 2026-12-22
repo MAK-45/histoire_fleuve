@@ -44,14 +44,32 @@ export function lisser(piece) {
   };
   for (let v = 0; v < n; v++) {
     const [b, t] = [bords[v], voisins[v]];
-    if (b.length === 2) ligne([[v, 0.75], [b[0], 0.125], [b[1], 0.125]]);
+    if (b.length === 2)
+      ligne([
+        [v, 0.75],
+        [b[0], 0.125],
+        [b[1], 0.125],
+      ]);
     else if (b.length || t.length < 3) ligne([[v, 1]]);
     else {
       const w = t.length === 3 ? 3 / 16 : 3 / (8 * t.length);
       ligne([[v, 1 - w * t.length], ...t.map((x) => [x, w])]);
     }
   }
-  for (const { a, b, vis } of aretes.values()) ligne(vis.length === 2 ? [[a, 0.375], [b, 0.375], [vis[0], 0.125], [vis[1], 0.125]] : [[a, 0.5], [b, 0.5]]);
+  for (const { a, b, vis } of aretes.values())
+    ligne(
+      vis.length === 2
+        ? [
+            [a, 0.375],
+            [b, 0.375],
+            [vis[0], 0.125],
+            [vis[1], 0.125],
+          ]
+        : [
+            [a, 0.5],
+            [b, 0.5],
+          ],
+    );
 
   // Sommets affichés : un milieu par arête affichée, pour respecter les coutures de la texture.
   const sommet = [...piece.sommet];
@@ -99,6 +117,21 @@ export function lisser(piece) {
     ref.set(piece.ref.subarray(o * 3, o * 3 + 3), i * 3);
     pds.set(piece.poids.subarray(o * 3, o * 3 + 3), i * 3);
   });
-  piece.lissee = { piece: { ...piece, ref, poids: pds, sommet: Uint32Array.from(sommet), uv: Float32Array.from(uv), panneaux, peau: null, indexUnique: null, lissee: null, triangles: tri.length / 3, anciens: m }, appliquer };
+  piece.lissee = {
+    piece: {
+      ...piece,
+      ref,
+      poids: pds,
+      sommet: Uint32Array.from(sommet),
+      uv: Float32Array.from(uv),
+      panneaux,
+      peau: null,
+      indexUnique: null,
+      lissee: null,
+      triangles: tri.length / 3,
+      anciens: m,
+    },
+    appliquer,
+  };
   return piece.lissee;
 }

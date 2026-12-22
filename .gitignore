@@ -18,3 +18,6 @@ Thumbs.db
 # Captures de contrôle
 captures/
 __pycache__/
+
+# Pages du livre : jamais sur Git sans accord (dépôt public)
+livre/

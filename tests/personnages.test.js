@@ -1,0 +1,116 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { creerAdn, decrire, retoucher, TRANCHES, verifierAdn } from '../src/personnages/adn.js';
+import { ajuster } from '../src/personnages/habillage.js';
+import { modeler } from '../src/personnages/corps.js';
+import { creerSquelette } from '../src/personnages/squelette.js';
+import { POSES } from '../src/personnages/poses.js';
+import { EXPRESSIONS } from '../src/personnages/visage.js';
+import { auMoment, convoquer, PERSONNAGES } from '../src/histoire/personnages.js';
+import { chargerCorps } from './outils.js';
+
+const graines = Array.from({ length: 150 }, (_, i) => `essai-${i}`);
+const { corps, garderobe } = await chargerCorps();
+const stature = (p) => {
+  const y = corps.affichage.de.reduce(([a, b], s) => [Math.min(a, p[s * 3 + 1]), Math.max(b, p[s * 3 + 1])], [9, -9]);
+  return y[1] - y[0];
+};
+
+test('une graine redonne toujours la même personne, deux graines jamais la même', () => {
+  assert.deepEqual(creerAdn('lomira-482'), creerAdn('lomira-482'));
+  assert.equal(new Set(graines.map((g) => JSON.stringify(creerAdn(g)))).size, graines.length);
+});
+
+test('tous les personnages tirés au sort sont valides et décrits', () => {
+  for (const g of graines) {
+    const adn = creerAdn(g);
+    assert.deepEqual(verifierAdn(adn, corps), [], g);
+    assert.ok(decrire(adn).length > 20);
+    assert.ok(adn.tenue.haut && adn.tenue.chaussures, `${g} n’est pas habillé`);
+    if (adn.age < 16) assert.ok(!(adn.barbe?.longueur > 0), `${g} : barbe à ${adn.age} ans`);
+  }
+});
+
+test('le genre et l’âge demandés sont respectés', () => {
+  for (const [nom, { ages }] of Object.entries(TRANCHES))
+    for (const genre of ['f', 'h']) {
+      const adn = creerAdn('graine', { genre, tranche: nom });
+      assert.equal(adn.genre, genre === 'h' ? 1 : 0);
+      assert.ok(adn.age >= ages[0] && adn.age <= ages[1]);
+    }
+});
+
+test('une fiche abîmée est refusée avec une explication', () => {
+  const adn = creerAdn('lomira-482');
+  assert.ok(verifierAdn({}).length);
+  assert.ok(verifierAdn({ ...adn, age: 'vieux' }).length);
+  assert.ok(verifierAdn(retoucher(adn, { 'cheveux.coupe': 'inconnue' })).length);
+});
+
+test('retoucher ne modifie jamais la fiche d’origine', () => {
+  const adn = creerAdn('lomira-482');
+  const avant = structuredClone(adn);
+  const plus = retoucher(adn, { 'cheveux.couleur': '#ffffff', age: 50 });
+  assert.deepEqual(adn, avant);
+  assert.equal(plus.age, 50);
+});
+
+test('les tailles suivent la croissance réelle', () => {
+  const adn = creerAdn('taille', { genre: 'f', tranche: 'jeune' });
+  const tailles = [6, 10, 14, 30].map((age) => stature(modeler(corps, { ...adn, age, taille: 0.5 })));
+  for (let i = 1; i < tailles.length; i++) assert.ok(tailles[i] > tailles[i - 1], tailles.join(', '));
+  assert.ok(tailles[0] > 1.02 && tailles[0] < 1.3, `6 ans : ${tailles[0]} m`);
+  assert.ok(tailles[3] > 1.5 && tailles[3] < 1.8, `30 ans : ${tailles[3]} m`);
+});
+
+test('corps, squelette et vêtements restent des nombres pour toutes les morphologies', () => {
+  for (const g of graines.slice(0, 24)) {
+    const p = modeler(corps, creerAdn(g));
+    assert.ok(p.every(Number.isFinite), g);
+    const sq = creerSquelette(corps, p);
+    assert.equal(sq.squelette.bones.length, 67);
+    for (const os of sq.squelette.bones) assert.ok(Number.isFinite(os.position.lengthSq()), `${g} : ${os.name}`);
+    for (const piece of Object.values(garderobe.visage)) assert.ok(ajuster(piece, p).every(Number.isFinite));
+  }
+});
+
+test('poses et expressions n’utilisent que des os et des muscles qui existent', () => {
+  const os = new Set(corps.os.map((o) => o.nom));
+  for (const [nom, pose] of Object.entries(POSES)) for (const [k, v] of Object.entries(pose)) if (Array.isArray(v) && k !== 'bassin') assert.ok(os.has(k), `${nom} : ${k}`);
+  for (const [nom, e] of Object.entries(EXPRESSIONS)) for (const muscle of Object.keys(e)) assert.ok(corps.expressions.table[muscle], `${nom} : ${muscle}`);
+});
+
+test('la troupe de l’histoire : identifiants uniques, fiches et évolutions valides', () => {
+  assert.equal(new Set(PERSONNAGES.map((p) => p.id)).size, PERSONNAGES.length);
+  for (const p of PERSONNAGES) {
+    assert.match(p.id, /^[a-z][a-z0-9-]*$/);
+    assert.ok(p.nom && p.role, `${p.id} : il manque le nom ou le rôle`);
+    assert.deepEqual(verifierAdn(p.adn, corps), [], p.id);
+    for (const e of p.evolutions || []) {
+      assert.ok(e.depuis && e.pourquoi, `${p.id} : une évolution doit dire depuis quelle scène et pourquoi`);
+      assert.deepEqual(verifierAdn(retoucher(p.adn, e.changements || {}), corps), [], `${p.id} depuis ${e.depuis}`);
+    }
+  }
+});
+
+test('une évolution agit à partir de sa scène, jamais avant', () => {
+  const troupe = [
+    {
+      id: 'lea',
+      nom: 'Léa',
+      role: 'exemple',
+      adn: creerAdn('exemple', { genre: 'f', tranche: 'jeune' }),
+      tenues: { ville: { haut: 'a' } },
+      evolutions: [
+        { depuis: 'ch01-s04', pourquoi: 'elle se coupe les cheveux', changements: { 'cheveux.coupe': 'carre' } },
+        { depuis: 'ch02-s01', pourquoi: 'dix ans plus tard', changements: { age: 40 }, tenues: { ville: { haut: 'b' }, pluie: {} } },
+      ],
+    },
+  ];
+  const [avant, pendant, apres] = ['ch01-s03b', 'ch01-s04', 'ch03-s01'].map((s) => convoquer('lea', s, troupe));
+  assert.deepEqual(avant.adn, troupe[0].adn);
+  assert.deepEqual([pendant.adn.cheveux.coupe, pendant.adn.age], ['carre', troupe[0].adn.age]);
+  assert.deepEqual([apres.adn.cheveux.coupe, apres.adn.age, apres.tenues.ville.haut], ['carre', 40, 'b']);
+  assert.deepEqual(auMoment(troupe[0]).tenues, { ville: { haut: 'a' } });
+  assert.throws(() => convoquer('inconnu', 'ch01-s01', troupe), /Troupe : lea/);
+});

@@ -234,7 +234,10 @@ export class KitEncre extends Etabli {
    * plume : [début, fin], 0 = pointe fine, 1 = trait plein.
    */
   trait(points, ep = 0.005, { couleur = ENCRE, tremble = 0.0012, plume = [0.15, 0.15], doux = true, pas = 0.035, n } = {}) {
-    const c = courbe(points.map((p) => this.versCible(p)), doux);
+    const c = courbe(
+      points.map((p) => this.versCible(p)),
+      doux,
+    );
     const L = c.getLength();
     if (L < 1e-5) return this;
     const N = n ?? Math.max(3, Math.min(48, Math.round(L / pas)));
@@ -268,7 +271,12 @@ export class KitEncre extends Etabli {
     this.matrice = this.matrice.clone().multiply(repere);
     const A = this.alea;
     const coin = (sx, t, sz) => V((sx * mix(l0, l1, t)) / 2, (t - 0.5) * L, (sz * mix(e0, e1, t)) / 2);
-    for (const [sx, sz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
+    for (const [sx, sz] of [
+      [-1, 1],
+      [1, 1],
+      [-1, -1],
+      [1, -1],
+    ]) {
       // Le trait se rompt parfois, comme une plume qui se lève.
       if (L > 0.25 && A.chance(0.35)) {
         const c = A.entre(0.25, 0.75);
@@ -282,7 +290,10 @@ export class KitEncre extends Etabli {
       this.trait([coin(-1, t, -1), coin(-1, t, 1)], ep, { plume: [0.7, 0.7] });
       this.trait([coin(1, t, -1), coin(1, t, 1)], ep, { plume: [0.7, 0.7] });
     }
-    for (const [face, large] of [['z', l0 + l1 >= e0 + e1], ['x', e0 + e1 > (l0 + l1) * 0.6]]) {
+    for (const [face, large] of [
+      ['z', l0 + l1 >= e0 + e1],
+      ['x', e0 + e1 > (l0 + l1) * 0.6],
+    ]) {
       if (!large) continue;
       for (const s of [-1, 1]) for (let i = 0; i < veines; i++) this.#veine(face, s, l0, l1, e0, e1, L, (i + 1) / (veines + 1));
     }
@@ -326,9 +337,7 @@ export class KitEncre extends Etabli {
     const j = () => this.alea.entre(-tordu, tordu);
     a[large] += j();
     b[large] += j();
-    return this.en(pos, rot, () =>
-      this.barre(a, b, [dims[large] + j(), dims[large] + j()], dims[mince], couleur, { veines, r, avant, ...o }),
-    );
+    return this.en(pos, rot, () => this.barre(a, b, [dims[large] + j(), dims[large] + j()], dims[mince], couleur, { veines, r, avant, ...o }));
   }
 
   /** Volume mou (coussin, sac, oreiller) avec quelques plis tracés. */

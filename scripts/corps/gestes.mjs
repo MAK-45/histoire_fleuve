@@ -14,7 +14,14 @@ if (!corps || !gestes) {
 }
 await MeshoptDecoder.ready;
 
-const LIRE = { 5120: ['getInt8', 1, 127], 5121: ['getUint8', 1, 255], 5122: ['getInt16', 2, 32767], 5123: ['getUint16', 2, 65535], 5125: ['getUint32', 4, 1], 5126: ['getFloat32', 4, 1] };
+const LIRE = {
+  5120: ['getInt8', 1, 127],
+  5121: ['getUint8', 1, 255],
+  5122: ['getInt16', 2, 32767],
+  5123: ['getUint16', 2, 65535],
+  5125: ['getUint32', 4, 1],
+  5126: ['getFloat32', 4, 1],
+};
 const N = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
 
 function lireGlb(fichier) {
@@ -54,7 +61,11 @@ const monde = [];
 const matrice = (i) => {
   if (monde[i]) return monde[i];
   const nd = j.nodes[i];
-  const m = new THREE.Matrix4().compose(new THREE.Vector3(...(nd.translation || [0, 0, 0])), new THREE.Quaternion(...(nd.rotation || [0, 0, 0, 1])), new THREE.Vector3(...(nd.scale || [1, 1, 1])));
+  const m = new THREE.Matrix4().compose(
+    new THREE.Vector3(...(nd.translation || [0, 0, 0])),
+    new THREE.Quaternion(...(nd.rotation || [0, 0, 0, 1])),
+    new THREE.Vector3(...(nd.scale || [1, 1, 1])),
+  );
   return (monde[i] = parent[i] != null ? matrice(parent[i]).clone().multiply(m) : m);
 };
 const os = [];
@@ -64,7 +75,8 @@ const visiter = (i) => {
   const p = new THREE.Vector3();
   const q = new THREE.Quaternion();
   m.decompose(p, q, new THREE.Vector3());
-  if (j.skins[0].joints.includes(i)) os.push({ nom: nd.name, parent: j.skins[0].joints.includes(parent[i]) ? j.nodes[parent[i]].name : null, p: arrondi(p.toArray()), q: arrondi(q.toArray()) });
+  if (j.skins[0].joints.includes(i))
+    os.push({ nom: nd.name, parent: j.skins[0].joints.includes(parent[i]) ? j.nodes[parent[i]].name : null, p: arrondi(p.toArray()), q: arrondi(q.toArray()) });
   (nd.children || []).forEach(visiter);
 };
 j.nodes.forEach((_, i) => parent[i] == null && visiter(i));
@@ -73,7 +85,49 @@ console.log('squelette :', os.length, 'os');
 
 // --- gestes : rotations locales à 30 images par seconde, translation du bassin et de la racine
 const FR = {
-  A_TPose: 'poseT', Crouch_Fwd_Loop: 'marcheAccroupie', Crouch_Idle_Loop: 'accroupi', Dance_Loop: 'danse', Death01: 'chuteFinale', Driving_Loop: 'conduite', Fixing_Kneeling: 'reparerAGenoux', Hit_Chest: 'coupTorse', Hit_Head: 'coupTete', Idle_Loop: 'attente', Idle_Talking_Loop: 'discussion', Idle_Torch_Loop: 'attenteTorche', Interact: 'interagir', Jog_Fwd_Loop: 'footing', Jump_Land: 'atterrissage', Jump_Loop: 'enLAir', Jump_Start: 'saut', PickUp_Table: 'ramasserTable', Pistol_Aim_Down: 'viseBas', Pistol_Aim_Neutral: 'viseDroit', Pistol_Aim_Up: 'viseHaut', Pistol_Idle_Loop: 'attenteArme', Pistol_Reload: 'recharge', Pistol_Shoot: 'tir', Punch_Cross: 'directDroit', Punch_Jab: 'directGauche', Push_Loop: 'pousser', Roll: 'roulade', Sitting_Enter: 'sAsseoir', Sitting_Exit: 'seLever', Sitting_Idle_Loop: 'assis', Sitting_Talking_Loop: 'assisDiscussion', Spell_Simple_Enter: 'sortDebut', Spell_Simple_Exit: 'sortFin', Spell_Simple_Idle_Loop: 'sortTenu', Spell_Simple_Shoot: 'sortLance', Sprint_Loop: 'sprint', Swim_Fwd_Loop: 'nage', Swim_Idle_Loop: 'surPlace', Sword_Attack: 'coupEpee', Sword_Idle: 'gardeEpee', Walk_Formal_Loop: 'marcheDigne', Walk_Loop: 'marche',
+  A_TPose: 'poseT',
+  Crouch_Fwd_Loop: 'marcheAccroupie',
+  Crouch_Idle_Loop: 'accroupi',
+  Dance_Loop: 'danse',
+  Death01: 'chuteFinale',
+  Driving_Loop: 'conduite',
+  Fixing_Kneeling: 'reparerAGenoux',
+  Hit_Chest: 'coupTorse',
+  Hit_Head: 'coupTete',
+  Idle_Loop: 'attente',
+  Idle_Talking_Loop: 'discussion',
+  Idle_Torch_Loop: 'attenteTorche',
+  Interact: 'interagir',
+  Jog_Fwd_Loop: 'footing',
+  Jump_Land: 'atterrissage',
+  Jump_Loop: 'enLAir',
+  Jump_Start: 'saut',
+  PickUp_Table: 'ramasserTable',
+  Pistol_Aim_Down: 'viseBas',
+  Pistol_Aim_Neutral: 'viseDroit',
+  Pistol_Aim_Up: 'viseHaut',
+  Pistol_Idle_Loop: 'attenteArme',
+  Pistol_Reload: 'recharge',
+  Pistol_Shoot: 'tir',
+  Punch_Cross: 'directDroit',
+  Punch_Jab: 'directGauche',
+  Push_Loop: 'pousser',
+  Roll: 'roulade',
+  Sitting_Enter: 'sAsseoir',
+  Sitting_Exit: 'seLever',
+  Sitting_Idle_Loop: 'assis',
+  Sitting_Talking_Loop: 'assisDiscussion',
+  Spell_Simple_Enter: 'sortDebut',
+  Spell_Simple_Exit: 'sortFin',
+  Spell_Simple_Idle_Loop: 'sortTenu',
+  Spell_Simple_Shoot: 'sortLance',
+  Sprint_Loop: 'sprint',
+  Swim_Fwd_Loop: 'nage',
+  Swim_Idle_Loop: 'surPlace',
+  Sword_Attack: 'coupEpee',
+  Sword_Idle: 'gardeEpee',
+  Walk_Formal_Loop: 'marcheDigne',
+  Walk_Loop: 'marche',
 };
 const g = lireGlb(gestes);
 const noms = os.map((o) => o.nom);
@@ -93,7 +147,12 @@ const lireA = (temps, val, c, t) => {
   return a.map((x, i) => x + (b[i] - x) * f);
 };
 for (const an of g.j.animations) {
-  const pistes = an.channels.map((c) => ({ os: g.j.nodes[c.target.node].name, chemin: c.target.path, t: g.acces(an.samplers[c.sampler].input), v: g.acces(an.samplers[c.sampler].output) }));
+  const pistes = an.channels.map((c) => ({
+    os: g.j.nodes[c.target.node].name,
+    chemin: c.target.path,
+    t: g.acces(an.samplers[c.sampler].input),
+    v: g.acces(an.samplers[c.sampler].output),
+  }));
   const duree = Math.max(...pistes.map((p) => p.t[p.t.length - 1]));
   const n = an.name === 'A_TPose' ? 1 : Math.max(2, Math.round(duree * 30) + 1);
   clips[FR[an.name] || an.name] = { source: an.name, debut: image, images: n, duree: +duree.toFixed(4), boucle: /Loop|Idle|TPose/.test(an.name) };
@@ -101,7 +160,7 @@ for (const an of g.j.animations) {
     const t = n > 1 ? (k / (n - 1)) * duree : 0;
     for (const nom of noms) {
       const p = pistes.find((x) => x.os === nom && x.chemin === 'rotation');
-      let q = p ? lireA(p.t, p.v, 4, t) : j.nodes.find((x) => x.name === nom).rotation || [0, 0, 0, 1];
+      const q = p ? lireA(p.t, p.v, 4, t) : j.nodes.find((x) => x.name === nom).rotation || [0, 0, 0, 1];
       const l = Math.hypot(...q) * (q[3] < 0 ? -1 : 1);
       quats.push(...q.slice(0, 3).map((x) => Math.round((x / l) * 32767)));
     }
@@ -125,5 +184,16 @@ const parOs = [];
 for (let o = 0; o < noms.length; o++) for (let c = 0; c < 3; c++) for (let k = 0; k < image; k++) parOs.push(quats[(k * noms.length + o) * 3 + c]);
 const dossier = path.join(ICI, '../../public/corps');
 fs.mkdirSync(dossier, { recursive: true });
-fs.writeFileSync(path.join(dossier, 'gestes.json'), JSON.stringify({ licence: 'Universal Animation Library, Quaternius (CC0) — voir docs/credits.md', ips: 30, os: noms, images: image, clips, rotations: bloc(parOs, [noms.length, 3, image], 1 / 32767), translations: bloc(trans, [image, 2, 3], 2e-4) }));
+fs.writeFileSync(
+  path.join(dossier, 'gestes.json'),
+  JSON.stringify({
+    licence: 'Universal Animation Library, Quaternius (CC0) — voir docs/credits.md',
+    ips: 30,
+    os: noms,
+    images: image,
+    clips,
+    rotations: bloc(parOs, [noms.length, 3, image], 1 / 32767),
+    translations: bloc(trans, [image, 2, 3], 2e-4),
+  }),
+);
 console.log('gestes :', Object.keys(clips).length, 'clips,', image, 'images,', Math.round(fs.statSync(path.join(dossier, 'gestes.json')).size / 1024), 'Ko');

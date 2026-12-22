@@ -24,15 +24,25 @@ function poilsCourts(perso, peau) {
     const ix = peau.index.array;
     const m = peau.attributes.masque;
     const l = [];
-    for (let i = 0; i < ix.length; i += 3) if (m.array[ix[i] * 4 + canal] + m.array[ix[i + 1] * 4 + canal] + m.array[ix[i + 2] * 4 + canal] > 24) l.push(ix[i], ix[i + 1], ix[i + 2]);
+    for (let i = 0; i < ix.length; i += 3)
+      if (m.array[ix[i] * 4 + canal] + m.array[ix[i + 1] * 4 + canal] + m.array[ix[i + 2] * 4 + canal] > 24) l.push(ix[i], ix[i + 1], ix[i + 2]);
     if (!l.length) return;
     g.setIndex(l);
     g.instanceCount = reglages.couches ?? 12;
     perso.ajouter(nom, g, matierePoilsCourts({ zone: 'xyzw'[canal], ...reglages }), { ombre: false });
   };
   const b = adn.barbe;
-  if (b?.longueur > 0) poser('barbe', 1, { couleur: grisonner(b.couleur || adn.cheveux.couleur, b.gris ?? adn.cheveux.gris ?? 0), longueur: b.longueur, densite: b.densite ?? 0.8, chute: 0.5, modele: b.style || 0, couches: b.longueur > 0.012 ? 18 : 12 });
-  if (adn.cheveux.coupe === 'rase') poser('cheveux', 2, { couleur: grisonner(adn.cheveux.couleur, adn.cheveux.gris), longueur: adn.cheveux.longueur ?? 0.004, densite: 1, chute: 0.15, couches: 8 });
+  if (b?.longueur > 0)
+    poser('barbe', 1, {
+      couleur: grisonner(b.couleur || adn.cheveux.couleur, b.gris ?? adn.cheveux.gris ?? 0),
+      longueur: b.longueur,
+      densite: b.densite ?? 0.8,
+      chute: 0.5,
+      modele: b.style || 0,
+      couches: b.longueur > 0.012 ? 18 : 12,
+    });
+  if (adn.cheveux.coupe === 'rase')
+    poser('cheveux', 2, { couleur: grisonner(adn.cheveux.couleur, adn.cheveux.gris), longueur: adn.cheveux.longueur ?? 0.004, densite: 1, chute: 0.15, couches: 8 });
 }
 
 async function coiffer(perso, { coupe, piece, q, retoucher, epi }) {
@@ -73,7 +83,16 @@ async function habiller(perso, portees) {
     for (const g of geometries) {
       g.setAttribute('atelier', attribut);
       const t = choix.teintes?.[g.userData.panneau] || choix;
-      const m = await matiereTissu({ tissu: piece.tissu, matiere: t.matiere || g.userData.matiere, couleur: t.couleur || '#6b7280', accent: t.accent, fonce: t.fonce, relief: !!infos.relief, ombre: !!infos.ombre, coupe: choix.coupe || null });
+      const m = await matiereTissu({
+        tissu: piece.tissu,
+        matiere: t.matiere || g.userData.matiere,
+        couleur: t.couleur || '#6b7280',
+        accent: t.accent,
+        fonce: t.fonce,
+        relief: !!infos.relief,
+        ombre: !!infos.ombre,
+        coupe: choix.coupe || null,
+      });
       uniformes.push(m.userData.uniformes);
       perso.ajouter(place, g, m);
     }
@@ -132,9 +151,19 @@ export async function realiser(perso, { portees, caches, coiffure }) {
   };
   const poil = ton(grisonner(adn.sourcils?.couleur || adn.cheveux.couleur, (adn.cheveux.gris || 0) * 0.7), -0.05).multiplyScalar(0.7);
   const homme = adn.genre >= 0.5;
-  await surVisage('sourcils', garderobe.visage[`sourcils${adn.sourcils?.forme ?? 1}`], await matierePoils(`sourcils${adn.sourcils?.forme ?? 1}`, poil, { opacite: adn.sourcils?.densite ?? 0.9 }), { ombre: false, ordre: 3 });
+  await surVisage(
+    'sourcils',
+    garderobe.visage[`sourcils${adn.sourcils?.forme ?? 1}`],
+    await matierePoils(`sourcils${adn.sourcils?.forme ?? 1}`, poil, { opacite: adn.sourcils?.densite ?? 0.9 }),
+    { ombre: false, ordre: 3 },
+  );
   const cils = adn.cils ?? (homme ? 1 : 2);
-  await surVisage('cils', garderobe.visage[`cils${cils}`], await matierePoils(`cils${cils}`, homme ? '#2a211c' : '#120d0b', { opacite: homme ? 0.55 : adn.age > 45 || adn.age < 14 ? 0.65 : 0.85 }), { ombre: false, ordre: 4 });
+  await surVisage(
+    'cils',
+    garderobe.visage[`cils${cils}`],
+    await matierePoils(`cils${cils}`, homme ? '#2a211c' : '#120d0b', { opacite: homme ? 0.55 : adn.age > 45 || adn.age < 14 ? 0.65 : 0.85 }),
+    { ombre: false, ordre: 4 },
+  );
   // L'intérieur de la bouche est à l'ombre : un peu de lumière propre garde des dents claires.
   const bouche = async (n, rugosite, lueur) => {
     const map = await texture(`visage/${n}.webp`, { couleur: true });

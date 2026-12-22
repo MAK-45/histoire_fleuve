@@ -102,7 +102,10 @@ export function creerSquelette(corps, p) {
     b.name = nom;
     const pp = parent ? pose.get(parent) : null;
     const inv = pp ? pp.q.clone().invert() : Q();
-    b.position.copy(p0).sub(pp ? pp.p : V()).applyQuaternion(inv);
+    b.position
+      .copy(p0)
+      .sub(pp ? pp.p : V())
+      .applyQuaternion(inv);
     b.quaternion.copy(inv).multiply(q0);
     b.userData.repos = { p: b.position.clone(), q: b.quaternion.clone() };
     if (parent) os.get(parent).add(b);

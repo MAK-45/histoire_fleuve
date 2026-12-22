@@ -28,7 +28,9 @@ async function asset({ asset: id, style: s, az, el = null, zoom = 1, t = 0, w, h
 const CADRES = { visage: [0.94, 0.2], buste: [0.82, 0.48], pied: [0.5, 1.12] };
 async function perso({ perso: graine, age = null, geste = 'debout', expression = null, cadre = 'pied', az, el = 0.03, zoom = 1, t = 0, w, h }) {
   const style = STYLES[STYLE];
-  let adn = PERSONNAGES.find((p) => p.id === graine)?.adn ?? creerAdn(graine);
+  // Quelqu'un de la troupe, ou « graine » ou « graine:genre:tranche » (voir scripts/casting.js).
+  const [mot, genre, tranche] = graine.split(':');
+  let adn = PERSONNAGES.find((p) => p.id === graine)?.adn ?? creerAdn(mot, { genre: genre || null, tranche: tranche || null });
   if (age) adn = retoucher(adn, { age });
   const p = await creerPersonnage(adn, { geste, style: STYLE });
   if (expression) p.exprimer(expression);
@@ -53,13 +55,17 @@ async function perso({ perso: graine, age = null, geste = 'debout', expression =
 async function plan({ scene: id, plan: nom, t = 0.5, w, h }) {
   const style = STYLES[STYLE];
   const p = (await chargerScene(id)).plans.find((x) => x.id === nom);
-  const plateau = new Plateau(style, { format: p.format });
+  const plateau = new Plateau(style, { format: p.format, scene: id });
   await p.tourner(plateau);
   // L'image garde le format prévu, centrée dans la case.
   const [l, haut] = w / h > p.format ? [Math.round(h * p.format), h] : [w, Math.round(w / p.format)];
   plateau.camera.aspect = l / haut;
   for (const x of [t - 0.2, t - 0.1, t]) plateau.maj(x, 0.1);
-  const r = { image: st.photographier({ scene: plateau.scene, camera: plateau.camera, style, w: l, h: haut, t }), titre: `${id} / ${nom}`, triangles: compterTriangles(plateau.scene) };
+  const r = {
+    image: st.photographier({ scene: plateau.scene, camera: plateau.camera, style, w: l, h: haut, t }),
+    titre: `${id} / ${nom}`,
+    triangles: compterTriangles(plateau.scene),
+  };
   plateau.liberer();
   return r;
 }

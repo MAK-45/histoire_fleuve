@@ -40,7 +40,23 @@ export default function chaisePapier(k) {
   k.feuille(rectangle(0.355, 0.03, 0.012), bois, { ep: 0.006, pos: [0, 0.2, 0.17] });
   k.feuille(rectangle(0.355, 0.03, 0.012), bois, { ep: 0.006, pos: [0, 0.2, -0.205] });
   // Dossier d'une pièce, ajouré, légèrement cintré.
-  const dos = forme([[-0.2, 0], [-0.21, 0.15], [-0.19, 0.29], [-0.1, 0.345], [0, 0.36], [0.1, 0.345], [0.19, 0.29], [0.21, 0.15], [0.2, 0], [0.1, 0.018], [0, 0.026], [-0.1, 0.018]], true);
+  const dos = forme(
+    [
+      [-0.2, 0],
+      [-0.21, 0.15],
+      [-0.19, 0.29],
+      [-0.1, 0.345],
+      [0, 0.36],
+      [0.1, 0.345],
+      [0.19, 0.29],
+      [0.21, 0.15],
+      [0.2, 0],
+      [0.1, 0.018],
+      [0, 0.026],
+      [-0.1, 0.018],
+    ],
+    true,
+  );
   const coeur = new THREE.Path();
   coeur.moveTo(0, 0.12);
   coeur.bezierCurveTo(-0.07, 0.17, -0.055, 0.245, 0, 0.21);
@@ -58,11 +74,35 @@ export default function chaisePapier(k) {
   k.feuille(dos, bois2, { ep: 0.009, pos: [0, 0.59, -0.198], rot: [-0.2, 0, 0], seg: 12, plier: (p) => (p.z += 0.45 * p.x * p.x), maille: 0.04 });
   // Coussin : quatre strates de plus en plus petites, comme une carte en relief, et sa couture imprimée.
   const rouge = papier('#d9503f', { motif: 'pois', encre: '#f7d9a8', cote: 0.075 });
-  const strates = [[0.4, '#a93426'], [0.385, rouge], [0.33, '#e2604c'], [0.25, rouge], [0.15, '#ef8268']];
+  const strates = [
+    [0.4, '#a93426'],
+    [0.385, rouge],
+    [0.33, '#e2604c'],
+    [0.25, rouge],
+    [0.15, '#ef8268'],
+  ];
   strates.forEach(([c, m], i) => {
-    k.feuille(rectangle(c, c * 0.95, c * 0.24), m, { ep: 0.006, pos: [0, 0.489 + i * 0.0125, 0.012], rot: [-Math.PI / 2, 0, i * 0.02 - 0.03], plier: (p) => (p.z -= 0.2 * (p.x * p.x + p.y * p.y) * (i ? 1 : -0.3)), maille: 0.05 });
+    k.feuille(rectangle(c, c * 0.95, c * 0.24), m, {
+      ep: 0.006,
+      pos: [0, 0.489 + i * 0.0125, 0.012],
+      rot: [-Math.PI / 2, 0, i * 0.02 - 0.03],
+      plier: (p) => (p.z -= 0.2 * (p.x * p.x + p.y * p.y) * (i ? 1 : -0.3)),
+      maille: 0.05,
+    });
   });
   for (const s of [-1, 1]) {
-    k.bande([[s * 0.17, 0.497, -0.16], [s * 0.205, 0.515, -0.19], [s * 0.235, 0.5, -0.2], [s * 0.225, 0.47, -0.195], [s * 0.23, 0.42, -0.19], [s * 0.245, 0.38, -0.185]], 0.016, '#a93426', { ep: 0.002, haut: [0, 0.2, 1] });
+    k.bande(
+      [
+        [s * 0.17, 0.497, -0.16],
+        [s * 0.205, 0.515, -0.19],
+        [s * 0.235, 0.5, -0.2],
+        [s * 0.225, 0.47, -0.195],
+        [s * 0.23, 0.42, -0.19],
+        [s * 0.245, 0.38, -0.185],
+      ],
+      0.016,
+      '#a93426',
+      { ep: 0.002, haut: [0, 0.2, 1] },
+    );
   }
 }

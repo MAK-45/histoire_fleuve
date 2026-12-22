@@ -2,11 +2,11 @@
  * Plateau de tournage : le décor, les acteurs, la lumière et la caméra d'un plan.
  * Chaque plan d'une scène a son plateau ; décors et personnages déjà modelés y sont repris sans être refaits.
  *
- *   const p = new Plateau(STYLES.peinture, { format: 16 / 9 });
+ *   const p = new Plateau(STYLES.peinture, { format: 16 / 9, scene: 'ch01-s03' });
  *   p.ambiance('pluie');
  *   p.lumiere({ depuis: [-4, 3, 1], vers: [0, 1, 0], rayon: 2.5 });
  *   p.poser('table', { pos: [0, 0, 0] });
- *   const lea = await p.acteur(PERSONNAGES.lea, { tenue: 'pluie', geste: 'attable', pos: [0, 0, -1] });
+ *   const lea = await p.acteur('lea', { tenue: 'pluie', geste: 'attable', pos: [0, 0, -1] });
  *   p.cadrer({ de: [2, 1.5, 3], vers: [0, 1, 0], focale: 35 });
  *   // à chaque image : p.maj(t, dt), puis rendu de p.scene avec p.camera
  */
@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { construireAsset } from '../assets/registre.js';
 import { creerPersonnage } from '../personnages/personnage.js';
 import { liberer } from '../moteur/geo.js';
+import { convoquer } from './personnages.js';
 
 const V = (a) => (a?.isVector3 ? a.clone() : new THREE.Vector3(...a));
 
@@ -38,10 +39,14 @@ async function engager(adn, tenue, style) {
 }
 
 export class Plateau {
-  /** format : largeur / hauteur prévue pour ce plan ; tout ce qu'on y voit reste visible sur un écran plus étroit. */
-  constructor(style, { format = 16 / 9 } = {}) {
+  /**
+   * format : largeur / hauteur prévue pour ce plan ; tout ce qu'on y voit reste visible sur un écran plus étroit.
+   * scene : identifiant de la scène, pour que la troupe y paraisse à ce moment de son histoire.
+   */
+  constructor(style, { format = 16 / 9, scene = null } = {}) {
     this.style = style;
     this.format = format;
+    this.moment = scene;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(35, format, 0.05, 120);
     this.acteurs = [];
@@ -86,11 +91,12 @@ export class Plateau {
   }
 
   /**
-   * Fait entrer un personnage. fiche : une entrée de PERSONNAGES, ou un ADN.
+   * Fait entrer un personnage. qui : l'identifiant de quelqu'un de la troupe, ou un ADN pour un figurant.
    * tenue : nom d'une tenue de la fiche, ou une tenue ; assise : hauteur du siège sur lequel il s'assoit.
    */
-  async acteur(fiche, { tenue = null, geste = 'debout', debut = 0, pos = [0, 0, 0], rot = 0, assise = null, expression = null, dans = this.scene } = {}) {
-    const adn = fiche.adn || fiche;
+  async acteur(qui, { tenue = null, geste = 'debout', debut = 0, pos = [0, 0, 0], rot = 0, assise = null, expression = null, dans = this.scene } = {}) {
+    const fiche = typeof qui === 'string' ? convoquer(qui, this.moment) : { adn: qui };
+    const { adn } = fiche;
     const habits = typeof tenue === 'string' ? fiche.tenues?.[tenue] : tenue;
     if (typeof tenue === 'string' && !habits) throw new Error(`Tenue inconnue : ${tenue}. Choix : ${Object.keys(fiche.tenues || {}).join(', ')}`);
     const a = await engager(adn, habits || adn.tenue, this.style);

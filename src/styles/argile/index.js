@@ -23,8 +23,7 @@ export default {
   id: 'argile',
   nom: 'Argile',
   accroche: 'De la pâte à modeler animée image par image.',
-  modelage:
-    'Boudins roulés, boules aplaties, pavés pressés, veines gravées à l’ébauchoir. Les empreintes de doigts changent à chaque image.',
+  modelage: 'Boudins roulés, boules aplaties, pavés pressés, veines gravées à l’ébauchoir. Les empreintes de doigts changent à chaque image.',
   atouts: ['Personnages très attachants, expressions franches', 'Tactile et drôle, adoucit les scènes dures', 'Mouvement saccadé fidèle au « stop motion »'],
   limites: ['Peu fait pour un ton sombre ou très réaliste', 'Les objets fins sont forcément épaissis'],
   fond: ['#7fb7b2', '#4c8a8a'],

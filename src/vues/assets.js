@@ -8,7 +8,17 @@ import { classer } from '../assets/recherche.js';
 import { STYLE } from '../histoire/livre.js';
 import { calme, choix, copier, h, memoire, orbite } from './dom.js';
 
-const CATEGORIES = { mobilier: 'Mobilier', embarcation: 'Embarcations', cuisine: 'Cuisine', nature: 'Nature', vehicule: 'Véhicules', architecture: 'Architecture', meteo: 'Météo', effet: 'Effets', accessoire: 'Accessoires' };
+const CATEGORIES = {
+  mobilier: 'Mobilier',
+  embarcation: 'Embarcations',
+  cuisine: 'Cuisine',
+  nature: 'Nature',
+  vehicule: 'Véhicules',
+  architecture: 'Architecture',
+  meteo: 'Météo',
+  effet: 'Effets',
+  accessoire: 'Accessoires',
+};
 const vignettes = new Map();
 
 export function monter(zone, { etat, suite }) {
@@ -18,7 +28,17 @@ export function monter(zone, { etat, suite }) {
   const liste = [...ASSETS.values()];
   const categories = [...new Set(liste.map((a) => a.categorie))].sort();
 
-  const recherche = h('input', { type: 'search', id: 'recherche', placeholder: 'chaise, sleep, eau, voyage…', value: s.mots, autocomplete: 'off', oninput: () => { s.mots = recherche.value; filtrer(); } });
+  const recherche = h('input', {
+    type: 'search',
+    id: 'recherche',
+    placeholder: 'chaise, sleep, eau, voyage…',
+    value: s.mots,
+    autocomplete: 'off',
+    oninput: () => {
+      s.mots = recherche.value;
+      filtrer();
+    },
+  });
   const compte = h('p.compte', { role: 'status' });
   const rayons = h('div.assets-grille', { id: 'liste-assets' });
   const detail = h('section.asset-detail');
@@ -29,7 +49,16 @@ export function monter(zone, { etat, suite }) {
       {},
       h('h1', {}, 'Bibliothèque d’assets'),
       h('label.recherche', { for: 'recherche' }, h('span.lecteur', {}, 'Chercher un asset'), recherche),
-      choix({ nom: 'categorie', legende: 'Catégorie', options: [['toutes', 'Tout'], ...categories.map((c) => [c, CATEGORIES[c] || c])], valeur: s.categorie, au: (v) => { s.categorie = v; filtrer(); } }),
+      choix({
+        nom: 'categorie',
+        legende: 'Catégorie',
+        options: [['toutes', 'Tout'], ...categories.map((c) => [c, CATEGORIES[c] || c])],
+        valeur: s.categorie,
+        au: (v) => {
+          s.categorie = v;
+          filtrer();
+        },
+      }),
     ),
     h('div.assets', {}, h('div', {}, compte, rayons), detail),
   );
@@ -53,12 +82,20 @@ export function monter(zone, { etat, suite }) {
 
   function filtrer() {
     const trouves = classer(liste, s.mots).filter((a) => s.categorie === 'toutes' || a.categorie === s.categorie);
-    compte.textContent = trouves.length ? `${trouves.length} asset${trouves.length > 1 ? 's' : ''}` : 'Aucun asset pour ces mots. Essaie un synonyme, ou demande-moi de le modeler.';
+    compte.textContent = trouves.length
+      ? `${trouves.length} asset${trouves.length > 1 ? 's' : ''}`
+      : 'Aucun asset pour ces mots. Essaie un synonyme, ou demande-moi de le modeler.';
     rayons.replaceChildren(
       ...trouves.map((a) => {
         const toile = h('canvas', { width: '400', height: '300' });
         queueMicrotask(() => vignette(a, toile));
-        return h('button.asset', { type: 'button', id: `asset-${a.id}`, 'aria-pressed': String(a.id === s.ouvert), onclick: () => ouvrir(a.id) }, toile, h('strong', {}, a.nom), h('span', {}, a.motsCles.slice(1, 5).join(', ')));
+        return h(
+          'button.asset',
+          { type: 'button', id: `asset-${a.id}`, 'aria-pressed': String(a.id === s.ouvert), onclick: () => ouvrir(a.id) },
+          toile,
+          h('strong', {}, a.nom),
+          h('span', {}, a.motsCles.slice(1, 5).join(', ')),
+        );
       }),
     );
   }
@@ -97,15 +134,55 @@ export function monter(zone, { etat, suite }) {
     });
     const { l, h: haut, p: prof } = a.dimensions;
     const m = (x) => `${String(x).replace('.', ',')} m`;
-    const code = `import { construireAsset } from './assets/registre.js';\n\nconst ${id} = construireAsset('${id}', style);\n${Object.entries(a.ancres || {}).slice(0, 1).map(([n, v]) => `// ${n} : [${v.join(', ')}]\n`).join('')}scene.add(${id});`;
+    const code = `import { construireAsset } from './assets/registre.js';\n\nconst ${id} = construireAsset('${id}', style);\n${Object.entries(a.ancres || {})
+      .slice(0, 1)
+      .map(([n, v]) => `// ${n} : [${v.join(', ')}]\n`)
+      .join('')}scene.add(${id});`;
     detail.replaceChildren(
       h('div.scene', {}, toile),
       h('h2', {}, a.nom),
-      choix({ nom: 'style-asset', legende: 'Style', options: Object.keys(STYLES).filter((k) => a.modeles[k]).map((k) => [k, STYLES[k].nom]), valeur: style.id, au: (v) => { s.style = v; filtrer(); ouvrir(id); } }),
+      choix({
+        nom: 'style-asset',
+        legende: 'Style',
+        options: Object.keys(STYLES)
+          .filter((k) => a.modeles[k])
+          .map((k) => [k, STYLES[k].nom]),
+        valeur: style.id,
+        au: (v) => {
+          s.style = v;
+          filtrer();
+          ouvrir(id);
+        },
+      }),
       h('p', {}, a.description),
-      h('dl', {}, h('dt', {}, 'Taille réelle'), h('dd', {}, `${m(l)} × ${m(haut)} × ${m(prof)}`), h('dt', {}, 'Poids'), h('dd', {}, `${compterTriangles(objet).toLocaleString('fr-FR')} triangles`), h('dt', {}, 'Points d’ancrage'), h('dd', {}, Object.keys(a.ancres || {}).join(', ') || 'aucun')),
+      h(
+        'dl',
+        {},
+        h('dt', {}, 'Taille réelle'),
+        h('dd', {}, `${m(l)} × ${m(haut)} × ${m(prof)}`),
+        h('dt', {}, 'Poids'),
+        h('dd', {}, `${compterTriangles(objet).toLocaleString('fr-FR')} triangles`),
+        h('dt', {}, 'Points d’ancrage'),
+        h('dd', {}, Object.keys(a.ancres || {}).join(', ') || 'aucun'),
+      ),
       h('h3', {}, 'Mots-clés'),
-      h('p.mots', {}, [...a.motsCles, ...a.keywords].map((x) => h('button', { type: 'button', onclick: () => { recherche.value = s.mots = x; filtrer(); } }, x))),
+      h(
+        'p.mots',
+        {},
+        [...a.motsCles, ...a.keywords].map((x) =>
+          h(
+            'button',
+            {
+              type: 'button',
+              onclick: () => {
+                recherche.value = s.mots = x;
+                filtrer();
+              },
+            },
+            x,
+          ),
+        ),
+      ),
       h('h3', {}, 'Le réutiliser'),
       h('pre', {}, h('code', {}, code)),
       h('button', { type: 'button', onclick: (e) => copier(code, e.currentTarget) }, 'Copier le code'),
@@ -114,7 +191,11 @@ export function monter(zone, { etat, suite }) {
 
   filtrer();
   ouvrir(s.ouvert);
-  const exporter = (e) => e.detail.setRows('#liste-assets', liste.map((a) => ({ Asset: a.nom, Identifiant: a.id, Description: a.description, 'Mots-clés': [...a.motsCles, ...a.keywords].join(', ') })));
+  const exporter = (e) =>
+    e.detail.setRows(
+      '#liste-assets',
+      liste.map((a) => ({ Asset: a.nom, Identifiant: a.id, Description: a.description, 'Mots-clés': [...a.motsCles, ...a.keywords].join(', ') })),
+    );
   addEventListener('claude:export', exporter);
   return () => {
     fermer();

@@ -20,8 +20,7 @@ export default {
   id: 'peinture',
   nom: 'Peinture',
   accroche: 'Une gouache dans laquelle on entre.',
-  modelage:
-    'Chaque objet est peint en volume : une sous-couche sombre, puis des centaines de coups de brosse 3D posés dans le sens de la forme.',
+  modelage: 'Chaque objet est peint en volume : une sous-couche sombre, puis des centaines de coups de brosse 3D posés dans le sens de la forme.',
   atouts: ['Le plus « livre illustré », le plus singulier', 'L’image peut se peindre sous les yeux du lecteur', 'Ambiances et souvenirs très forts, flou volontaire'],
   limites: ['Petits détails et textes difficiles à lire', 'Très gros plans moins précis'],
   fond: ['#f3ead8', '#dccdb2'],

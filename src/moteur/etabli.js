@@ -40,11 +40,7 @@ export class Etabli {
     if (typeof rot === 'function') [rot, ech, fn] = [[0, 0, 0], 1, rot];
     else if (typeof ech === 'function') [ech, fn] = [1, ech];
     const e = typeof ech === 'number' ? new THREE.Vector3(ech, ech, ech) : new THREE.Vector3(...ech);
-    const m = new THREE.Matrix4().compose(
-      new THREE.Vector3(...pos),
-      new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)),
-      e,
-    );
+    const m = new THREE.Matrix4().compose(new THREE.Vector3(...pos), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), e);
     this.pile.push(this.matrice);
     this.matrice = this.matrice.clone().multiply(m);
     fn(this);

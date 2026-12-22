@@ -57,13 +57,21 @@ export function curseur({ id, titre, min = -1, max = 1, pas = 0.01, valeur = 0, 
 /** Nuancier : pastilles de couleur, plus une couleur libre. */
 export function nuancier({ id, legende, couleurs, valeur, au }) {
   const f = h('fieldset.nuancier', { id }, h('legend', {}, legende));
-  const libre = h('input', { type: 'color', id: `${id}-libre`, value: valeur, title: 'Autre couleur', 'aria-label': `${legende} : autre couleur`, oninput: () => marquer(libre.value, true) });
+  const libre = h('input', {
+    type: 'color',
+    id: `${id}-libre`,
+    value: valeur,
+    title: 'Autre couleur',
+    'aria-label': `${legende} : autre couleur`,
+    oninput: () => marquer(libre.value, true),
+  });
   const marquer = (c, dire) => {
     for (const b of f.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.value === c));
     if (/^#[0-9a-f]{6}$/i.test(c)) libre.value = c;
     if (dire) au(c);
   };
-  for (const [nom, c] of Object.entries(couleurs)) f.append(h('button', { type: 'button', value: c, title: nom, 'aria-label': nom, style: { '--c': c }, onclick: () => marquer(c, true) }));
+  for (const [nom, c] of Object.entries(couleurs))
+    f.append(h('button', { type: 'button', value: c, title: nom, 'aria-label': nom, style: { '--c': c }, onclick: () => marquer(c, true) }));
   f.append(libre);
   marquer(valeur, false);
   f.regler = (c) => marquer(c, false);

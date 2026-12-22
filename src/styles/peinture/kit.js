@@ -166,7 +166,21 @@ export class KitPeinture extends Etabli {
       borne(hsl.s * (1 + A.entre(-0.14, 0.14) * varie)),
       borne(hsl.l * (1 + A.entre(-0.11, 0.11) * varie)),
     );
-    this.coups.push({ pts, nors, seule, moyenne, largeur, teinte, valeur, poils, hasard: A(), leve: leve ?? A.entre(0.0012, 0.0055) * charge, graine: A() * 100, franc, attache: this.suivi });
+    this.coups.push({
+      pts,
+      nors,
+      seule,
+      moyenne,
+      largeur,
+      teinte,
+      valeur,
+      poils,
+      hasard: A(),
+      leve: leve ?? A.entre(0.0012, 0.0055) * charge,
+      graine: A() * 100,
+      franc,
+      attache: this.suivi,
+    });
     this.nbCoups++;
     return this;
   }
@@ -176,7 +190,29 @@ export class KitPeinture extends Etabli {
    * largeur : brosse en mètres ; longueur : longueur moyenne d'un coup ; deborde : dépassement aux bords ;
    * charge : épaisseur de peinture (1 = meuble, 0.3 = petit objet vu de près) ; pas : finesse des courbes, en mètres.
    */
-  couvrir(fn, couleur, { largeur = 0.04, longueur = 0.3, serre = 0.68, deborde = 0.012, penche = 0.25, inverser = false, varie = 1, u0 = 0, u1 = 1, v0 = 0, v1 = 1, valeur = 0, poils = 5, charge = 1, pas = 0.05, couleurPar = null, boucle = false } = {}) {
+  couvrir(
+    fn,
+    couleur,
+    {
+      largeur = 0.04,
+      longueur = 0.3,
+      serre = 0.68,
+      deborde = 0.012,
+      penche = 0.25,
+      inverser = false,
+      varie = 1,
+      u0 = 0,
+      u1 = 1,
+      v0 = 0,
+      v1 = 1,
+      valeur = 0,
+      poils = 5,
+      charge = 1,
+      pas = 0.05,
+      couleurPar = null,
+      boucle = false,
+    } = {},
+  ) {
     const A = this.alea;
     const lire = (u, v) => {
       const p = V();
@@ -203,8 +239,8 @@ export class KitPeinture extends Etabli {
       const n = Math.max(1, Math.round((L / longueur) * A.entre(0.85, 1.2)));
       const d = deborde / L;
       for (let i = 0; i < n; i++) {
-        const a = boucle ? (i / n) + A.entre(-0.1, 0.1) / n : mix(-d, 1 + d, i / n) + (i ? A.entre(-0.18, 0.05) / n : A.entre(-0.5, 0.5) * d);
-        const b = boucle ? ((i + 1.15) / n) + A.entre(-0.1, 0.1) / n : mix(-d, 1 + d, (i + 1) / n) + (i < n - 1 ? A.entre(0, 0.2) / n : A.entre(-0.5, 0.5) * d);
+        const a = boucle ? i / n + A.entre(-0.1, 0.1) / n : mix(-d, 1 + d, i / n) + (i ? A.entre(-0.18, 0.05) / n : A.entre(-0.5, 0.5) * d);
+        const b = boucle ? (i + 1.15) / n + A.entre(-0.1, 0.1) / n : mix(-d, 1 + d, (i + 1) / n) + (i < n - 1 ? A.entre(0, 0.2) / n : A.entre(-0.5, 0.5) * d);
         const dv = (A.entre(-0.5, 0.5) * penche * (v1 - v0)) / rangs;
         const K = Math.max(2, Math.min(pas < 0.05 ? 16 : 7, Math.ceil((L * (b - a)) / pas)));
         const pts = [];
@@ -227,7 +263,14 @@ export class KitPeinture extends Etabli {
     this.fond(placer(boite(w * 0.985, h * 0.985, d * 0.985, Math.min(w, h, d) * 0.12, { coin: 1 }), pos, rot), couleur);
     this.en(pos, rot, () => {
       const D = [w / 2, h / 2, d / 2];
-      for (const [axe, s] of [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]]) {
+      for (const [axe, s] of [
+        [0, 1],
+        [0, -1],
+        [1, 1],
+        [1, -1],
+        [2, 1],
+        [2, -1],
+      ]) {
         const nom = 'xyz'[axe] + (s > 0 ? '+' : '-');
         if (cachees.includes(nom)) continue;
         let a = (axe + 1) % 3;
@@ -258,7 +301,12 @@ export class KitPeinture extends Etabli {
     const [e0, e1] = Array.isArray(e) ? e : [e, e];
     this.pile.push(this.matrice);
     this.matrice = this.matrice.clone().multiply(repere);
-    for (const [face, s] of [['x', 1], ['x', -1], ['z', 1], ['z', -1]]) {
+    for (const [face, s] of [
+      ['x', 1],
+      ['x', -1],
+      ['z', 1],
+      ['z', -1],
+    ]) {
       const fn = (u, v, p) => {
         const w = mix(l0, l1, u) / 2;
         const d = mix(e0, e1, u) / 2;
@@ -277,7 +325,10 @@ export class KitPeinture extends Etabli {
   tige(points, rayon, couleur, { tours = 6, largeur, longueur = 0.25, seg = 18, ...o } = {}) {
     const lire = typeof rayon === 'function' ? rayon : () => rayon;
     const rm = Math.max(lire(0), lire(0.5), lire(1));
-    this.fond(tube(points, (t) => lire(t) * 0.93, { segL: seg, segR: 8, boutK: 2 }), couleur);
+    this.fond(
+      tube(points, (t) => lire(t) * 0.93, { segL: seg, segR: 8, boutK: 2 }),
+      couleur,
+    );
     const c = courbe(points);
     const n = 40;
     const { pts, N, B } = reperes(c, n);
@@ -287,9 +338,16 @@ export class KitPeinture extends Etabli {
       const f = x - i;
       const a = v * Math.PI * 2;
       const r = lire(borne(u));
-      _c.copy(N[i]).lerp(N[i + 1], f).normalize();
-      _t.copy(B[i]).lerp(B[i + 1], f).normalize();
-      p.copy(pts[i]).lerp(pts[i + 1], f).addScaledVector(_c, Math.cos(a) * r).addScaledVector(_t, Math.sin(a) * r);
+      _c.copy(N[i])
+        .lerp(N[i + 1], f)
+        .normalize();
+      _t.copy(B[i])
+        .lerp(B[i + 1], f)
+        .normalize();
+      p.copy(pts[i])
+        .lerp(pts[i + 1], f)
+        .addScaledVector(_c, Math.cos(a) * r)
+        .addScaledVector(_t, Math.sin(a) * r);
       if (u < 0 || u > 1) p.addScaledVector(c.getTangentAt(borne(u)), (u < 0 ? u : u - 1) * c.getLength());
     };
     const w = largeur ?? (Math.PI * 2 * rm) / tours / 0.68;
@@ -301,12 +359,16 @@ export class KitPeinture extends Etabli {
     this.fond(placer(ellipsoide(rx * 0.95, ry * 0.95, rz * 0.95, { e1, e2, nu: 18, nv: 12 }), pos, rot), couleur);
     const puis = (x, e) => Math.sign(x) * Math.abs(x) ** e;
     this.en(pos, rot, () => {
-      this.couvrir((u, v, p) => {
-        const a = u * Math.PI * 2;
-        const b = (v - 0.5) * Math.PI * 0.94;
-        const c = puis(Math.cos(b), e1);
-        p.set(rx * c * puis(Math.cos(a), e2), ry * puis(Math.sin(b), e1), rz * c * puis(Math.sin(a), e2));
-      }, couleur, { largeur, longueur, boucle: true, inverser: true, ...o });
+      this.couvrir(
+        (u, v, p) => {
+          const a = u * Math.PI * 2;
+          const b = (v - 0.5) * Math.PI * 0.94;
+          const c = puis(Math.cos(b), e1);
+          p.set(rx * c * puis(Math.cos(a), e2), ry * puis(Math.sin(b), e1), rz * c * puis(Math.sin(a), e2));
+        },
+        couleur,
+        { largeur, longueur, boucle: true, inverser: true, ...o },
+      );
     });
     return this;
   }
@@ -329,7 +391,10 @@ function prolonger(lire, u, v, u0, u1, boucle) {
   const b = u < u0 ? u0 : u1;
   const e = u < u0 ? 0.01 : -0.01;
   const p = lire(b, v);
-  const d = p.clone().sub(lire(b + e, v)).divideScalar(Math.abs(e));
+  const d = p
+    .clone()
+    .sub(lire(b + e, v))
+    .divideScalar(Math.abs(e));
   return p.addScaledVector(d, Math.abs(u - b));
 }
 
@@ -356,8 +421,14 @@ function touches(coups) {
       const i = Math.min(K - 1, Math.floor(y));
       const f = y - i;
       q.copy(t.pts[i]).lerp(t.pts[i + 1], f);
-      tan.copy(t.pts[i + 1]).sub(t.pts[i]).normalize();
-      if (t.nors) nn.copy(t.nors[i]).lerp(t.nors[i + 1], f).normalize();
+      tan
+        .copy(t.pts[i + 1])
+        .sub(t.pts[i])
+        .normalize();
+      if (t.nors)
+        nn.copy(t.nors[i])
+          .lerp(t.nors[i + 1], f)
+          .normalize();
       else nn.copy(t.seule);
       cote.crossVectors(nn, tan).normalize();
     };
@@ -380,7 +451,10 @@ function touches(coups) {
         // La brosse s'écrase au milieu du geste.
         const w = (t.largeur / 2) * (0.82 + 0.26 * Math.sin(x * Math.PI));
         for (const e of [x0 - 0.03, x1 + 0.03]) {
-          const p = q.clone().addScaledVector(cote, e * w).addScaledVector(nn, releve);
+          const p = q
+            .clone()
+            .addScaledVector(cote, e * w)
+            .addScaledVector(nn, releve);
           pos.push(p.x, p.y, p.z);
           nor.push(t.moyenne.x, t.moyenne.y, t.moyenne.z);
           c.copy(t.teinte).multiplyScalar(ton * (1 - 0.07 * x));

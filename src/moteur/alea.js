@@ -1,5 +1,6 @@
 /**
  * Aléa déterministe : une même graine donne toujours la même suite.
+  // eslint-disable-next-line no-restricted-properties -- seul endroit permis : la graine tirée ici est ensuite affichée et gardée.
  * Toute irrégularité « faite main » du projet passe par ici, jamais par Math.random(),
  * pour qu'un asset ou un personnage soit identique à chaque ouverture du livre.
  */

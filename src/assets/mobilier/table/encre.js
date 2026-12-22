@@ -29,7 +29,11 @@ export default function tableEncre(k, { tasse: avecTasse }) {
   k.barre([-0.535, 0.14, 0], [0.535, 0.14, 0], 0.032, 0.045, bois, { veines: 1 });
   for (const s of [-1, 1]) k.barre([s * 0.541, 0.14, -0.285], [s * 0.541, 0.14, 0.285], 0.03, 0.04, bois, { veines: 1, avant: [1, 0, 0] });
   // Nœuds du bois et entailles.
-  for (const [x, z] of [[-0.38, 0.07], [0.42, -0.1], [0.1, 0.27]]) {
+  for (const [x, z] of [
+    [-0.38, 0.07],
+    [0.42, -0.1],
+    [0.1, 0.27],
+  ]) {
     for (const r of [0.012, 0.024]) {
       const pts = [];
       for (let i = 0; i <= 12; i++) pts.push([x + Math.cos(i * 0.55) * r * 1.9, 0.761, z + Math.sin(i * 0.55) * r]);

@@ -14,12 +14,49 @@ export default function litCinema(k) {
   const zT = -p / 2 - 0.035;
   const zP = p / 2 + 0.045;
   // Colonnes.
-  const colonne = [[0.022, 0], [0.032, 0.025], [0.036, 0.06], [0.028, 0.1], [0.034, 0.12], [0.036, 0.32], [0.036, 0.62], [0.034, 0.7], [0.026, 0.735], [0.036, 0.755], [0.03, 0.785], [0.033, 0.9], [0.026, 0.955], [0.036, 0.975], [0.034, 1]];
+  const colonne = [
+    [0.022, 0],
+    [0.032, 0.025],
+    [0.036, 0.06],
+    [0.028, 0.1],
+    [0.034, 0.12],
+    [0.036, 0.32],
+    [0.036, 0.62],
+    [0.034, 0.7],
+    [0.026, 0.735],
+    [0.036, 0.755],
+    [0.03, 0.785],
+    [0.033, 0.9],
+    [0.026, 0.955],
+    [0.036, 0.975],
+    [0.034, 1],
+  ];
   for (const s of [-1, 1]) {
     k.tourne([s * 0.745, 0, zT], [s * 0.745, 1.05, zT], colonne, noyer, { seg: 28 });
     k.tourne([s * 0.745, 0, zP], [s * 0.745, 0.58, zP], colonne, noyer, { seg: 28 });
-    for (const [z, y] of [[zT, 1.05], [zP, 0.58]]) {
-      k.poser(placer(tournage([[0.02, 0], [0.016, 0.01], [0.034, 0.03], [0.041, 0.055], [0.034, 0.082], [0.012, 0.096], [0, 0.099]], 26, { sub: 5 }), [s * 0.745, y, z]), noyer);
+    for (const [z, y] of [
+      [zT, 1.05],
+      [zP, 0.58],
+    ]) {
+      k.poser(
+        placer(
+          tournage(
+            [
+              [0.02, 0],
+              [0.016, 0.01],
+              [0.034, 0.03],
+              [0.041, 0.055],
+              [0.034, 0.082],
+              [0.012, 0.096],
+              [0, 0.099],
+            ],
+            26,
+            { sub: 5 },
+          ),
+          [s * 0.745, y, z],
+        ),
+        noyer,
+      );
     }
     k.planche(0.028, 0.14, p + 0.02, [s * 0.733, 0.28, 0], noyer, { r: 0.008, plat: 3 });
   }
@@ -58,11 +95,42 @@ export default function litCinema(k) {
     return Math.min(Math.abs(Math.sin(a)), Math.abs(Math.sin(b))) ** 0.55;
   };
   k.poser(
-    drape({ l: l + 0.13, y: 0.545, z0: -0.4, z1: p / 2 + 0.014, tombe: 0.26, tombePied: 0.12, r: 0.05, gonfle: 0.02, onde: 0.007, plis: 5, nu: 190, nv: 170, bruit: (x, m) => matelasse(x, m) * 0.021 + fbm(x * 3, m * 3, 1, 3) * 0.022 }),
+    drape({
+      l: l + 0.13,
+      y: 0.545,
+      z0: -0.4,
+      z1: p / 2 + 0.014,
+      tombe: 0.26,
+      tombePied: 0.12,
+      r: 0.05,
+      gonfle: 0.02,
+      onde: 0.007,
+      plis: 5,
+      nu: 190,
+      nv: 170,
+      bruit: (x, m) => matelasse(x, m) * 0.021 + fbm(x * 3, m * 3, 1, 3) * 0.022,
+    }),
     couette,
   );
   // Rabat de drap avec ourlet.
-  k.poser(drape({ l: l + 0.155, y: 0.578, z0: -0.47, z1: -0.17, tombe: 0.24, r: 0.05, gonfle: 0.018, onde: 0.007, plis: 6, pied: false, nu: 90, nv: 22, bruit: (x, m) => fbm(x * 6, m * 9, 4, 3) * 0.016 }), drap);
+  k.poser(
+    drape({
+      l: l + 0.155,
+      y: 0.578,
+      z0: -0.47,
+      z1: -0.17,
+      tombe: 0.24,
+      r: 0.05,
+      gonfle: 0.018,
+      onde: 0.007,
+      plis: 6,
+      pied: false,
+      nu: 90,
+      nv: 22,
+      bruit: (x, m) => fbm(x * 6, m * 9, 4, 3) * 0.016,
+    }),
+    drap,
+  );
   const ourlet = [];
   for (let i = 0; i <= 40; i++) {
     const s = (i / 40) * 2 - 1;
@@ -73,12 +141,41 @@ export default function litCinema(k) {
   k.poser(tube(ourlet, [0.011, 0.008], { segL: 60, segR: 8 }), drap);
   // Plaid tricoté jeté au pied, avec franges.
   const laine = M.maille('#b9822c', { pas: 0.024, relief: 2.4 });
-  k.poser(drape({ l: l + 0.17, y: 0.59, z0: 0.5, z1: 0.86, tombe: 0.21, r: 0.05, gonfle: 0.022, onde: 0.008, plis: 4, pied: false, nu: 90, nv: 26, bruit: (x, m) => fbm(x * 4, m * 6, 7, 3) * 0.02 }), laine);
+  k.poser(
+    drape({
+      l: l + 0.17,
+      y: 0.59,
+      z0: 0.5,
+      z1: 0.86,
+      tombe: 0.21,
+      r: 0.05,
+      gonfle: 0.022,
+      onde: 0.008,
+      plis: 4,
+      pied: false,
+      nu: 90,
+      nv: 26,
+      bruit: (x, m) => fbm(x * 4, m * 6, 7, 3) * 0.02,
+    }),
+    laine,
+  );
   for (const s of [-1, 1]) {
     for (let i = 0; i < 20; i++) {
       const z = 0.512 + i * 0.0178;
       const x = s * (0.787 + 0.003 * Math.sin(i * 1.7));
-      k.poser(tube([[x, 0.33, z], [x + s * 0.004, 0.305, z + 0.003], [x + s * k.alea.entre(-0.004, 0.008), 0.268, z + k.alea.entre(-0.006, 0.006)]], [0.0042, 0.0032], { segL: 6, segR: 5, boutK: 2 }), laine, { piece: i === 0 });
+      k.poser(
+        tube(
+          [
+            [x, 0.33, z],
+            [x + s * 0.004, 0.305, z + 0.003],
+            [x + s * k.alea.entre(-0.004, 0.008), 0.268, z + k.alea.entre(-0.006, 0.006)],
+          ],
+          [0.0042, 0.0032],
+          { segL: 6, segR: 5, boutK: 2 },
+        ),
+        laine,
+        { piece: i === 0 },
+      );
     }
   }
 }

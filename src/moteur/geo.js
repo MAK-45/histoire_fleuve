@@ -268,8 +268,7 @@ export function arete(geo, angle = 0.6) {
   g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
   return g;
 }
-const cleSommet = (pos, i) =>
-  `${Math.round(pos.getX(i) * 1e5)},${Math.round(pos.getY(i) * 1e5)},${Math.round(pos.getZ(i) * 1e5)}`;
+const cleSommet = (pos, i) => `${Math.round(pos.getX(i) * 1e5)},${Math.round(pos.getY(i) * 1e5)},${Math.round(pos.getZ(i) * 1e5)}`;
 
 /** Boîte aux arêtes arrondies, assez subdivisée pour être déformée ensuite. UV en mètres, fil selon le grand axe. */
 export function boite(w, h, d, r = 0.01, { coin = 3, plat = 1, decalUV = 0 } = {}) {
@@ -291,7 +290,14 @@ export function boite(w, h, d, r = 0.01, { coin = 3, plat = 1, decalUV = 0 } = {
   const index = [];
   const q = [0, 0, 0];
   const n = V();
-  for (const [axeC, signe] of [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]]) {
+  for (const [axeC, signe] of [
+    [0, 1],
+    [0, -1],
+    [1, 1],
+    [1, -1],
+    [2, 1],
+    [2, -1],
+  ]) {
     let axeA = (axeC + 1) % 3;
     let axeB = (axeC + 2) % 3;
     // U suit toujours le plus grand côté de la face : le fil du bois court dans la longueur.
@@ -330,9 +336,7 @@ export function boite(w, h, d, r = 0.01, { coin = 3, plat = 1, decalUV = 0 } = {
 
 /** Solide de révolution autour de Y. profil : [[rayon, hauteur], ...] de bas en haut. */
 export function tournage(profil, seg = 24, { doux = true, sub = 6, angle = null } = {}) {
-  const c = doux
-    ? new THREE.SplineCurve(profil.map(([x, y]) => new THREE.Vector2(x, y)))
-    : null;
+  const c = doux ? new THREE.SplineCurve(profil.map(([x, y]) => new THREE.Vector2(x, y))) : null;
   const n = doux ? (profil.length - 1) * sub : profil.length - 1;
   const geo = grille(
     seg,
@@ -367,15 +371,20 @@ export function ellipsoide(rx, ry, rz, { e1 = 1, e2 = 1, nu = 24, nv = 16 } = {}
 /** Coussin : galette rectangulaire renflée au centre, coins pincés. */
 export function coussin(w, h, d, { nu = 22, nv = 22, gonfle = 0.5, pince = 0.12, bas = 1 } = {}) {
   const demi = (signe) =>
-    grille(nu, nv, (u, v, p) => {
-      const x = u * 2 - 1;
-      const z = v * 2 - 1;
-      const bord = ((1 - x ** 4) * (1 - z ** 4)) ** gonfle;
-      const pli = 1 - pince * (x * x * z * z);
-      const e = signe > 0 ? bord : bord * bas;
-      // Les bords droits rentrent légèrement, comme sur un vrai coussin.
-      p.set((x * w * pli * (1 - 0.04 * (1 - z * z) * Math.abs(x))) / 2, (signe * e * h) / 2, (z * d * pli * (1 - 0.04 * (1 - x * x) * Math.abs(z))) / 2);
-    }, { inverser: signe > 0 });
+    grille(
+      nu,
+      nv,
+      (u, v, p) => {
+        const x = u * 2 - 1;
+        const z = v * 2 - 1;
+        const bord = ((1 - x ** 4) * (1 - z ** 4)) ** gonfle;
+        const pli = 1 - pince * (x * x * z * z);
+        const e = signe > 0 ? bord : bord * bas;
+        // Les bords droits rentrent légèrement, comme sur un vrai coussin.
+        p.set((x * w * pli * (1 - 0.04 * (1 - z * z) * Math.abs(x))) / 2, (signe * e * h) / 2, (z * d * pli * (1 - 0.04 * (1 - x * x) * Math.abs(z))) / 2);
+      },
+      { inverser: signe > 0 },
+    );
   return normalesSoudees(fusion([demi(1), demi(-1)]));
 }
 
@@ -479,11 +488,7 @@ export function fusion(liste) {
 /** Place une géométrie : position, rotation (radians) et échelle. */
 export function placer(geo, pos = [0, 0, 0], rot = [0, 0, 0], ech = [1, 1, 1]) {
   const e = typeof ech === 'number' ? [ech, ech, ech] : ech;
-  const m = new THREE.Matrix4().compose(
-    V(...pos),
-    new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)),
-    V(...e),
-  );
+  const m = new THREE.Matrix4().compose(V(...pos), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), V(...e));
   geo.applyMatrix4(m);
   if (e[0] * e[1] * e[2] < 0) inverserFaces(geo);
   return geo;

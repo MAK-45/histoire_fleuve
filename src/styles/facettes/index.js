@@ -7,8 +7,7 @@ export default {
   id: 'facettes',
   nom: 'Facettes',
   accroche: 'Un monde taillé au couteau, en grands plans de couleur.',
-  modelage:
-    'Prismes à cinq pans, blocs chanfreinés, gemmes : très peu de triangles, tous visibles, chacun avec sa nuance.',
+  modelage: 'Prismes à cinq pans, blocs chanfreinés, gemmes : très peu de triangles, tous visibles, chacun avec sa nuance.',
   atouts: ['Paysages, reliefs et grands espaces superbes', 'Le plus rapide à produire et à afficher', 'Lumières de matin, soir et nuit très graphiques'],
   limites: ['Visages simplifiés : émotions portées surtout par la pose', 'Style très répandu dans le jeu vidéo'],
   fond: ['#c3cdf6', '#8492dc'],
@@ -32,7 +31,11 @@ export default {
       const a = (i / n) * Math.PI * 2 + 0.2;
       return [Math.cos(a) * r, y, Math.sin(a) * r];
     };
-    const anneaux = [[0.55, 0], [1, 0], [1.02, -0.045]];
+    const anneaux = [
+      [0.55, 0],
+      [1, 0],
+      [1.02, -0.045],
+    ];
     const couronne = (e0, y0, e1, y1) => {
       const P = [];
       for (let i = 0; i < n; i++) {

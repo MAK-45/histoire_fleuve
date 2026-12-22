@@ -3,6 +3,8 @@
  * l'ajouter ici la fait paraître dans la page.
  */
 const fichiers = import.meta.glob('./scenes/*.js', { import: 'default' });
+// Texte du livre gardé hors de Git : livre/textes.json, { 'ch01-s01': { ensemble: '…' } }. Absent d'un clone public.
+const prives = import.meta.glob('../../livre/textes.json', { import: 'default' });
 
 /** Style de tout le livre (voir src/styles/). */
 export const STYLE = 'peinture';
@@ -13,8 +15,11 @@ export const CHAPITRES = [];
 /** Scènes d'essai, hors récit : elles servent à juger le style. */
 export const ESSAIS = ['essai-matin'];
 
-export function chargerScene(id) {
+/** Une scène avec ses légendes : le texte du livre est rattaché plan par plan. */
+export async function chargerScene(id) {
   const f = fichiers[`./scenes/${id}.js`];
   if (!f) throw new Error(`Scène inconnue : ${id}.`);
-  return f();
+  const scene = await f();
+  const textes = (await Object.values(prives)[0]?.())?.[id] || {};
+  return { ...scene, plans: scene.plans.map((p) => ({ ...p, texte: p.texte ?? textes[p.id] })) };
 }

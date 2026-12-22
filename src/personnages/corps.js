@@ -15,13 +15,45 @@ const lireTable = (table, x) => {
 };
 
 /** Âge en années → curseur d'âge des morphologies (0 = nourrisson, 0,1875 = enfant, 0,5 = adulte, 1 = 90 ans). */
-const AGES = [[1, 0], [4, 0.1], [6, 0.145], [9, 0.205], [12, 0.29], [14, 0.37], [16, 0.44], [18, 0.49], [22, 0.5], [30, 0.53], [90, 1]];
+const AGES = [
+  [1, 0],
+  [4, 0.1],
+  [6, 0.145],
+  [9, 0.205],
+  [12, 0.29],
+  [14, 0.37],
+  [16, 0.44],
+  [18, 0.49],
+  [22, 0.5],
+  [30, 0.53],
+  [90, 1],
+];
 export const curseurAge = (ans) => lireTable(AGES, ans);
 
 /** Correction de taille par âge : remet les morphologies jeunes sur les courbes de croissance (filles, garçons). */
 const CROISSANCE = [
-  [[1, 1.05], [4, 1.05], [6, 1.03], [9, 1.035], [12, 1.09], [14, 1.08], [16, 1.045], [18, 1.01], [22, 1.01]],
-  [[1, 1], [4, 1.01], [6, 0.97], [9, 0.965], [12, 0.99], [14, 1.015], [16, 1.02], [18, 1], [22, 1]],
+  [
+    [1, 1.05],
+    [4, 1.05],
+    [6, 1.03],
+    [9, 1.035],
+    [12, 1.09],
+    [14, 1.08],
+    [16, 1.045],
+    [18, 1.01],
+    [22, 1.01],
+  ],
+  [
+    [1, 1],
+    [4, 1.01],
+    [6, 0.97],
+    [9, 0.965],
+    [12, 0.99],
+    [14, 1.015],
+    [16, 1.02],
+    [18, 1],
+    [22, 1],
+  ],
 ];
 
 /** Stature 0..1 → curseur des morphologies, limité aux tailles que l'on croise vraiment. */
@@ -80,8 +112,39 @@ export const grandAge = (age = 30) => degres(48, 78, age);
 
 /** Comme un illustrateur, on appuie un peu l'âge : grands yeux et petit nez d'un enfant, paupières et commissures qui tombent. */
 const APPUIS = [
-  [enfance, { 'yeux.taille': 0.75, 'yeux.enfonces': -0.3, 'nez.longueur': -0.4, 'nez.largeur': -0.4, 'nez.courbe': -0.35, 'nez.narinesLargeur': -0.3, 'bouche.largeur': -0.75, 'bouche.basVolume': -0.2, 'menton.largeur': -0.3, 'menton.hauteur': -0.3, 'menton.os': -0.5, 'sourcils.arcade': -0.5, 'sourcils.hauteur': 0.35, 'tete.rondeurs': 0.25, 'cou.largeur': -0.45 }],
-  [grandAge, { 'yeux.pli': 0.35, 'yeux.poches': 0.45, 'bouche.coins': -0.22, 'bouche.hautVolume': -0.5, 'bouche.basVolume': -0.35, 'joues.creux': 0.3, 'nez.longueur': 0.18, 'oreilles.taille': 0.35 }],
+  [
+    enfance,
+    {
+      'yeux.taille': 0.75,
+      'yeux.enfonces': -0.3,
+      'nez.longueur': -0.4,
+      'nez.largeur': -0.4,
+      'nez.courbe': -0.35,
+      'nez.narinesLargeur': -0.3,
+      'bouche.largeur': -0.75,
+      'bouche.basVolume': -0.2,
+      'menton.largeur': -0.3,
+      'menton.hauteur': -0.3,
+      'menton.os': -0.5,
+      'sourcils.arcade': -0.5,
+      'sourcils.hauteur': 0.35,
+      'tete.rondeurs': 0.25,
+      'cou.largeur': -0.45,
+    },
+  ],
+  [
+    grandAge,
+    {
+      'yeux.pli': 0.35,
+      'yeux.poches': 0.45,
+      'bouche.coins': -0.22,
+      'bouche.hautVolume': -0.5,
+      'bouche.basVolume': -0.35,
+      'joues.creux': 0.3,
+      'nez.longueur': 0.18,
+      'oreilles.taille': 0.35,
+    },
+  ],
 ];
 
 /** Sommets du corps (mètres, pose d'atelier bras à 45°). */

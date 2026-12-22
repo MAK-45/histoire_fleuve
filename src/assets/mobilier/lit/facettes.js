@@ -24,7 +24,11 @@ export default function litFacettes(k) {
   k.bloc(1.38, 0.22, p - 0.02, [0, 0.41, 0], '#efe9de', { chanfrein: 0.05, faces: 4, varie: 0.02 });
   for (const s of [-1, 1]) k.coussin(0.62, 0.24, 0.43, [s * 0.34, 0.635, -0.71], '#fbf6ec', { rot: [0.34, s * -0.1, s * 0.05], nu: 14, nv: 6, varie: 0.03, jeu: 0.014 });
   const couv = { r: 0.09, gonfle: 0.03, onde: 0.03, plis: 2.6 };
-  k.tailler(drape({ ...couv, l: 1.62, y: 0.555, z0: -0.36, z1: p / 2 + 0.015, tombe: 0.25, tombePied: 0.1, nu: 16, nv: 12 }), '#3f7fae', { jeu: 0.014, varie: 0.06, degrade: 0.22 });
+  k.tailler(drape({ ...couv, l: 1.62, y: 0.555, z0: -0.36, z1: p / 2 + 0.015, tombe: 0.25, tombePied: 0.1, nu: 16, nv: 12 }), '#3f7fae', {
+    jeu: 0.014,
+    varie: 0.06,
+    degrade: 0.22,
+  });
   k.tailler(drape({ ...couv, l: 1.66, y: 0.578, z0: -0.46, z1: -0.17, tombe: 0.2, pied: false, nu: 16, nv: 2 }), '#fbf6ec', { jeu: 0.008, varie: 0.03 });
   // Édredon replié au pied, en deux tons.
   k.tailler(drape({ ...couv, l: 1.68, y: 0.59, z0: 0.46, z1: 0.84, tombe: 0.16, pied: false, nu: 16, nv: 3 }), '#e8925a', { jeu: 0.012, varie: 0.06 });

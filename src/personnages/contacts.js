@@ -33,7 +33,12 @@ function reperes(corps) {
   const p = corps.sommets;
   const vus = new Set(corps.affichage.de);
   for (const [nom, c] of Object.entries(REPERES)) {
-    const cotes = nom.endsWith('G') ? [[nom, 1], [`${nom.slice(0, -1)}D`, -1]] : [[nom, 1]];
+    const cotes = nom.endsWith('G')
+      ? [
+          [nom, 1],
+          [`${nom.slice(0, -1)}D`, -1],
+        ]
+      : [[nom, 1]];
     for (const [n, s] of cotes) {
       let mieux = Infinity;
       let k = 0;
@@ -94,7 +99,10 @@ export function plier(haut, milieu, bout, cible, pole = null) {
   if (p.lengthSq() < 1e-8) p.set(0, -1, 0).addScaledVector(dir, dir.y);
   p.normalize();
   const cos = Math.min(1, Math.max(-1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)));
-  const coude = a.clone().addScaledVector(dir, l1 * cos).addScaledVector(p, l1 * Math.sqrt(1 - cos * cos));
+  const coude = a
+    .clone()
+    .addScaledVector(dir, l1 * cos)
+    .addScaledVector(p, l1 * Math.sqrt(1 - cos * cos));
   tourner(haut, Q().setFromUnitVectors(b.sub(a).normalize(), coude.clone().sub(a).normalize()));
   const but = a.clone().addScaledVector(dir, d);
   const m = pos(milieu);
@@ -129,9 +137,18 @@ export function poserMain(perso, cote, cible, force = 1) {
     axes = cible.point && !cible.axes ? orient(perso.objet) : orient(perso.os.get(nom)).multiply(perso.repos(nom).invert());
     point = cible.sur ? positionRepere(perso, cible.sur) : cible.point.clone();
   }
-  const f = V(...cible.doigts).normalize().applyQuaternion(axes);
-  const n = V(...cible.paume).normalize().applyQuaternion(axes);
-  if (cible.ecart) point.add(V(...cible.ecart).multiplyScalar(k).applyQuaternion(axes));
+  const f = V(...cible.doigts)
+    .normalize()
+    .applyQuaternion(axes);
+  const n = V(...cible.paume)
+    .normalize()
+    .applyQuaternion(axes);
+  if (cible.ecart)
+    point.add(
+      V(...cible.ecart)
+        .multiplyScalar(k)
+        .applyQuaternion(axes),
+    );
   const longueur = pos(bout).distanceTo(pos(majeur)) * (cible.bout ?? 0.85);
   const but = point.addScaledVector(f, -longueur).addScaledVector(n, -(cible.epaisseur ?? 0.024) * k);
   plier(haut, milieu, bout, but, V(...(cible.coude || [0.5 * s, -0.8, -0.3])).applyQuaternion(cible.objet ? orient(perso.objet) : axes));
@@ -144,7 +161,11 @@ export function poserMain(perso, cote, cible, force = 1) {
   if (angle > Math.PI) angle -= 2 * Math.PI;
   if (angle < -Math.PI) angle += 2 * Math.PI;
   tourner(milieu, Q().setFromAxisAngle(pos(bout).sub(pos(milieu)).normalize(), angle * 0.6 * s));
-  bout.quaternion.copy(orient(milieu).invert().multiply(qMain.multiply(perso.repos(bout.name))));
+  bout.quaternion.copy(
+    orient(milieu)
+      .invert()
+      .multiply(qMain.multiply(perso.repos(bout.name))),
+  );
   if (force < 1) [haut, milieu, bout].forEach((o, i) => o.quaternion.copy(avant[i].slerp(o.quaternion.clone(), force)));
   haut.updateWorldMatrix(false, true);
 }

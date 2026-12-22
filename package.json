@@ -11,12 +11,14 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test tests/",
+    "test": "node --test --test-reporter=dot \"tests/*.test.js\"",
     "lint": "eslint .",
     "format": "prettier --write .",
     "catalogue": "node scripts/catalogue.js",
     "asset": "node scripts/chercher-asset.js",
+    "casting": "node scripts/casting.js",
     "capture": "node scripts/capture.js",
+    "controle": "node scripts/controle.js",
     "verifier": "npm run lint && npm run catalogue -- --verifier && npm test && npm run build"
   },
   "dependencies": {

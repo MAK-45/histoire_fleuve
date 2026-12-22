@@ -32,12 +32,19 @@ export function zoneVisage(corps) {
   const touche = new Uint8Array(corps.n);
   for (const i of corps.expressions.indices) touche[i] = 1;
   const quads = [];
-  for (let i = 0; i < corps.faces.length; i += 4) if (touche[corps.faces[i]] || touche[corps.faces[i + 1]] || touche[corps.faces[i + 2]] || touche[corps.faces[i + 3]]) quads.push(i);
+  for (let i = 0; i < corps.faces.length; i += 4)
+    if (touche[corps.faces[i]] || touche[corps.faces[i + 1]] || touche[corps.faces[i + 2]] || touche[corps.faces[i + 3]]) quads.push(i);
   const bord = new Uint8Array(corps.n);
   for (const i of quads) for (let k = 0; k < 4; k++) bord[corps.faces[i + k]] = 1;
   const affiches = [];
   corps.affichage.de.forEach((s, i) => bord[s] && affiches.push(i));
-  corps.zoneVisage = { sommets: Uint32Array.from([...touche.keys()].filter((i) => touche[i])), quads: Uint32Array.from(quads), affiches: Uint32Array.from(affiches), bord: Uint32Array.from([...bord.keys()].filter((i) => bord[i])), touche };
+  corps.zoneVisage = {
+    sommets: Uint32Array.from([...touche.keys()].filter((i) => touche[i])),
+    quads: Uint32Array.from(quads),
+    affiches: Uint32Array.from(affiches),
+    bord: Uint32Array.from([...bord.keys()].filter((i) => bord[i])),
+    touche,
+  };
   return corps.zoneVisage;
 }
 
@@ -114,9 +121,17 @@ export class Visage {
       vu[nom] = { base: suivant, total };
       if (Math.abs(total - (this.actuel[nom] || 0)) > 0.001) change = true;
     }
-    this.base = Object.fromEntries(Object.entries(vu).map(([n, v]) => [n, v.base]).filter(([, v]) => v));
+    this.base = Object.fromEntries(
+      Object.entries(vu)
+        .map(([n, v]) => [n, v.base])
+        .filter(([, v]) => v),
+    );
     if (!change) return false;
-    this.actuel = Object.fromEntries(Object.entries(vu).map(([n, v]) => [n, v.total]).filter(([, v]) => v));
+    this.actuel = Object.fromEntries(
+      Object.entries(vu)
+        .map(([n, v]) => [n, v.total])
+        .filter(([, v]) => v),
+    );
     this.appliquer();
     return true;
   }
@@ -140,9 +155,9 @@ export class Visage {
       for (let c = 0; c < 3; c++) pos.array[i * 3 + c] = p[s + c];
       const l0 = Math.hypot(this.n0[s], this.n0[s + 1], this.n0[s + 2]) || 1;
       const l1 = Math.hypot(n1[s], n1[s + 1], n1[s + 2]) || 1;
-      let x = this.nor0[k * 3] + n1[s] / l1 - this.n0[s] / l0;
-      let y = this.nor0[k * 3 + 1] + n1[s + 1] / l1 - this.n0[s + 1] / l0;
-      let z = this.nor0[k * 3 + 2] + n1[s + 2] / l1 - this.n0[s + 2] / l0;
+      const x = this.nor0[k * 3] + n1[s] / l1 - this.n0[s] / l0;
+      const y = this.nor0[k * 3 + 1] + n1[s + 1] / l1 - this.n0[s + 1] / l0;
+      const z = this.nor0[k * 3 + 2] + n1[s + 2] / l1 - this.n0[s + 2] / l0;
       const l = Math.hypot(x, y, z) || 1;
       nor.array[i * 3] = x / l;
       nor.array[i * 3 + 1] = y / l;

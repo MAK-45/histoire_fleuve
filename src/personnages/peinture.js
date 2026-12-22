@@ -59,9 +59,22 @@ export function pigment(couleur, force = 1) {
   const c = new THREE.Color(couleur);
   c.getHSL(_h, SRGB);
   const { h, s, l } = _h;
-  // Les gris et les noirs se peignent en bleus et en bruns sourds.
-  const teinte = s < 0.12 ? mix(0.62, h, s / 0.12) : h;
-  return c.setHSL(teinte, borne(mix(s, s * 1.3 + 0.06, force)), borne(mix(l, 0.13 + l * 0.87, force)), SRGB);
+  const [franc, clair] = [borne(mix(s, s * 1.3 + 0.06, force)), borne(mix(l, 0.13 + l * 0.87, force))];
+  c.setHSL(h, franc, clair, SRGB);
+  // Les gris et les noirs tirent vers un bleu sourd. On mélange les couleurs et non les teintes : du brun au bleu, la teinte passerait par le vert.
+  if (s < 0.12) c.lerp(new THREE.Color().setHSL(0.62, franc, clair, SRGB), (1 - s / 0.12) * 0.8);
+  return c;
+}
+
+/**
+ * Cheveux ou barbe poivre et sel : chaque touche a gardé sa couleur, ou l'a perdue. gris : part des touches blanchies.
+ * naturel : couleur d'origine de la touche ; hasard : de 0 à 1, propre à la touche.
+ */
+const BLANCS = [new THREE.Color('#8b857e'), new THREE.Color('#dcd8d1')];
+function blanchir(naturel, gris, hasard, clarte = 1) {
+  if (!gris) return naturel;
+  const blanc = pigment(BLANCS[0].clone().lerp(BLANCS[1], lisse(0.45, 1, gris)), 0.3).multiplyScalar(clarte);
+  return naturel.lerp(blanc, lisse(hasard * 0.6, hasard * 0.6 + 0.4, gris));
 }
 
 /** La couleur du tube varie d'un coup à l'autre. */
@@ -146,8 +159,17 @@ function axesUv(S, t) {
 
 const ENFANT = {};
 for (const c of ['l', 'r']) {
-  Object.assign(ENFANT, { [`upperarm_${c}`]: `lowerarm_${c}`, [`lowerarm_${c}`]: `hand_${c}`, [`hand_${c}`]: `middle_01_${c}`, [`thigh_${c}`]: `calf_${c}`, [`calf_${c}`]: `foot_${c}`, [`foot_${c}`]: `ball_${c}`, [`ball_${c}`]: `ball_leaf_${c}` });
-  for (const d of ['thumb', 'index', 'middle', 'ring', 'pinky']) Object.assign(ENFANT, { [`${d}_01_${c}`]: `${d}_02_${c}`, [`${d}_02_${c}`]: `${d}_03_${c}`, [`${d}_03_${c}`]: `${d}_04_leaf_${c}` });
+  Object.assign(ENFANT, {
+    [`upperarm_${c}`]: `lowerarm_${c}`,
+    [`lowerarm_${c}`]: `hand_${c}`,
+    [`hand_${c}`]: `middle_01_${c}`,
+    [`thigh_${c}`]: `calf_${c}`,
+    [`calf_${c}`]: `foot_${c}`,
+    [`foot_${c}`]: `ball_${c}`,
+    [`ball_${c}`]: `ball_leaf_${c}`,
+  });
+  for (const d of ['thumb', 'index', 'middle', 'ring', 'pinky'])
+    Object.assign(ENFANT, { [`${d}_01_${c}`]: `${d}_02_${c}`, [`${d}_02_${c}`]: `${d}_03_${c}`, [`${d}_03_${c}`]: `${d}_04_leaf_${c}` });
 }
 /** Direction de chaque os sur le corps d'atelier : un bras se peint dans sa longueur, un buste de haut en bas. */
 function directionsOs(corps) {
@@ -242,7 +264,13 @@ function brosseTete(p) {
   const bouche = devant ? Math.hypot(p[0] / 1.5, p[1] - BOUCHE[1]) : 1;
   const nez = devant ? Math.hypot(p[0], (p[1] - 0.695) / 1.4) : 1;
   const oreille = Math.hypot(Math.abs(p[0]) - 0.082, p[1] - 0.7, p[2] - 0.03);
-  return Math.min(0.0135, mix(0.0034, 0.0135, lisse(0.013, 0.036, oeil)), mix(0.0036, 0.0135, lisse(0.012, 0.03, bouche)), mix(0.0058, 0.0135, lisse(0.012, 0.032, nez)), mix(0.0048, 0.0135, lisse(0.022, 0.04, oreille)));
+  return Math.min(
+    0.0135,
+    mix(0.0034, 0.0135, lisse(0.013, 0.036, oeil)),
+    mix(0.0036, 0.0135, lisse(0.012, 0.03, bouche)),
+    mix(0.0058, 0.0135, lisse(0.012, 0.032, nez)),
+    mix(0.0048, 0.0135, lisse(0.022, 0.04, oreille)),
+  );
 }
 
 /* ---------- Peau ---------- */
@@ -299,7 +327,16 @@ function nappePeau(corps, zone) {
     nappe.couvrir({ triangles: fins, reprises: 0.2, poils: 4, deviation: 0.1, ...reglages });
   } else {
     const b = BROSSES[zone];
-    nappe.couvrir({ triangles: S.zones[zone], largeur: () => b.largeur, longueur: () => b.longueur, champ, leve: () => b.leve * nappe.alea.entre(0.6, 1.6), poils: b.poils, reprises: 0.3, virage: 0.62 });
+    nappe.couvrir({
+      triangles: S.zones[zone],
+      largeur: () => b.largeur,
+      longueur: () => b.longueur,
+      champ,
+      leve: () => b.leve * nappe.alea.entre(0.6, 1.6),
+      poils: b.poils,
+      reprises: 0.3,
+      virage: 0.62,
+    });
   }
   const pds = Float32Array.from(corps.peau.poids, (x) => x / 255);
   corps.nappes[zone] = nappe.figer(corps.peau.os, pds);
@@ -325,9 +362,10 @@ async function lecteurPeau(corps, adn, moyennes) {
   const teint = couleurTeint(adn.teint);
   const m = moyennes[nom];
   const cheveux = pigment(grisonner(adn.cheveux.couleur, adn.cheveux.gris), 0.6);
+  const chauve = adn.cheveux.coupe === 'chauve';
   const barbe = adn.barbe || {};
   const poil = pigment(grisonner(barbe.couleur || adn.cheveux.couleur, barbe.gris ?? adn.cheveux.gris), 0.6);
-  const ombreBarbe = barbe.longueur > 0 ? Math.max(barbe.ombre ?? 0, 0.8) : barbe.ombre ?? 0;
+  const ombreBarbe = barbe.longueur > 0 ? Math.max(barbe.ombre ?? 0, 0.8) : (barbe.ombre ?? 0);
   const levres = new THREE.Color(adn.levres?.couleur || '#a4443f');
   const [uv, px, mq, lieu, occ] = [[0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0], [0]];
   const c = new THREE.Color();
@@ -340,9 +378,11 @@ async function lecteurPeau(corps, adn, moyennes) {
     S.lire(corps.occlusion, 1, pos, occ);
     // Sur les mains, on peint la chair et non les plis de la photo : sinon elles vieillissent de trente ans.
     const main = zone === 'mains';
-    const r = [0, 1, 2].map((k) => mix(1, lineaire(px[k]) / m[k], main ? 0.4 + 0.4 * vieux : grain));
-    const clarte = 0.2126 * r[0] + 0.7152 * r[1] + 0.0722 * r[2];
     const crane = mq[2] / 255;
+    // La photo montre un crâne rasé : quelqu'un de chauve a la même peau que sur le front.
+    const photo = main ? 0.4 + 0.4 * vieux : chauve ? grain * (1 - 0.9 * lisse(0.05, 0.4, crane)) : grain;
+    const r = [0, 1, 2].map((k) => mix(1, lineaire(px[k]) / m[k], photo));
+    const clarte = 0.2126 * r[0] + 0.7152 * r[1] + 0.0722 * r[2];
     c.setRGB(...[teint.r, teint.g, teint.b].map((t, k) => t * mix(clarte, r[k], 0.85)));
     // Carte des chairs : le sang rosit les joues, le nez et les oreilles ; le pourtour des yeux et la mâchoire bleuissent.
     const large = bruit(lieu[0] * 26, lieu[1] * 26, lieu[2] * 26);
@@ -363,7 +403,7 @@ async function lecteurPeau(corps, adn, moyennes) {
     }
     const b = (mq[1] / 255) * ombreBarbe;
     if (b > 0.05 && lieu[1] < 0.73) c.lerp(poil, lisse(0.15, 0.95, b) * (barbe.longueur > 0 ? 0.75 : 0.42));
-    if (crane > 0.4 && adn.cheveux.coupe !== 'chauve') c.lerp(cheveux, lisse(0.4, 0.8, crane) * (adn.cheveux.coupe === 'rase' ? 0.8 : 1));
+    if (crane > 0.4 && !chauve) c.lerp(cheveux, lisse(0.4, 0.8, crane) * (adn.cheveux.coupe === 'rase' ? 0.8 : 1));
     // Les creux se peignent en terre de Sienne plutôt qu'en noir.
     const o = main ? mix(0.35, 1, lisse(0.1, 0.7, occ[0] / 255)) : lisse(0.15, 0.85, occ[0] / 255);
     c.r *= mix(0.42, 1, o);
@@ -410,9 +450,17 @@ function nappeTraits(corps) {
     nappe.trait(haut, { cote, largeur: (u) => 0.0006 + 0.0021 * bosse(u, 1.5), decale: (u) => 0.0002 + 0.0008 * bosse(u, 1.5), leve: 0.0012, role: 'cils' });
     nappe.trait(cote_(PAUPIERE_BAS), { cote, largeur: (u) => 0.0003 + 0.0007 * bosse(u, 1.4), decale: () => -0.0003, leve: 0.0008, role: 'cilsBas' });
   }
-  const bouche = [...LEVRES.slice(1, -1).reverse().map((i) => miroir(corps, i)), ...LEVRES.slice(0, -1)];
+  const bouche = [
+    ...LEVRES.slice(1, -1)
+      .reverse()
+      .map((i) => miroir(corps, i)),
+    ...LEVRES.slice(0, -1),
+  ];
   nappe.trait(bouche, { largeur: (u) => 0.0002 + 0.0015 * Math.sin(Math.PI * u) ** 0.8, decale: () => 0, leve: 0.0007, role: 'bouche' });
-  corps.nappes.traits = nappe.figer(corps.peau.os, Float32Array.from(corps.peau.poids, (x) => x / 255));
+  corps.nappes.traits = nappe.figer(
+    corps.peau.os,
+    Float32Array.from(corps.peau.poids, (x) => x / 255),
+  );
   return nappe;
 }
 
@@ -440,7 +488,17 @@ async function nappeSourcils(piece, corps) {
   const nappe = new Nappe(S, creerAlea(`sourcils/${piece.nom}`));
   const triangles = [];
   for (let t = 0; t < S.nombre; t++) triangles.push(t);
-  nappe.couvrir({ triangles: triangles.filter((t) => dense({ t, a: 1 / 3, b: 1 / 3, c: 1 / 3 }) > 0.03), largeur: () => 0.0024, longueur: () => 0.013, champ, leve: () => 0.0005, reprises: 0.6, poils: 2, deviation: 0.14, arret: (pos) => dense(pos) < 0.07 });
+  nappe.couvrir({
+    triangles: triangles.filter((t) => dense({ t, a: 1 / 3, b: 1 / 3, c: 1 / 3 }) > 0.03),
+    largeur: () => 0.0024,
+    longueur: () => 0.013,
+    champ,
+    leve: () => 0.0005,
+    reprises: 0.6,
+    poils: 2,
+    deviation: 0.14,
+    arret: (pos) => dense(pos) < 0.07,
+  });
   // Près du nez, seuls les poils bien fournis comptent : un départ trop bas ferait froncer.
   nappe.coups = nappe.coups.filter((c) => dense(c.centre) > mix(0.42, 0.1, lisse(0.012, 0.022, Math.abs(S.lire(S.p, 3, c.centre)[0]))));
   const peau = poidsPiece(piece, corps.peau);
@@ -460,16 +518,93 @@ function detendre(q) {
 
 /** Rides du visage d'atelier : [âge peint à partir duquel elle paraît (0 à 1), largeur, points (x, y)]. Côté gauche ; le droit s'en déduit. */
 const RIDES = [
-  [0.05, 0.0021, [[0.0185, 0.692], [0.0265, 0.679], [0.0305, 0.665], [0.031, 0.652]]],
-  [0.3, 0.0014, [[0.0265, 0.654], [0.0275, 0.643], [0.0255, 0.632]]],
-  [0.12, 0.0014, [[0.0175, 0.7165], [0.028, 0.7115], [0.041, 0.7155]]],
-  [0.15, 0.0012, [[0.051, 0.7325], [0.063, 0.739]]],
-  [0.25, 0.0012, [[0.052, 0.7275], [0.0645, 0.728]]],
-  [0.35, 0.0012, [[0.0515, 0.7225], [0.0625, 0.717]]],
-  [0.2, 0.0017, [[0.001, 0.7705], [0.017, 0.772], [0.038, 0.7675]]],
-  [0.45, 0.0016, [[0.001, 0.782], [0.017, 0.7835], [0.034, 0.78]]],
-  [0.65, 0.0014, [[0.001, 0.7925], [0.014, 0.794], [0.027, 0.7915]]],
-  [0.55, 0.0013, [[0.0065, 0.741], [0.0058, 0.754]]],
+  [
+    0.05,
+    0.0021,
+    [
+      [0.0185, 0.692],
+      [0.0265, 0.679],
+      [0.0305, 0.665],
+      [0.031, 0.652],
+    ],
+  ],
+  [
+    0.3,
+    0.0014,
+    [
+      [0.0265, 0.654],
+      [0.0275, 0.643],
+      [0.0255, 0.632],
+    ],
+  ],
+  [
+    0.12,
+    0.0014,
+    [
+      [0.0175, 0.7165],
+      [0.028, 0.7115],
+      [0.041, 0.7155],
+    ],
+  ],
+  [
+    0.15,
+    0.0012,
+    [
+      [0.051, 0.7325],
+      [0.063, 0.739],
+    ],
+  ],
+  [
+    0.25,
+    0.0012,
+    [
+      [0.052, 0.7275],
+      [0.0645, 0.728],
+    ],
+  ],
+  [
+    0.35,
+    0.0012,
+    [
+      [0.0515, 0.7225],
+      [0.0625, 0.717],
+    ],
+  ],
+  [
+    0.2,
+    0.0017,
+    [
+      [0.001, 0.7705],
+      [0.017, 0.772],
+      [0.038, 0.7675],
+    ],
+  ],
+  [
+    0.45,
+    0.0016,
+    [
+      [0.001, 0.782],
+      [0.017, 0.7835],
+      [0.034, 0.78],
+    ],
+  ],
+  [
+    0.65,
+    0.0014,
+    [
+      [0.001, 0.7925],
+      [0.014, 0.794],
+      [0.027, 0.7915],
+    ],
+  ],
+  [
+    0.55,
+    0.0013,
+    [
+      [0.0065, 0.741],
+      [0.0058, 0.754],
+    ],
+  ],
 ];
 
 /** Rides peintes : un trait sombre dans le creux, une touche claire sur l'arête. */
@@ -507,7 +642,12 @@ function nappeRides(corps) {
       const champ = (pos, sens, d) => {
         S.lire(S.p, 3, pos, lieu);
         let k = 0;
-        for (let i = 1; i < ligne.length - 1; i++) if (Math.hypot(lieu[0] - ligne[i][0], lieu[1] - ligne[i][1]) + Math.hypot(lieu[0] - ligne[i + 1][0], lieu[1] - ligne[i + 1][1]) < Math.hypot(lieu[0] - ligne[k][0], lieu[1] - ligne[k][1]) + Math.hypot(lieu[0] - ligne[k + 1][0], lieu[1] - ligne[k + 1][1])) k = i;
+        for (let i = 1; i < ligne.length - 1; i++)
+          if (
+            Math.hypot(lieu[0] - ligne[i][0], lieu[1] - ligne[i][1]) + Math.hypot(lieu[0] - ligne[i + 1][0], lieu[1] - ligne[i + 1][1]) <
+            Math.hypot(lieu[0] - ligne[k][0], lieu[1] - ligne[k][1]) + Math.hypot(lieu[0] - ligne[k + 1][0], lieu[1] - ligne[k + 1][1])
+          )
+            k = i;
         const e = [ligne[k + 1][0] - ligne[k][0], ligne[k + 1][1] - ligne[k][1], 0];
         const N = [S.normale[pos.t * 3], S.normale[pos.t * 3 + 1], S.normale[pos.t * 3 + 2]];
         const h = e[0] * N[0] + e[1] * N[1];
@@ -520,9 +660,13 @@ function nappeRides(corps) {
       champ(centre, depart, depart);
       nappe.coup(centre, depart, { champ, largeur, longueur, poils: 2, leve: 0.0009, virage: 0.2, avance: 0, couche: 4, des, role: 'creux' });
       const arete = viser(ligne[0][0] + (points.at(-1)[1] < points[0][1] - 0.008 ? 0.0024 * cote : 0), ligne[0][1] - (points.at(-1)[1] < points[0][1] - 0.008 ? 0 : 0.0022));
-      if (arete) nappe.coup(arete, depart, { champ, largeur: largeur * 1.5, longueur: longueur * 0.8, poils: 2, leve: 0.0007, virage: 0.2, avance: 0, couche: 3, des, role: 'arete' });
+      if (arete)
+        nappe.coup(arete, depart, { champ, largeur: largeur * 1.5, longueur: longueur * 0.8, poils: 2, leve: 0.0007, virage: 0.2, avance: 0, couche: 3, des, role: 'arete' });
     }
-  corps.nappes.rides = nappe.figer(corps.peau.os, Float32Array.from(corps.peau.poids, (x) => x / 255));
+  corps.nappes.rides = nappe.figer(
+    corps.peau.os,
+    Float32Array.from(corps.peau.poids, (x) => x / 255),
+  );
   return nappe;
 }
 
@@ -538,8 +682,23 @@ function nappeBarbe(corps) {
   }
   const nappe = new Nappe(S, creerAlea('peau/barbe'));
   // Le geste part toujours vers le bas : c'est la pointe du poil qui se décolle.
-  nappe.couvrir({ triangles, largeur: () => 0.0042, longueur: () => 0.0125, champ: (pos, sens, d) => { const ok = S.suivre(champ, pos, sens[1] > 0 && Math.abs(sens[1]) < 0.6 ? [0, -1, 0] : sens, d); return ok; }, leve: () => 0.0008, reprises: 0.5, poils: 3, deviation: 0.3 });
-  corps.nappes.barbe = nappe.figer(corps.peau.os, Float32Array.from(corps.peau.poids, (x) => x / 255));
+  nappe.couvrir({
+    triangles,
+    largeur: () => 0.0042,
+    longueur: () => 0.0125,
+    champ: (pos, sens, d) => {
+      const ok = S.suivre(champ, pos, sens[1] > 0 && Math.abs(sens[1]) < 0.6 ? [0, -1, 0] : sens, d);
+      return ok;
+    },
+    leve: () => 0.0008,
+    reprises: 0.5,
+    poils: 3,
+    deviation: 0.3,
+  });
+  corps.nappes.barbe = nappe.figer(
+    corps.peau.os,
+    Float32Array.from(corps.peau.poids, (x) => x / 255),
+  );
   return nappe;
 }
 
@@ -567,7 +726,10 @@ function peindreYeux(perso) {
   for (let i = 0; i < pos.count; i++) {
     const o = centres[pos.getX(i) > 0 ? 0 : 1];
     const [x, y] = [(pos.getX(i) - o.x) / R, (pos.getY(i) - o.y) / R];
-    c.copy(blanc).lerp(ombre, lisse(0.08, 0.55, y) * 0.75 + lisse(0.35, 0.8, -y) * 0.3).lerp(rose, lisse(0.5, 0.95, Math.abs(x)) * 0.6).toArray(col, i * 3);
+    c.copy(blanc)
+      .lerp(ombre, lisse(0.08, 0.55, y) * 0.75 + lisse(0.35, 0.8, -y) * 0.3)
+      .lerp(rose, lisse(0.5, 0.95, Math.abs(x)) * 0.6)
+      .toArray(col, i * 3);
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   perso.ajouter('yeux', g, materiaux().fond, { ombre: false, recoit: false, partage: true });
@@ -606,7 +768,16 @@ function peindreYeux(perso) {
   for (const cote of [0, 1]) {
     pastille(cote, 0.5 * g0, sombre, { niveau: 0, graine: cote });
     // Le bas de l'iris reçoit la lumière, le haut reste sous la paupière.
-    pastille(cote, 0.41 * g0, (x, y) => c.copy(iris).lerp(clair, lisse(0.1, -0.9, y)).lerp(sombre, lisse(0.1, 0.95, y) * 0.75), { niveau: 1, graine: cote + 5 });
+    pastille(
+      cote,
+      0.41 * g0,
+      (x, y) =>
+        c
+          .copy(iris)
+          .lerp(clair, lisse(0.1, -0.9, y))
+          .lerp(sombre, lisse(0.1, 0.95, y) * 0.75),
+      { niveau: 1, graine: cote + 5 },
+    );
     pastille(cote, 0.21 * g0, new THREE.Color('#140d12'), { niveau: 2, graine: cote + 9 });
     pastille(cote, 0.115, new THREE.Color('#fffaf0').multiplyScalar(1.4), { x: 0.19, y: 0.13, niveau: 3, etire: 0.85, graine: cote + 13 });
   }
@@ -647,7 +818,10 @@ function champMeches(S, image) {
   // Flou en deux passes : le sens d'une mèche, pas celui de chaque cheveu.
   const r = 7;
   const flou = (a) => {
-    for (const [p, q] of [[1, n], [n, 1]]) {
+    for (const [p, q] of [
+      [1, n],
+      [n, 1],
+    ]) {
       const b = new Float32Array(n * n);
       for (let j = 0; j < n; j++) {
         let s = 0;
@@ -673,7 +847,10 @@ function champMeches(S, image) {
     const [u, v] = [Math.cos(a), -Math.sin(a)];
     const e = [0, 1, 2].map((c) => axes[0][c] * u + axes[1][c] * v);
     const l = Math.hypot(...e) || 1;
-    f.set(e.map((x) => x / l), t * 3);
+    f.set(
+      e.map((x) => x / l),
+      t * 3,
+    );
   }
   return f;
 }
@@ -687,7 +864,10 @@ async function nappeCheveux(piece, corps, coupe) {
   const image = await pixels(`cheveux/${coupe}.webp`, 512);
   const meches = champMeches(S, image);
   const nappe = new Nappe(S, creerAlea(`cheveux/${coupe}`));
-  const [px, uv] = [[0, 0, 0, 0], [0, 0]];
+  const [px, uv] = [
+    [0, 0, 0, 0],
+    [0, 0],
+  ];
   const plein = (pos) => lireImage(image, ...uvDe(S, pos, uv), px)[3];
   const champ = (pos, sens, d) => {
     const k = pos.t * 3;
@@ -699,7 +879,18 @@ async function nappeCheveux(piece, corps, coupe) {
   for (let t = 0; t < S.nombre; t++) if (plein({ t, a: 1 / 3, b: 1 / 3, c: 1 / 3 }) > 0.35) triangles.push(t);
   const crepu = coupe === 'afro';
   const court = /court|plaque/.test(coupe);
-  nappe.couvrir({ triangles, largeur: () => (crepu ? 0.013 : 0.0115), longueur: () => (crepu ? 0.022 : court ? 0.05 : 0.105), champ, leve: () => nappe.alea.entre(0.0008, 0.0042), reprises: 0.55, poils: 4, virage: 0.45, deviation: crepu ? 1.5 : 0.1, arret: (pos) => plein(pos) < 0.3 });
+  nappe.couvrir({
+    triangles,
+    largeur: () => (crepu ? 0.013 : 0.0115),
+    longueur: () => (crepu ? 0.022 : court ? 0.05 : 0.105),
+    champ,
+    leve: () => nappe.alea.entre(0.0008, 0.0042),
+    reprises: 0.55,
+    poils: 4,
+    virage: 0.45,
+    deviation: crepu ? 1.5 : 0.1,
+    arret: (pos) => plein(pos) < 0.3,
+  });
   nappe.coups = nappe.coups.filter((c) => plein(c.centre) > 0.4);
   const peau = poidsPiece(source, corps.peau);
   piece.nappe = nappe.figer(peau.os, peau.poids);
@@ -715,15 +906,20 @@ async function peindreCheveux(perso, { coupe, piece, q, retoucher }) {
   const caches = perso.chapeau ? perso.aplatir(qf, perso.chapeau) : null;
   const image = await pixels(`cheveux/${coupe}.webp`, 128);
   const { couleur, gris, meches } = perso.adn.cheveux;
-  const base = pigment(grisonner(couleur, gris), 0.8);
+  const base = pigment(couleur, 0.8);
   const fonce = base.clone().multiplyScalar(0.42);
   // Un reflet garde la couleur du cheveu : plus clair et plus chaud, jamais gris.
-  const clair = meches ? pigment(meches) : ton(base, 0.17, 0.04 * (1 - (gris || 0)));
-  const [px, uv] = [[0, 0, 0, 0], [0, 0]];
+  const clair = meches ? pigment(meches) : ton(base, 0.17, 0.04);
+  const [px, uv] = [
+    [0, 0, 0, 0],
+    [0, 0],
+  ];
   const c = new THREE.Color();
-  const lire = (u, v) => {
+  const lire = (u, v, hasard = 0.5) => {
     const x = lireImage(image, u, v, px)[0];
-    return x < 0.5 ? c.copy(fonce).lerp(base, x * 2) : c.copy(base).lerp(clair, x * 2 - 1);
+    if (x < 0.5) c.copy(fonce).lerp(base, x * 2);
+    else c.copy(base).lerp(clair, x * 2 - 1);
+    return blanchir(c, gris, hasard, 0.3 + 0.85 * x);
   };
   const n = normales(qf, S.tri);
   retoucher(qf, n);
@@ -735,7 +931,7 @@ async function peindreCheveux(perso, { coupe, piece, q, retoucher }) {
     garder: caches && ((x) => !caches[S.tri[x.centre.t * 3]]),
     teinte: (x) => {
       uvDe(S, x.centre, uv);
-      return varier(new THREE.Color().copy(lire(uv[0], uv[1])), x, 0.9);
+      return varier(new THREE.Color().copy(lire(uv[0], uv[1], x.hasard)), x, 0.9);
     },
   });
   if (gt) perso.ajouter('cheveux', gt, materiaux().coup, { ombre: false, partage: true });
@@ -771,7 +967,17 @@ function nappePiece(piece, place, corps) {
     for (let t = 0; t < S.nombre; t++) if (S.panneau[t] === k) triangles.push(t);
     // Des rayures se peignent une par une.
     const fine = panneau.matiere === 'rayures' ? 0.36 : panneau.nom === 'chaussette' ? 0.7 : 1;
-    nappe.couvrir({ triangles, largeur: () => b.largeur * fine, longueur: () => b.longueur, champ, leve: () => b.leve * nappe.alea.entre(0.55, 1.7), reprises: fine < 0.5 ? 0.1 : 0.4, virage: 0.66, poils: fine < 0.5 ? 3 : 5, infos: { panneau: k } });
+    nappe.couvrir({
+      triangles,
+      largeur: () => b.largeur * fine,
+      longueur: () => b.longueur,
+      champ,
+      leve: () => b.leve * nappe.alea.entre(0.55, 1.7),
+      reprises: fine < 0.5 ? 0.1 : 0.4,
+      virage: 0.66,
+      poils: fine < 0.5 ? 3 : 5,
+      infos: { panneau: k },
+    });
   });
   piece.nappe = nappe.figer(peau.os, peau.poids);
   return nappe;
@@ -798,7 +1004,11 @@ function sousCouche(perso, nom, geo, lire, options = {}) {
   const n = geo.attributes.position.count;
   const col = new Float32Array(n * 3);
   const fond = new THREE.Color('#5a3247');
-  for (let i = 0; i < n; i++) lire(i).lerp(fond, options.voile ?? 0.3).multiplyScalar(options.force ?? 0.62).toArray(col, i * 3);
+  for (let i = 0; i < n; i++)
+    lire(i)
+      .lerp(fond, options.voile ?? 0.3)
+      .multiplyScalar(options.force ?? 0.62)
+      .toArray(col, i * 3);
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   return perso.ajouter(nom, geo, options.matiere ?? materiaux().fond, { recoit: false, partage: true });
 }
@@ -826,7 +1036,12 @@ export async function peindre(perso, { portees, caches, coiffure }) {
     // Inutile de peindre ce que les vêtements recouvrent entièrement.
     if (S.zones && !S.zones[zone].some((t) => visible({ centre: { t } }))) continue;
     const nappe = nappePeau(corps, zone);
-    const g = nappe.geometrie({ p: neutre, n: nu, garder: visible, teinte: (c) => varier(new THREE.Color().copy(teinte(c.centre, zone)), c, zone === 'tete' ? 0.35 : zone === 'mains' ? 0.4 : 0.7) });
+    const g = nappe.geometrie({
+      p: neutre,
+      n: nu,
+      garder: visible,
+      teinte: (c) => varier(new THREE.Color().copy(teinte(c.centre, zone)), c, zone === 'tete' ? 0.35 : zone === 'mains' ? 0.4 : 0.7),
+    });
     touches('peau', g);
     if (zone === 'tete' && g) {
       const { touche } = zoneVisage(corps);
@@ -861,10 +1076,15 @@ export async function peindre(perso, { portees, caches, coiffure }) {
       if (ombre) c.multiplyScalar(mix(0.55, 1, lireImage(ombre, u, v, px)[0]));
       return c;
     };
-    geometriesPiece(piece, q, corps.peau, { garder }).forEach((g, k) => sousCouche(perso, place, g, (i) => couleurEn(piece.uv[i * 2], piece.uv[i * 2 + 1], k), { voile: 0.16, force: 0.74 }));
+    geometriesPiece(piece, q, corps.peau, { garder }).forEach((g, k) =>
+      sousCouche(perso, place, g, (i) => couleurEn(piece.uv[i * 2], piece.uv[i * 2 + 1], k), { voile: 0.16, force: 0.74 }),
+    );
     const incliner = relief
       ? (c, m) => {
-          const a = (c.axes ??= axesUv(SP, c.centre.t) || [[0, 0, 0], [0, 0, 0]]);
+          const a = (c.axes ??= axesUv(SP, c.centre.t) || [
+            [0, 0, 0],
+            [0, 0, 0],
+          ]);
           uvDe(SP, c.centre, uv);
           lireImage(relief, uv[0], uv[1], px);
           const [lu, lv] = [Math.hypot(...a[0]) || 1, Math.hypot(...a[1]) || 1];
@@ -902,8 +1122,15 @@ export async function peindre(perso, { portees, caches, coiffure }) {
   // Un visage d'enfant se dessine à peine : les traits se fondent dans la peau.
   const roles = {
     pli: (c) => chair(c, mix(0.66, 0.82, jeune)),
-    cils: (c) => encre.clone().multiplyScalar(adn.genre < 0.5 ? 0.7 : 0.95).lerp(chair(c, 0.8), 0.22 * jeune + (adn.genre < 0.5 ? 0 : 0.12)),
-    cilsBas: (c) => chair(c, 0.55).lerp(encre, (adn.genre < 0.5 ? 0.45 : 0.3) * (1 - jeune)).lerp(chair(c, 1), 0.5 * jeune),
+    cils: (c) =>
+      encre
+        .clone()
+        .multiplyScalar(adn.genre < 0.5 ? 0.7 : 0.95)
+        .lerp(chair(c, 0.8), 0.22 * jeune + (adn.genre < 0.5 ? 0 : 0.12)),
+    cilsBas: (c) =>
+      chair(c, 0.55)
+        .lerp(encre, (adn.genre < 0.5 ? 0.45 : 0.3) * (1 - jeune))
+        .lerp(chair(c, 1), 0.5 * jeune),
     bouche: (c) => new THREE.Color('#5a2226').lerp(encre, 0.35).lerp(chair(c, 0.7), 0.35 * jeune),
   };
   const gt = traits.geometrie({ p: neutre, n: nu, teinte: (c) => roles[c.role](c) });
@@ -911,7 +1138,12 @@ export async function peindre(perso, { portees, caches, coiffure }) {
   mobiles.push({ geo: gt, maj: (geo_, p, n) => traits.suivre(geo_, p, n) });
   if (vieux > 0.05) {
     const rides = nappeRides(corps);
-    const gr = rides.geometrie({ p: neutre, n: nu, garder: (c) => vieux > c.des, teinte: (c) => (c.role === 'arete' ? chair(c, mix(1, 1.13, vieux)) : chair(c, mix(0.95, 0.54, vieux))) });
+    const gr = rides.geometrie({
+      p: neutre,
+      n: nu,
+      garder: (c) => vieux > c.des,
+      teinte: (c) => (c.role === 'arete' ? chair(c, mix(1, 1.13, vieux)) : chair(c, mix(0.95, 0.54, vieux))),
+    });
     if (gr) {
       touches('traits', gr);
       mobiles.push({ geo: gr, maj: (geo_, p, n) => rides.suivre(geo_, p, n) });
@@ -925,11 +1157,15 @@ export async function peindre(perso, { portees, caches, coiffure }) {
   const peauArcade = teinte(traits.coups[0].centre).clone();
   const forme = await pixels(`poils/${sourcils.nom}.webp`, 128);
   // Le sourcil se fond dans la peau à ses extrémités : une barre nette ferait un regard fâché.
-  const gs = ns.geometrie({ p: qs, n: normales(qs, sourcils.surface.tri), teinte: (c) => {
-    const nez = 1 - lisse(0.013, 0.025, Math.abs(sourcils.surface.lire(sourcils.surface.p, 3, c.centre)[0]));
-    const vide = 1 - lisse(0.1, 0.55, lireImage(forme, ...uvDe(sourcils.surface, c.centre))[0]);
-    return varier(poil.clone().lerp(peauArcade, Math.min(0.85, 0.24 + 0.5 * vide + 0.4 * nez + 0.4 * jeune)), c, 1.2);
-  } });
+  const gs = ns.geometrie({
+    p: qs,
+    n: normales(qs, sourcils.surface.tri),
+    teinte: (c) => {
+      const nez = 1 - lisse(0.013, 0.025, Math.abs(sourcils.surface.lire(sourcils.surface.p, 3, c.centre)[0]));
+      const vide = 1 - lisse(0.1, 0.55, lireImage(forme, ...uvDe(sourcils.surface, c.centre))[0]);
+      return varier(poil.clone().lerp(peauArcade, Math.min(0.85, 0.24 + 0.5 * vide + 0.4 * nez + 0.4 * jeune)), c, 1.2);
+    },
+  });
   touches('sourcils', gs);
   mobiles.push({
     geo: gs,
@@ -941,21 +1177,27 @@ export async function peindre(perso, { portees, caches, coiffure }) {
   if (adn.barbe?.longueur > 0) {
     const nb = nappeBarbe(corps);
     const b = adn.barbe;
-    const couleur = pigment(grisonner(b.couleur || adn.cheveux.couleur, b.gris ?? adn.cheveux.gris ?? 0), 0.8);
+    const couleur = pigment(b.couleur || adn.cheveux.couleur, 0.8);
     const lieu = [0, 0, 0];
     const gb = nb.geometrie({
       p: neutre,
       n: nu,
       poil: { longueur: b.longueur * 0.8, chute: b.longueur * 0.7 },
       garder: (c) => dansBarbe(S.lire(S.p, 3, c.centre, lieu), b.style || 0),
-      teinte: (c) => varier(couleur.clone().multiplyScalar(0.7 + 0.6 * c.hasard), c, 1),
+      teinte: (c) => {
+        const clarte = 0.7 + 0.6 * ((c.hasard * 7.3) % 1);
+        return varier(blanchir(couleur.clone().multiplyScalar(clarte), b.gris ?? adn.cheveux.gris, c.hasard, clarte * 0.9), c, 1);
+      },
     });
     if (gb) {
       touches('barbe', gb);
       mobiles.push({ geo: gb, maj: (geo_, p, n) => nb.suivre(geo_, p, n) });
     }
   }
-  for (const [nom, couleur] of [['dents', '#d8cbb4'], ['langue', '#8d4146']]) {
+  for (const [nom, couleur] of [
+    ['dents', '#d8cbb4'],
+    ['langue', '#8d4146'],
+  ]) {
     const piece = garderobe.visage[nom];
     const geometries = geometriesPiece(piece, ajuster(piece, neutre), corps.peau);
     sousCouche(perso, nom, geometries[0], () => new THREE.Color(couleur), { voile: 0.1, force: 0.8 });

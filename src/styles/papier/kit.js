@@ -5,7 +5,24 @@
  */
 import * as THREE from 'three';
 import { Etabli } from '../../moteur/etabli.js';
-import { arete, borne, courbe, deformer, forme, grille, inverserFaces, mailler, normalesSoudees, placer, plaque, rectangle, repereEntre, reperes, tournage, V } from '../../moteur/geo.js';
+import {
+  arete,
+  borne,
+  courbe,
+  deformer,
+  forme,
+  grille,
+  inverserFaces,
+  mailler,
+  normalesSoudees,
+  placer,
+  plaque,
+  rectangle,
+  repereEntre,
+  reperes,
+  tournage,
+  V,
+} from '../../moteur/geo.js';
 import { bruit, fbm } from '../../moteur/bruit.js';
 import { creerAlea } from '../../moteur/alea.js';
 
@@ -74,7 +91,10 @@ const DESSINS = {
   },
   pois(c, n, A, encre) {
     c.fillStyle = encre;
-    for (const [x, y] of [[0.25, 0.25], [0.75, 0.75]]) {
+    for (const [x, y] of [
+      [0.25, 0.25],
+      [0.75, 0.75],
+    ]) {
       c.beginPath();
       c.arc(x * n, y * n, n * 0.13, 0, 7);
       c.fill();
@@ -126,7 +146,12 @@ const DESSINS = {
     c.stroke();
     c.setLineDash([]);
     c.fillStyle = encre;
-    for (const [x, y] of [[0.5, 0], [0.5, 1], [0, 0.5], [1, 0.5]]) {
+    for (const [x, y] of [
+      [0.5, 0],
+      [0.5, 1],
+      [0, 0.5],
+      [1, 0.5],
+    ]) {
       c.beginPath();
       c.arc(x * n, y * n, n * 0.06, 0, 7);
       c.fill();
@@ -240,25 +265,43 @@ export class KitPapier extends Etabli {
   /** Bande de papier suivant une ligne, posée à plat ou sur chant. haut : direction de la largeur. */
   bande(points, largeur, matiere, { ep = 0.003, haut = [0, 1, 0], n = 24, ferme = false } = {}) {
     const mat = typeof matiere === 'string' ? papier(matiere) : matiere;
-    const c = new THREE.CatmullRomCurve3(points.map((p) => (p.isVector3 ? p : V(...p))), ferme, 'centripetal');
+    const c = new THREE.CatmullRomCurve3(
+      points.map((p) => (p.isVector3 ? p : V(...p))),
+      ferme,
+      'centripetal',
+    );
     const H = V(...haut).normalize();
     const lire = typeof largeur === 'function' ? largeur : () => largeur;
     const face = (d) =>
-      grille(n, 1, (u, v, p) => {
-        const q = c.getPointAt(u);
-        const t = c.getTangentAt(u);
-        const nor = V().crossVectors(t, H).normalize();
-        p.copy(q).addScaledVector(H, (v - 0.5) * lire(u)).addScaledVector(nor, d);
-      }, { inverser: d < 0 });
+      grille(
+        n,
+        1,
+        (u, v, p) => {
+          const q = c.getPointAt(u);
+          const t = c.getTangentAt(u);
+          const nor = V().crossVectors(t, H).normalize();
+          p.copy(q)
+            .addScaledVector(H, (v - 0.5) * lire(u))
+            .addScaledVector(nor, d);
+        },
+        { inverser: d < 0 },
+      );
     this.poser(face(ep / 2), mat);
     this.poser(face(-ep / 2), mat, { piece: false });
     const bord = (s) =>
-      grille(n, 1, (u, v, p) => {
-        const q = c.getPointAt(u);
-        const t = c.getTangentAt(u);
-        const nor = V().crossVectors(t, H).normalize();
-        p.copy(q).addScaledVector(H, s * 0.5 * lire(u)).addScaledVector(nor, (v - 0.5) * ep);
-      }, { inverser: s < 0 });
+      grille(
+        n,
+        1,
+        (u, v, p) => {
+          const q = c.getPointAt(u);
+          const t = c.getTangentAt(u);
+          const nor = V().crossVectors(t, H).normalize();
+          p.copy(q)
+            .addScaledVector(H, s * 0.5 * lire(u))
+            .addScaledVector(nor, (v - 0.5) * ep);
+        },
+        { inverser: s < 0 },
+      );
     this.poser(bord(1), papier(TRANCHE), { piece: false });
     this.poser(bord(-1), papier(TRANCHE), { piece: false });
     return this;
@@ -291,10 +334,14 @@ export class KitPapier extends Etabli {
     const rang = { b: [nu, (i) => i], h: [nu, (i) => nv * l + i], g: [nv, (j) => j * l], d: [nv, (j) => j * l + nu] };
     for (const cote of bords) {
       const [n, lire] = rang[cote];
-      this.poser(grille(n, 1, (u, v, p, i) => {
-        const q = lire(i);
-        p.set(P.getX(q), P.getY(q), P.getZ(q)).addScaledVector(V(N.getX(q), N.getY(q), N.getZ(q)), (v - 0.5) * ep);
-      }), papier(tranche), { piece: false });
+      this.poser(
+        grille(n, 1, (u, v, p, i) => {
+          const q = lire(i);
+          p.set(P.getX(q), P.getY(q), P.getZ(q)).addScaledVector(V(N.getX(q), N.getY(q), N.getZ(q)), (v - 0.5) * ep);
+        }),
+        papier(tranche),
+        { piece: false },
+      );
     }
     return this;
   }
@@ -303,11 +350,19 @@ export class KitPapier extends Etabli {
   ruban(points, largeur, matiere, { ep = 0.003, dehors = V(0, 0, 1), n = 14, cintre = 0, ...o } = {}) {
     const lire = typeof largeur === 'function' ? largeur : () => largeur;
     const { pts, N, B } = reperes(courbe(points), n, dehors);
-    return this.nappe((u, v, p, i, j) => {
-      const x = v - 0.5;
-      p.copy(pts[i]).addScaledVector(B[i], x * lire(u)).addScaledVector(N[i], -cintre * lire(u) * x * x * 4);
-      void j;
-    }, n, cintre ? 4 : 1, matiere, { ep, inverser: true, ...o });
+    return this.nappe(
+      (u, v, p, i, j) => {
+        const x = v - 0.5;
+        p.copy(pts[i])
+          .addScaledVector(B[i], x * lire(u))
+          .addScaledVector(N[i], -cintre * lire(u) * x * x * 4);
+        void j;
+      },
+      n,
+      cintre ? 4 : 1,
+      matiere,
+      { ep, inverser: true, ...o },
+    );
   }
 
   /** Attache parisienne : petite tête de laiton bombée. */
@@ -317,7 +372,17 @@ export class KitPapier extends Etabli {
       x.userData.partage = true;
       return x;
     });
-    const g = tournage([[0, r * 0.45], [r * 0.6, r * 0.38], [r, r * 0.1], [r * 0.95, 0], [0, 0]], 16, { sub: 3 }).rotateX(Math.PI / 2);
+    const g = tournage(
+      [
+        [0, r * 0.45],
+        [r * 0.6, r * 0.38],
+        [r, r * 0.1],
+        [r * 0.95, 0],
+        [0, 0],
+      ],
+      16,
+      { sub: 3 },
+    ).rotateX(Math.PI / 2);
     return this.poser(placer(g, pos, rot), m);
   }
 
@@ -343,20 +408,34 @@ export class KitPapier extends Etabli {
     this.pile.push(this.matrice);
     this.matrice = this.matrice.clone().multiply(m);
     const paroi = (d, inv) =>
-      grille(n, 3, (u, v, p) => {
-        const ang = u * Math.PI * 2 * 1.04;
-        const r = r0 + (r1 - r0) * v + d + (u > 0.96 ? ep * 1.2 * ((u - 0.96) / 0.04) : 0);
-        p.set(Math.cos(ang) * r, (v - 0.5) * L, Math.sin(ang) * r);
-      }, { inverser: inv });
+      grille(
+        n,
+        3,
+        (u, v, p) => {
+          const ang = u * Math.PI * 2 * 1.04;
+          const r = r0 + (r1 - r0) * v + d + (u > 0.96 ? ep * 1.2 * ((u - 0.96) / 0.04) : 0);
+          p.set(Math.cos(ang) * r, (v - 0.5) * L, Math.sin(ang) * r);
+        },
+        { inverser: inv },
+      );
     this.poser(paroi(ep / 2, false), mat);
     this.poser(paroi(-ep / 2, true), mat, { piece: false });
     for (const v of [0, 1]) {
       const r = v ? r1 : r0;
-      this.poser(grille(n, 1, (u, w, p) => {
-        const ang = u * Math.PI * 2;
-        const q = r + (w - 0.5) * ep;
-        p.set(Math.cos(ang) * q, (v - 0.5) * L, Math.sin(ang) * q);
-      }, { inverser: v === 0 }), papier(TRANCHE), { piece: false });
+      this.poser(
+        grille(
+          n,
+          1,
+          (u, w, p) => {
+            const ang = u * Math.PI * 2;
+            const q = r + (w - 0.5) * ep;
+            p.set(Math.cos(ang) * q, (v - 0.5) * L, Math.sin(ang) * q);
+          },
+          { inverser: v === 0 },
+        ),
+        papier(TRANCHE),
+        { piece: false },
+      );
     }
     this.matrice = this.pile.pop();
     return this;

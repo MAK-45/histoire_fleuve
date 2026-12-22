@@ -45,16 +45,24 @@ export default function canoeEncre(k, { pagaie: avecPagaie }) {
   // Étraves.
   for (const bout of [-1, 1]) {
     const pts = Array.from({ length: 12 }, (_, i) => coque(bout, i / 11, -0.004));
-    k.aplat(tube(pts, (t) => 0.014 + 0.012 * t, { segL: 16, segR: 8 }), clair);
+    k.aplat(
+      tube(pts, (t) => 0.014 + 0.012 * t, { segL: 16, segR: 8 }),
+      clair,
+    );
     // Petit pont triangulaire.
     k.aplat(
-      grille(6, 8, (u, v, p) => {
-        const t = bout * (0.8 + 0.185 * v);
-        coque(t, u < 0.5 ? -1 : 1, 0.006, p);
-        const { demi } = section(t);
-        p.x = (u * 2 - 1) * Math.max(0.004, demi - 0.006);
-        p.y += 0.012;
-      }, { inverser: bout > 0 }),
+      grille(
+        6,
+        8,
+        (u, v, p) => {
+          const t = bout * (0.8 + 0.185 * v);
+          coque(t, u < 0.5 ? -1 : 1, 0.006, p);
+          const { demi } = section(t);
+          p.x = (u * 2 - 1) * Math.max(0.004, demi - 0.006);
+          p.y += 0.012;
+        },
+        { inverser: bout > 0 },
+      ),
       bois,
       { materiau: 'feuille' },
     );
@@ -65,7 +73,11 @@ export default function canoeEncre(k, { pagaie: avecPagaie }) {
     k.aplat(tube(membrure(t, 0.02, 14, -0.98, 0.98), [0.007, 0.017], { segL: 18, segR: 6 }), bois);
   }
   // Bancs et barrot central.
-  for (const [z, y, l] of [[-0.75, 0.27, 0.17], [0.95, 0.27, 0.17], [0.1, 0.335, 0.07]]) {
+  for (const [z, y, l] of [
+    [-0.75, 0.27, 0.17],
+    [0.95, 0.27, 0.17],
+    [0.1, 0.335, 0.07],
+  ]) {
     const w = largeurA(z / 2, y) * 2;
     k.planche(w, 0.022, l, [0, y, z], clair, { veines: 2 });
   }
