@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { KitCinema, M } from './kit.js';
 import { ambiance, projecteur } from '../../moteur/lumiere.js';
 import { studio } from '../../moteur/studio.js';
-import personnage from '../../personnages/modeles/cinema.js';
 
 /** Plateau de prise de vue : grande boîte à lumière au plafond, principale chaude, contre froid. */
 function plateau() {
@@ -19,7 +18,7 @@ function plateau() {
   sol.position.y = -4;
   s.add(sol);
   boite(8, 8, 0.1, 0, 10, 0, '#fff6ea', 5);
-  boite(5, 7, 0.1, 9, 4, 6, '#ffdcb0', 6.5);
+  boite(5, 7, 0.1, 9, 4, 6, '#ffead0', 6.5);
   boite(3, 8, 0.1, -10, 3, 3, '#a9c8ff', 3.2);
   boite(7, 2.5, 0.1, -2, 4, -10, '#ffffff', 5);
   return s;
@@ -38,15 +37,14 @@ export default {
   tonalite: THREE.NeutralToneMapping,
   exposition: 1.05,
   kit: (cible, graine) => new KitCinema(cible, graine),
-  personnage,
   materiaux: M,
   eclairer(scene, { rayon = 1.6, vers = [0, 0.4, 0], depuis = [2.2, 3.2, 2.2] } = {}) {
     scene.environment = studio().environnement('cinema', plateau);
     scene.environmentIntensity = 0.42;
-    ambiance(scene, '#ffe9d2', '#4a3b52', 0.25);
+    ambiance(scene, '#fff1e2', '#4d4450', 0.3);
     // Contre-jour froid : il détache la silhouette du fond.
     projecteur(scene, { depuis: [-depuis[0] * 1.2, depuis[1] * 0.75, -depuis[2] * 1.1], vers, rayon, intensite: 1.5, couleur: '#a8c4ff', ombre: false });
-    return projecteur(scene, { depuis, vers, rayon, intensite: 3.3, couleur: '#ffdfb8', n: 6, etendue: 0.2, carte: 1024, flou: 4.5, biaisNormal: 0.008 });
+    return projecteur(scene, { depuis, vers, rayon, intensite: 3.3, couleur: '#ffecd6', n: 6, etendue: 0.2, carte: 1024, flou: 4.5, biaisNormal: 0.008 });
   },
   socle(rayon) {
     const g = new THREE.Group();

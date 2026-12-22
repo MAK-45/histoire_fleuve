@@ -1,91 +1,296 @@
 /**
- * Poses et expressions, en données pures.
- * Angles en degrés [x, y, z] par articulation, dans le repère de la pose de construction :
- *   x négatif = lever vers l'avant (bras, cuisse) ou plier le coude ; x positif = plier le genou
- *   z positif = écarter vers la gauche. Le côté droit se déduit du gauche si seul G est donné.
- * bassin : { y } hauteur des hanches (fraction de leur hauteur debout, ou 'siege'), x/z en mètres.
+ * Poses du livre : tout ce que les gestes de la base ne couvrent pas (se tenir simplement debout, dormir, lire…).
+ *
+ * Une pose donne, par os, [x, y, z, t] en degrés, dans les axes du personnage debout bras écartés :
+ *   x : bascule d'avant en arrière   (cuisse −30 = genou levé, dos +20 = penché en avant, bras −40 = bras devant)
+ *   y : pivot sur la verticale       (avant-bras gauche −90 = coude plié)
+ *   z : bascule latérale             (bras gauche −75 = le long du corps)
+ *   t : torsion de l'os sur lui-même, appliquée en premier
+ * Les valeurs s'écrivent pour le côté gauche ; `sym` les recopie en miroir à droite.
  */
-export const POSES = {
-  debout: (t, g) => {
-    // Appui sur une jambe : hanches et épaules se répondent, un genou se relâche.
-    const d = g < 0.5 ? 1 : -1;
-    const r = Math.sin(t * 1.5);
-    const appui = { cuisse: [0, 0, 0], genou: [0, 0, 0], pied: [0, 7, 0] };
-    const libre = { cuisse: [-11, 10, 5], genou: [17, 0, 0], pied: [-6, 14, -2] };
-    const [G, D] = d > 0 ? [libre, appui] : [appui, libre];
-    return {
-      bassin: [0, 2 * d, -3 * d], dos: [1, -2 * d, 3.5 * d], poitrine: [-1 + 0.6 * r, -3 * d, 2 * d], cou: [3, 2 * d, -1 * d], tete: [-3, 5 * d * (0.4 + g), -2.5 * d],
-      brasG: [4 - 7 * g, 0, -1 + 0.5 * r], coudeG: [-16 - 10 * g, 0, 4], brasD: [-3 + 6 * g, 0, 1 - 0.5 * r], coudeD: [-22 + 8 * g, 0, -4],
-      mainG: [0, 12, -4], mainD: [0, -12, 4],
-      cuisseG: [G.cuisse[0], G.cuisse[1], G.cuisse[2] + 3 * d], genouG: G.genou, piedG: [G.pied[0], G.pied[1], G.pied[2]],
-      cuisseD: [D.cuisse[0], -D.cuisse[1], -D.cuisse[2] + 3 * d], genouD: D.genou, piedD: [D.pied[0], -D.pied[1], -D.pied[2]],
-      hanches: { y: 0.996 },
-    };
-  },
-  marche: (t) => {
-    const p = t * 5.2;
-    const s = Math.sin(p);
-    const pas = (q) => ({ cuisse: -26 * Math.sin(q) + 3, genou: 8 + 46 * Math.max(0, Math.cos(q)) ** 1.6, pied: 12 * Math.sin(q) - 4 });
-    const a = pas(p);
-    const b = pas(p + Math.PI);
-    return {
-      bassin: [0, 5 * s, 1.5 * Math.cos(p)], dos: [4, -4 * s, 0], poitrine: [2, -6 * s, 0], tete: [-4, 5 * s, 0],
-      brasG: [24 * s, 0, -3], coudeG: [-18 - 12 * Math.max(0, -s), 0, 0], brasD: [-24 * s, 0, 3], coudeD: [-18 - 12 * Math.max(0, s), 0, 0],
-      cuisseG: [a.cuisse, 0, 1], genouG: [a.genou, 0, 0], piedG: [a.pied, 0, 0], cuisseD: [b.cuisse, 0, -1], genouD: [b.genou, 0, 0], piedD: [b.pied, 0, 0],
-      hanches: { y: 0.985 + 0.014 * Math.abs(Math.cos(p)) },
-    };
-  },
-  course: (t) => {
-    const p = t * 9;
-    const s = Math.sin(p);
-    const pas = (q) => ({ cuisse: -48 * Math.sin(q) - 10, genou: 24 + 78 * Math.max(0, Math.cos(q)) ** 1.3, pied: 18 * Math.sin(q) });
-    const a = pas(p);
-    const b = pas(p + Math.PI);
-    return {
-      bassin: [10, 9 * s, 0], dos: [8, -6 * s, 0], poitrine: [4, -10 * s, 0], cou: [-6, 0, 0], tete: [-10, 8 * s, 0],
-      brasG: [46 * s, 0, 2], coudeG: [-88, 0, 0], brasD: [-46 * s, 0, -2], coudeD: [-88, 0, 0],
-      cuisseG: [a.cuisse, 0, 0], genouG: [a.genou, 0, 0], piedG: [a.pied, 0, 0], cuisseD: [b.cuisse, 0, 0], genouD: [b.genou, 0, 0], piedD: [b.pied, 0, 0],
-      hanches: { y: 0.95 + 0.05 * Math.abs(Math.cos(p)) }, mains: 'fermee',
-    };
-  },
-  assis: (t) => ({
-    bassin: [-4, 0, 0], dos: [4, 0, 0], poitrine: [2 + 0.7 * Math.sin(t * 1.4), 0, 0], cou: [4, 0, 0], tete: [-4, 0, 0],
-    brasG: [-24, 0, 1], coudeG: [-52, 0, -14], brasD: [-24, 0, -1], coudeD: [-52, 0, 14],
-    cuisseG: [-86, 6, 0], genouG: [88, 0, 0], cuisseD: [-86, -6, 0], genouD: [88, 0, 0], hanches: { siege: 0.46 },
-  }),
-  pagaie: (t) => {
-    // Un coup de pagaie toutes les 2,4 secondes : attaque devant, tirage, dégagé.
-    const p = (t / 2.4) * Math.PI * 2;
-    const s = Math.sin(p);
-    return {
-      bassin: [-4, 4 * s, 0], dos: [8 + 5 * Math.cos(p), 8 * s, 3], poitrine: [5 + 4 * Math.cos(p), 10 * s, 3], cou: [-4, -8 * s, 0], tete: [-6, -8 * s, -4],
-      cuisseG: [-80, 10, 0], genouG: [70, 0, 0], piedG: [12, 0, 0], cuisseD: [-80, -10, 0], genouD: [70, 0, 0], piedD: [12, 0, 0],
-      hanches: { siege: 0.3 }, mains: 'fermee', pagaie: { phase: p },
-    };
-  },
-  allonge: (t) => ({
-    hanches: { couche: true }, poitrine: [0.8 * Math.sin(t * 1.1), 0, 0], cou: [8, 0, 0], tete: [6, 12, 0],
-    brasG: [-8, 0, 10], coudeG: [-62, 0, -30], brasD: [4, 0, -12], coudeD: [-16, 0, 0], cuisseG: [-6, 0, 4], genouG: [10, 0, 0], cuisseD: [-2, 0, -4], piedG: [28, 10, 0], piedD: [28, -10, 0],
-  }),
-  salue: (t) => ({
-    dos: [0, 0, -2], poitrine: [-2, 0, -3], tete: [0, 6, 5], brasG: [-12, 0, 128], coudeG: [-14, 0, 32 + 18 * Math.sin(t * 7)], brasD: [0, 0, 2], coudeD: [-16, 0, 0],
-    cuisseG: [0, 0, 3], cuisseD: [0, 0, -2], piedG: [0, 8, -3], piedD: [0, -8, 2], mains: 'ouverte',
-  }),
-  pense: (t) => ({
-    dos: [3, 0, 0], poitrine: [2 + 0.6 * Math.sin(t * 1.4), -5, 0], cou: [5, 0, 0], tete: [7, 8, 5],
-    brasG: [-34, 0, -10], coudeG: [-128, 0, -18], brasD: [-30, 0, -4], coudeD: [-88, 0, 54], cuisseG: [0, 0, 2], cuisseD: [-4, 0, -4], piedG: [0, 8, 0], piedD: [2, -14, 3],
-  }),
+import * as THREE from 'three';
+
+const deg = Math.PI / 180;
+const miroir = ([x = 0, y = 0, z = 0, t = 0], bras) => [x, -y, -z, bras ? t : -t];
+const estBras = (n) => /clavicle|arm_|hand|index|middle|ring|pinky|thumb/.test(n);
+
+/** Recopie à droite tout ce qui est défini à gauche. */
+function sym(pose) {
+  const r = { ...pose };
+  for (const [n, v] of Object.entries(pose)) if (n.endsWith('_l')) r[`${n.slice(0, -2)}_r`] ??= miroir(v, estBras(n));
+  return r;
+}
+
+const doigts = (index, majeur, annulaire, auriculaire, pouce = [0, 8, -6]) => {
+  const r = { thumb_01_l: pouce, thumb_02_l: [0, 10, 0], thumb_03_l: [0, 8, 0] };
+  for (const [n, a] of Object.entries({ index, middle: majeur, ring: annulaire, pinky: auriculaire })) {
+    r[`${n}_01_l`] = [0, 0, -a];
+    r[`${n}_02_l`] = [0, 0, -a * 1.25];
+    r[`${n}_03_l`] = [0, 0, -a * 0.7];
+  }
+  return r;
+};
+/** Main au repos, main ouverte, poing, prise d'un manche. */
+export const MAINS = {
+  detendue: sym(doigts(12, 17, 22, 27)),
+  ouverte: sym(doigts(2, 2, 3, 5, [0, -10, 0])),
+  poing: sym(doigts(62, 66, 68, 70, [0, 35, -20])),
+  prise: sym(doigts(48, 52, 55, 58, [0, 26, -14])),
+  pointe: { ...sym(doigts(62, 66, 68, 70, [0, 35, -20])), index_01_r: [0, 0, 4], index_02_r: [0, 0, 6], index_03_r: [0, 0, 4], index_01_l: [0, 0, -4], index_02_l: [0, 0, -6], index_03_l: [0, 0, -4] },
 };
 
-/** sourcil : [hauteur, inclinaison] ; inclinaison positive = froncé. oeil : état de paupière. */
-export const EXPRESSIONS = {
-  neutre: { bouche: 'neutre', oeil: 'ouvert', sourcil: [0, 0] },
-  sourire: { bouche: 'sourire', oeil: 'ouvert', sourcil: [0.012, -0.05] },
-  rire: { bouche: 'rire', oeil: 'plisse', sourcil: [0.022, -0.08] },
-  triste: { bouche: 'triste', oeil: 'mi', sourcil: [0.012, -0.36] },
-  colere: { bouche: 'serree', oeil: 'mi', sourcil: [-0.03, 0.4] },
-  surprise: { bouche: 'ronde', oeil: 'large', sourcil: [0.045, -0.04] },
-  peur: { bouche: 'crispee', oeil: 'large', sourcil: [0.034, -0.3] },
-  fatigue: { bouche: 'neutre', oeil: 'mi', sourcil: [-0.004, -0.12] },
+const JAMBES_DEBOUT = {
+  thigh_l: [-2, 7, 4],
+  calf_l: [5],
+  foot_l: [-3, 0, -4],
+  thigh_r: [-1, -11, -3],
+  calf_r: [3],
+  foot_r: [-2, 0, 3],
 };
-export const OUVERTURES = { ouvert: 1, mi: 0.5, large: 1.28, ferme: 0, plisse: -1 };
+const DOS_DROIT = { spine_01: [1], spine_02: [1], spine_03: [-1], neck_01: [4], Head: [-4] };
+const BRAS_BAS = sym({ clavicle_l: [0, 0, -4], upperarm_l: [-3, 0, -72], lowerarm_l: [0, -17, 0], hand_l: [0, 0, -4] });
+
+export const POSES = {
+  debout: { titre: 'Debout, détendu', ...JAMBES_DEBOUT, ...DOS_DROIT, ...BRAS_BAS },
+  mainsHanches: {
+    titre: 'Mains sur les hanches',
+    ...JAMBES_DEBOUT,
+    ...DOS_DROIT,
+    ...sym({ clavicle_l: [0, 0, 2], upperarm_l: [14, 0, -46, 34], lowerarm_l: [0, -98, 0] }),
+    mains: 'ouverte',
+    vise: {
+      l: { sur: 'hancheG', axes: 'pelvis', ecart: [0.012, 0.02, 0], doigts: [-0.35, -0.35, 0.85], paume: [-0.9, -0.1, -0.4], coude: [1, 0, -0.35] },
+      r: { sur: 'hancheD', axes: 'pelvis', ecart: [-0.012, 0.02, 0], doigts: [0.35, -0.35, 0.85], paume: [0.9, -0.1, -0.4], coude: [-1, 0, -0.35] },
+    },
+  },
+  brasCroises: {
+    titre: 'Bras croisés',
+    ...JAMBES_DEBOUT,
+    ...DOS_DROIT,
+    ...sym({ clavicle_l: [0, -8, -2], upperarm_l: [-34, 0, -66], lowerarm_l: [0, -100, 0] }),
+    vise: {
+      l: { sur: 'brasD', ecart: [0.03, -0.075, 0.035], doigts: [-0.96, 0.22, -0.1], paume: [-0.1, -0.1, -1], coude: [0.75, -0.9, 0.35] },
+      r: { sur: 'brasG', ecart: [0.012, -0.02, 0.005], doigts: [0.8, 0.45, -0.4], paume: [-0.4, 0, -0.9], coude: [-0.75, -0.9, 0.55] },
+    },
+  },
+  mainsDos: {
+    titre: 'Mains dans le dos',
+    ...JAMBES_DEBOUT,
+    ...DOS_DROIT,
+    ...sym({ clavicle_l: [0, 6, -4], upperarm_l: [24, 0, -66, -58], lowerarm_l: [0, -58, 0] }),
+    vise: {
+      l: { sur: 'reins', axes: 'pelvis', ecart: [-0.02, -0.03, -0.012], doigts: [-0.9, -0.4, 0], paume: [0, 0.1, 1], coude: [0.9, -0.1, -0.6] },
+      r: { sur: 'reins', axes: 'pelvis', ecart: [0.02, -0.045, -0.045], doigts: [0.9, -0.4, 0], paume: [0, 0.1, 1], coude: [-0.9, -0.1, -0.6] },
+    },
+  },
+  pensif: {
+    titre: 'Pensif, main au menton',
+    ...JAMBES_DEBOUT,
+    ...DOS_DROIT,
+    Head: [6, 0, 4],
+    ...sym({ upperarm_l: [-40, 0, -68], lowerarm_l: [0, -100, 0] }),
+    vise: {
+      l: { sur: 'coudeD', ecart: [0.03, -0.03, 0.02], doigts: [-0.95, 0.05, -0.1], paume: [0, 0.9, -0.35], coude: [0.7, -1, 0.1] },
+      r: { sur: 'menton', axes: 'Head', ecart: [0, -0.03, 0.012], bout: 1.25, epaisseur: 0.02, doigts: [0.45, 0.75, -0.15], paume: [0.1, 0.35, -1], coude: [-0.35, -1, 0.35] },
+    },
+  },
+  telephone: {
+    titre: 'Au téléphone',
+    ...JAMBES_DEBOUT,
+    ...DOS_DROIT,
+    ...BRAS_BAS,
+    Head: [2, 0, -5],
+    upperarm_r: [-38, 0, 58, 10],
+    lowerarm_r: [0, 142, 0],
+    mainDroite: 'prise',
+    vise: { r: { sur: 'oreilleD', axes: 'Head', ecart: [-0.028, -0.03, 0.02], doigts: [0.1, 0.92, -0.25], paume: [1, -0.05, 0.1], coude: [-0.55, -1, 0.25] } },
+  },
+  boire: {
+    titre: 'Boire une gorgée',
+    ...JAMBES_DEBOUT,
+    ...DOS_DROIT,
+    ...BRAS_BAS,
+    Head: [-7],
+    upperarm_r: [-52, 0, 58, 20],
+    lowerarm_r: [0, 118, 0],
+    mainDroite: 'prise',
+    vise: { r: { sur: 'bouche', axes: 'Head', ecart: [-0.052, -0.045, 0.055], doigts: [0.35, 0.1, 0.9], paume: [1, 0, -0.2], coude: [-0.8, -0.9, 0.2] } },
+  },
+  pointer: {
+    titre: 'Montrer du doigt',
+    ...JAMBES_DEBOUT,
+    ...DOS_DROIT,
+    ...BRAS_BAS,
+    upperarm_r: [0, 78, 6],
+    lowerarm_r: [0, 8, 0],
+    hand_r: [0, 0, 0],
+    mainDroite: 'pointe',
+  },
+  lire: {
+    titre: 'Lire, debout',
+    ...JAMBES_DEBOUT,
+    ...DOS_DROIT,
+    neck_01: [14],
+    Head: [12],
+    ...sym({ upperarm_l: [-22, 0, -66, 6], lowerarm_l: [0, -92, 0, 58], hand_l: [0, 0, 8] }),
+    mains: 'prise',
+  },
+  porter: {
+    titre: 'Porter une charge',
+    ...JAMBES_DEBOUT,
+    spine_01: [-4],
+    spine_02: [-3],
+    spine_03: [-1],
+    neck_01: [6],
+    Head: [-2],
+    ...sym({ upperarm_l: [-14, 0, -66, 4], lowerarm_l: [0, -84, 0, 78], hand_l: [0, 0, 0] }),
+    mains: 'ouverte',
+  },
+  assisChaise: {
+    titre: 'Assis, mains sur les cuisses',
+    bassin: [0, 0.5, 0],
+    pelvis: [-6],
+    spine_01: [4],
+    spine_02: [2],
+    spine_03: [2],
+    neck_01: [4],
+    Head: [-6],
+    ...sym({ thigh_l: [-80, 7, 2], calf_l: [82, 0, 0], foot_l: [2, 0, 0], upperarm_l: [-26, 0, -66], lowerarm_l: [0, -58, 0] }),
+    mains: 'ouverte',
+    vise: {
+      l: { sur: 'cuisseG', axes: 'root', ecart: [-0.01, 0.018, 0.02], doigts: [-0.3, -0.1, 0.95], paume: [0, -1, -0.05], coude: [0.9, -0.3, -0.5] },
+      r: { sur: 'cuisseD', axes: 'root', ecart: [0.01, 0.018, 0.02], doigts: [0.3, -0.1, 0.95], paume: [0, -1, -0.05], coude: [-0.9, -0.3, -0.5] },
+    },
+  },
+  assisSol: {
+    titre: 'Assis par terre, en tailleur',
+    bassin: [0, 0.12, 0],
+    pelvis: [-8],
+    spine_01: [12],
+    spine_02: [10],
+    spine_03: [6],
+    neck_01: [2],
+    Head: [-10],
+    ...sym({ thigh_l: [-80, 52, 0], calf_l: [122, 0, 0], foot_l: [16, 0, -30], upperarm_l: [-26, 0, -62], lowerarm_l: [0, -52, 0] }),
+    vise: {
+      l: { sur: 'genouG', axes: 'root', ecart: [-0.02, 0.02, -0.03], doigts: [0.35, -0.35, 0.8], paume: [0, -1, -0.1], coude: [1, 0, -0.4] },
+      r: { sur: 'genouD', axes: 'root', ecart: [0.02, 0.02, -0.03], doigts: [-0.35, -0.35, 0.8], paume: [0, -1, -0.1], coude: [-1, 0, -0.4] },
+    },
+  },
+  genouxContreSoi: {
+    titre: 'Assis, genoux contre soi',
+    bassin: [0, 0.12, 0],
+    pelvis: [-14],
+    spine_01: [16],
+    spine_02: [12],
+    spine_03: [8],
+    neck_01: [8],
+    Head: [0],
+    ...sym({ thigh_l: [-104, 4, 2], calf_l: [106, 0, 0], foot_l: [4], clavicle_l: [0, -10, 0], upperarm_l: [-58, 0, -62, 10], lowerarm_l: [0, -52, 0] }),
+    vise: {
+      l: { sur: 'genouD', axes: 'root', ecart: [0.02, -0.1, 0.05], doigts: [-0.95, -0.1, 0.1], paume: [0, 0, -1], coude: [1, -0.3, 0.2] },
+      r: { sur: 'genouG', axes: 'root', ecart: [-0.02, -0.075, 0.085], doigts: [0.95, -0.1, 0.1], paume: [0, 0, -1], coude: [-1, -0.3, 0.2] },
+    },
+  },
+  aGenoux: {
+    titre: 'À genoux',
+    bassin: [0, 0.5, 0],
+    ...DOS_DROIT,
+    ...sym({ thigh_l: [-6, 0, 5], calf_l: [98, 0, 0], foot_l: [44], ball_l: [-10], upperarm_l: [-10, 0, -70], lowerarm_l: [0, -34, 0], hand_l: [0, 0, -6] }),
+  },
+  allonge: {
+    titre: 'Allongé sur le dos',
+    bassin: [0, 0.12, 0],
+    pelvis: [-90],
+    neck_01: [6],
+    Head: [2],
+    ...sym({ thigh_l: [-3, 10, 5], calf_l: [5], foot_l: [24], upperarm_l: [2, 0, -62], lowerarm_l: [0, -24, 0], hand_l: [0, 0, -4] }),
+  },
+  dormirCote: {
+    titre: 'Endormi sur le côté',
+    bassin: [0, 0.2, 0],
+    pelvis: [-90, 0, 0, 90],
+    spine_01: [8],
+    spine_02: [8],
+    spine_03: [6],
+    neck_01: [8, 0, 8],
+    Head: [6, 0, 8],
+    thigh_l: [-58, 0, -4],
+    calf_l: [72],
+    foot_l: [18],
+    thigh_r: [-38, 0, 2],
+    calf_r: [56],
+    foot_r: [18],
+    upperarm_l: [-62, 0, -40],
+    lowerarm_l: [0, -70, 0],
+    upperarm_r: [-70, 0, 46],
+    lowerarm_r: [0, 118, 0],
+    vise: {
+      l: { sur: 'sternum', ecart: [-0.1, -0.02, 0.17], doigts: [-0.75, 0.3, 0.3], paume: [-0.75, 0, -0.5], coude: [0.3, -0.8, 0.6] },
+      r: { sur: 'joueD', axes: 'Head', ecart: [-0.02, -0.02, 0], doigts: [0.1, 0.95, -0.15], paume: [1, 0, 0], coude: [-0.2, -0.8, 1] },
+    },
+    expression: 'sommeil',
+  },
+  assisCanoe: {
+    titre: 'Pagayer',
+    pelvis: [-4],
+    spine_01: [8],
+    spine_02: [6],
+    spine_03: [4],
+    neck_01: [0],
+    Head: [-10],
+    ...sym({ thigh_l: [-66, 10, 0], calf_l: [104, 0, 0], foot_l: [30], ball_l: [0], upperarm_l: [-40, 0, -50], lowerarm_l: [0, -40, 0], hand_l: [0, 0, 0] }),
+    bassin: [0, 0.42, 0],
+    mains: 'prise',
+  },
+};
+
+const clips = new Map();
+const e = new THREE.Euler();
+const AXE = { bras: new THREE.Vector3(1, 0, 0), corps: new THREE.Vector3(0, 1, 0) };
+
+/** Rotation locale d'un os de la base pour des angles donnés. */
+export function rotationPose(base, nom, [x = 0, y = 0, z = 0, t = 0]) {
+  const b = base.get(nom);
+  const d = new THREE.Quaternion().setFromEuler(e.set(x * deg, y * deg, z * deg, 'XYZ'));
+  if (t) d.multiply(new THREE.Quaternion().setFromAxisAngle(estBras(nom) ? AXE.bras : AXE.corps, t * deg));
+  const parent = b.parent ? base.get(b.parent).q.clone().invert() : new THREE.Quaternion();
+  return parent.multiply(d).multiply(b.q);
+}
+
+/** Orientations de repos de la base, par nom d'os. */
+export function tableBase(os) {
+  return new Map(os.map((o) => [o.nom, { parent: o.parent, p: new THREE.Vector3().fromArray(o.p), q: new THREE.Quaternion().fromArray(o.q) }]));
+}
+
+function mainsDe(pose) {
+  const r = {};
+  for (const [cote, cle] of [['l', 'mainGauche'], ['r', 'mainDroite']]) {
+    const m = MAINS[pose[cle] || pose.mains || 'detendue'];
+    for (const [n, v] of Object.entries(m)) if (n.endsWith(`_${cote}`)) r[n] = v;
+  }
+  return r;
+}
+
+/** Clip Three.js d'une pose, compatible avec les gestes de la base (on peut passer de l'un à l'autre en fondu). */
+export function clipPose(os, nom, echelle) {
+  const cle = `${nom}|${echelle.toFixed(3)}`;
+  if (clips.has(cle)) return clips.get(cle);
+  const pose = POSES[nom];
+  const base = tableBase(os);
+  const angles = { ...mainsDe(pose), ...pose };
+  const pistes = [];
+  for (const o of os) {
+    const q = rotationPose(base, o.nom, Array.isArray(angles[o.nom]) ? angles[o.nom] : []);
+    pistes.push(new THREE.QuaternionKeyframeTrack(`${o.nom}.quaternion`, [0, 1], [...q.toArray(), ...q.toArray()]));
+  }
+  // Le bassin est un enfant de la racine, dont le repère est tourné : on convertit sa position.
+  const racine = base.get('root');
+  const p = new THREE.Vector3(...(pose.bassin || [0, 0.949, 0])).multiplyScalar(echelle).applyQuaternion(racine.q.clone().invert());
+  pistes.push(new THREE.VectorKeyframeTrack('pelvis.position', [0, 1], [...p.toArray(), ...p.toArray()]));
+  pistes.push(new THREE.VectorKeyframeTrack('root.position', [0, 1], [0, 0, 0, 0, 0, 0]));
+  const clip = new THREE.AnimationClip(nom, 1, pistes);
+  clip.userData = { boucle: true, pose: true };
+  clips.set(cle, clip);
+  return clip;
+}

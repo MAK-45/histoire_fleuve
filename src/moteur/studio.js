@@ -116,6 +116,7 @@ export class Studio {
       const tic = Math.floor(this.temps * cadence);
       const avance = vue.animee && !this.pause && tic !== vue.tic;
       if (!avance && !vue.sale) continue;
+      vue.neuve = vue.sale;
       const t = cadence < 60 ? tic / cadence : this.temps;
       vue.maj?.(t, avance ? Math.max(0, t - (vue.t ?? t)) : 0);
       vue.t = t;
@@ -148,13 +149,15 @@ export class Studio {
       toile.width = w;
       toile.height = h;
     }
-    this.rendre(vue.scene, vue.camera, vue.style, w, h, this.dpr, t);
-    if (!vue.scene.background) peindreFond(vue.ctx, w, h, vue.style);
+    this.rendre(vue.scene, vue.camera, vue.style, w, h, this.dpr, t, vue.neuve);
+    vue.neuve = false;
+    if (!vue.scene.background) peindreFond(vue.ctx, w, h, vue.scene.userData.fond || vue.style?.fond);
     vue.ctx.drawImage(this.rendu.domElement, 0, this.hauteur - h, w, h, 0, 0, w, h);
     vue.apres?.(vue.ctx, w, h, t);
   }
 
-  rendre(scene, camera, style, w, h, dpr = 1, t = this.temps) {
+  /** neuve : l'objet a changé sans que le temps avance, il faut donc recalculer ses ombres. */
+  rendre(scene, camera, style, w, h, dpr = 1, t = this.temps, neuve = true) {
     if (w > this.largeur || h > this.hauteur) {
       this.largeur = Math.max(w, this.largeur);
       this.hauteur = Math.max(h, this.hauteur);
@@ -165,7 +168,13 @@ export class Studio {
     ecran.uTaille.value.set(w, h);
     ecran.uDpr.value = dpr;
     ecran.uTemps.value = t;
-    if (camera.isPerspectiveCamera && Math.abs(camera.aspect - w / h) > 1e-4) {
+    style?.avantImage?.(t);
+    // Plusieurs plans d'une même scène partagent la carte d'ombres de l'instant.
+    const ombres = neuve || scene.userData.ombres !== t;
+    scene.userData.ombres = t;
+    this.rendu.shadowMap.autoUpdate = false;
+    this.rendu.shadowMap.needsUpdate = ombres;
+    if (camera.isPerspectiveCamera && Math.abs(camera.aspect - w / h) > 0.01) {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
     }
@@ -182,15 +191,14 @@ export class Studio {
     toile.width = w;
     toile.height = h;
     const ctx = toile.getContext('2d');
-    if (!scene.background) peindreFond(ctx, w, h, style);
+    if (!scene.background) peindreFond(ctx, w, h, scene.userData.fond || style?.fond);
     ctx.drawImage(this.rendu.domElement, 0, this.hauteur - h, w, h, 0, 0, w, h);
     return toile;
   }
 }
 
-/** Fond de studio du style : une couleur, ou [centre, bords] pour un cyclorama. */
-export function peindreFond(ctx, w, h, style) {
-  const fond = style?.fond;
+/** Fond : une couleur, [centre, bords] pour un cyclorama, { haut, bas } pour un ciel. */
+export function peindreFond(ctx, w, h, fond) {
   if (!fond) {
     ctx.clearRect(0, 0, w, h);
     return;
@@ -199,6 +207,11 @@ export function peindreFond(ctx, w, h, style) {
     const g = ctx.createRadialGradient(w * 0.5, h * 0.55, 0, w * 0.5, h * 0.55, Math.hypot(w, h) * 0.58);
     g.addColorStop(0, fond[0]);
     g.addColorStop(1, fond[1]);
+    ctx.fillStyle = g;
+  } else if (fond.haut) {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, fond.haut);
+    g.addColorStop(0.8, fond.bas);
     ctx.fillStyle = g;
   } else ctx.fillStyle = fond;
   ctx.fillRect(0, 0, w, h);

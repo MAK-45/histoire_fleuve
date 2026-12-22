@@ -3,9 +3,10 @@ import { borne } from './geo.js';
 
 /**
  * Présentoir : une petite scène de studio pour montrer un objet seul dans un style.
- * Sert au comparateur de styles, à la bibliothèque, au casting et aux captures de contrôle.
+ * Sert au comparateur de styles, à la bibliothèque et aux captures de contrôle.
+ * legende : part de l'image, en bas, laissée libre pour un titre posé par-dessus.
  */
-export function creerPresentoir(style, objet, { focale = 26, socle = true, marge = 1.12, studio: st } = {}) {
+export function creerPresentoir(style, objet, { focale = 26, socle = true, marge = 1.12, legende = 0, studio: st } = {}) {
   const scene = new THREE.Scene();
   scene.add(objet);
   objet.updateWorldMatrix(true, true);
@@ -31,8 +32,10 @@ export function creerPresentoir(style, objet, { focale = 26, socle = true, marge
     vue.el = borne(el, -0.05, 1.45);
     vue.zoom = zoom;
     camera.aspect = aspect;
-    const demiV = (focale * Math.PI) / 360;
-    const demiH = Math.atan(Math.tan(demiV) * aspect);
+    // L'image glisse vers le haut d'une demi-légende : le sujet reste centré dans la partie libre.
+    if (legende) camera.setViewOffset(1000 * aspect, 1000, 0, 500 * legende, 1000 * aspect, 1000);
+    const demiV = Math.atan(Math.tan((focale * Math.PI) / 360) * (1 - legende));
+    const demiH = Math.atan(Math.tan((focale * Math.PI) / 360) * aspect);
     const hauteur = (zone.haut / 2) * Math.cos(vue.el) + zone.large * Math.sin(Math.abs(vue.el));
     const d = Math.max(zone.large / Math.tan(demiH), hauteur / Math.tan(demiV)) * marge + Math.min(zone.large, 0.8) * 0.4;
     camera.position

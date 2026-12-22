@@ -1,0 +1,134 @@
+{
+ "peaux": {
+  "jeune-clair-h": [
+   0.7545,
+   0.4117,
+   0.26
+  ],
+  "jeune-clair-f": [
+   0.7085,
+   0.4353,
+   0.3007
+  ],
+  "jeune-fonce-h": [
+   0.0991,
+   0.0388,
+   0.0187
+  ],
+  "jeune-fonce-f": [
+   0.1414,
+   0.0467,
+   0.0238
+  ],
+  "mur-clair-h": [
+   0.6781,
+   0.3986,
+   0.2597
+  ],
+  "mur-clair-f": [
+   0.681,
+   0.4108,
+   0.2751
+  ],
+  "mur-fonce-h": [
+   0.1351,
+   0.047,
+   0.0209
+  ],
+  "mur-fonce-f": [
+   0.1442,
+   0.0451,
+   0.0221
+  ],
+  "age-clair-h": [
+   0.8182,
+   0.4532,
+   0.2641
+  ],
+  "age-clair-f": [
+   0.6927,
+   0.4283,
+   0.3039
+  ],
+  "age-fonce-h": [
+   0.1541,
+   0.0426,
+   0.0155
+  ],
+  "age-fonce-f": [
+   0.1337,
+   0.0255,
+   0.0094
+  ]
+ },
+ "tissus": {
+  "tshirt": {
+   "relief": true,
+   "ombre": true
+  },
+  "tshirtAmple": {
+   "relief": true,
+   "ombre": true
+  },
+  "tshirtAjuste": {
+   "relief": true,
+   "ombre": true
+  },
+  "tshirtLong": {
+   "relief": true,
+   "ombre": true
+  },
+  "chemise": {
+   "relief": true,
+   "ombre": true
+  },
+  "chemiseRayee": {
+   "relief": true,
+   "ombre": true
+  },
+  "chemisier": {
+   "relief": true,
+   "ombre": true
+  },
+  "veste": {
+   "relief": true,
+   "ombre": true
+  },
+  "costume": {
+   "relief": false,
+   "ombre": false
+  },
+  "salopette": {
+   "relief": true,
+   "ombre": true
+  },
+  "legging": {
+   "relief": true,
+   "ombre": true
+  },
+  "derbies": {
+   "relief": true,
+   "ombre": false
+  },
+  "mocassins": {
+   "relief": true,
+   "ombre": false
+  },
+  "bottines": {
+   "relief": false,
+   "ombre": false
+  },
+  "baskets": {
+   "relief": false,
+   "ombre": false
+  },
+  "tennis": {
+   "relief": false,
+   "ombre": false
+  },
+  "montagne": {
+   "relief": false,
+   "ombre": false
+  }
+ }
+}

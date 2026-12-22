@@ -78,6 +78,10 @@ export const M = {
     une(`metal${couleur}`, () => new THREE.MeshPhysicalMaterial({ color: couleur, metalness: 1, roughness: 0.4 })),
   cuir: (couleur) =>
     une(`cuir${couleur}`, () => new THREE.MeshPhysicalMaterial({ color: couleur, roughness: 0.55, bumpMap: T.grain(0.03), bumpScale: 0.8, clearcoat: 0.25, clearcoatRoughness: 0.5 })),
+  pierre: (couleur, { relief = 5 } = {}) =>
+    une(`pierre${couleur}${relief}`, () => new THREE.MeshPhysicalMaterial({ color: couleur, roughness: 0.88, bumpMap: T.grain(0.5, 5), bumpScale: relief, side: THREE.DoubleSide })),
+  feuillage: (couleur) =>
+    une(`feuillage${couleur}`, () => new THREE.MeshPhysicalMaterial({ color: couleur, roughness: 0.72, sheen: 0.5, sheenRoughness: 0.5, sheenColor: new THREE.Color(couleur).lerp(new THREE.Color('#e8ffd0'), 0.35), side: THREE.DoubleSide })),
   liquide: (couleur) => une(`liq${couleur}`, () => new THREE.MeshPhysicalMaterial({ color: couleur, roughness: 0.08, clearcoat: 1 })),
 };
 

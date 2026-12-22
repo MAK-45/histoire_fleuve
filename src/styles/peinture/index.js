@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { KitPeinture, materiaux } from './kit.js';
 import { V } from '../../moteur/geo.js';
 import { projecteur } from '../../moteur/lumiere.js';
-import personnage from '../../personnages/modeles/peinture.js';
 
 export default {
   id: 'peinture',
@@ -17,7 +16,6 @@ export default {
   tonalite: THREE.NoToneMapping,
   exposition: 1,
   kit: (cible, graine) => new KitPeinture(cible, graine),
-  personnage,
   materiaux,
   eclairer(scene, { rayon = 1.6, vers = [0, 0.4, 0], depuis = [1.8, 2.9, 2.2] } = {}) {
     return projecteur(scene, { depuis, vers, rayon, intensite: 1, carte: 1024, flou: 4, biaisNormal: 0.02, biais: -0.002 });

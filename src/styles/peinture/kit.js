@@ -16,11 +16,12 @@ const OMBRE = new THREE.Color('#4a3f78');
 function materiau({ coup }) {
   const m = new THREE.ShaderMaterial({
     lights: true,
+    fog: true,
     vertexColors: true,
     side: THREE.DoubleSide,
     defines: coup ? { COUP: 1 } : {},
     uniforms: {
-      ...THREE.UniformsUtils.merge([THREE.UniformsLib.lights, { uOmbre: { value: OMBRE }, uLumiere: { value: new THREE.Color('#fff1cf') } }]),
+      ...THREE.UniformsUtils.merge([THREE.UniformsLib.lights, THREE.UniformsLib.fog, { uOmbre: { value: OMBRE }, uLumiere: { value: new THREE.Color('#fff1cf') } }]),
       uTemps: ecran.uTemps,
     },
     vertexShader: /* glsl */ `
@@ -28,6 +29,7 @@ function materiau({ coup }) {
       #include <color_pars_vertex>
       #include <skinning_pars_vertex>
       #include <shadowmap_pars_vertex>
+      #include <fog_pars_vertex>
       uniform float uTemps;
       varying vec3 vN;
       #ifdef COUP
@@ -51,6 +53,7 @@ function materiau({ coup }) {
         #include <project_vertex>
         #include <worldpos_vertex>
         #include <shadowmap_vertex>
+        #include <fog_vertex>
         vN = normalize(normalMatrix * objectNormal);
       }`,
     fragmentShader: /* glsl */ `
@@ -65,6 +68,7 @@ function materiau({ coup }) {
       #include <lights_pars_begin>
       #include <shadowmap_pars_fragment>
       #include <shadowmask_pars_fragment>
+      #include <fog_pars_fragment>
       void main() {
         vec3 base = vColor.rgb;
         float jour = dot(normalize(vN), directionalLights[0].direction);
@@ -82,6 +86,7 @@ function materiau({ coup }) {
         vec3 c = t < 0.55 ? mix(sombre, base, t / 0.55) : mix(base, clair, (t - 0.55) / 0.45);
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
+        #include <fog_fragment>
       }`,
   });
   m.userData.partage = true;

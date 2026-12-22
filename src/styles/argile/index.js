@@ -4,7 +4,6 @@ import { boite, deformer, teinter } from '../../moteur/geo.js';
 import { fbm } from '../../moteur/bruit.js';
 import { ambiance, projecteur } from '../../moteur/lumiere.js';
 import { studio } from '../../moteur/studio.js';
-import personnage from '../../personnages/modeles/argile.js';
 
 function softbox() {
   const s = new THREE.Scene();
@@ -33,7 +32,6 @@ export default {
   tonalite: THREE.NeutralToneMapping,
   exposition: 1.02,
   kit: (cible, graine) => new KitArgile(cible, graine),
-  personnage,
   avantImage: fremir,
   materiaux: { pate },
   eclairer(scene, { rayon = 1.6, vers = [0, 0.4, 0], depuis = [1.9, 3.1, 2.3] } = {}) {

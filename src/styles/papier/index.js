@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { KitPapier, papier } from './kit.js';
 import { ambiance, projecteur } from '../../moteur/lumiere.js';
 import { rectangle } from '../../moteur/geo.js';
-import personnage from '../../personnages/modeles/papier.js';
 
 export default {
   id: 'papier',
@@ -17,7 +16,6 @@ export default {
   tonalite: THREE.NoToneMapping,
   exposition: 1,
   kit: (cible, graine) => new KitPapier(cible, graine),
-  personnage,
   materiaux: { papier },
   eclairer(scene, { rayon = 1.6, vers = [0, 0.4, 0], depuis = [-1.3, 2.9, 2.7] } = {}) {
     ambiance(scene, '#fff9f2', '#d9a79c', 1.85);

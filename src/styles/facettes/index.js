@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { KitFacettes, matiere } from './kit.js';
 import { ambiance, projecteur } from '../../moteur/lumiere.js';
 import { creerAlea } from '../../moteur/alea.js';
-import personnage from '../../personnages/modeles/facettes.js';
 
 export default {
   id: 'facettes',
@@ -17,7 +16,6 @@ export default {
   tonalite: THREE.NoToneMapping,
   exposition: 1,
   kit: (cible, graine) => new KitFacettes(cible, graine),
-  personnage,
   materiaux: { matiere },
   eclairer(scene, { rayon = 1.6, vers = [0, 0.4, 0], depuis = [2.3, 2.7, 1.7] } = {}) {
     ambiance(scene, '#cfdcff', '#a57f9e', 1.75);

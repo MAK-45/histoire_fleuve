@@ -13,7 +13,7 @@ import { peser } from '../../moteur/peau.js';
 export const ENCRE = new THREE.Color('#1b1a2e');
 
 const commun = (uniforms) => ({
-  ...THREE.UniformsUtils.merge([THREE.UniformsLib.lights, uniforms]),
+  ...THREE.UniformsUtils.merge([THREE.UniformsLib.lights, THREE.UniformsLib.fog, uniforms]),
   uTaille: ecran.uTaille,
   uDpr: ecran.uDpr,
 });
@@ -21,6 +21,7 @@ const commun = (uniforms) => ({
 function materiauAplat({ eclat = 0, hachures = 1, seuil = 0.16, face = THREE.FrontSide } = {}) {
   const m = new THREE.ShaderMaterial({
     lights: true,
+    fog: true,
     vertexColors: true,
     side: face,
     uniforms: commun({
@@ -35,6 +36,7 @@ function materiauAplat({ eclat = 0, hachures = 1, seuil = 0.16, face = THREE.Fro
       #include <color_pars_vertex>
       #include <skinning_pars_vertex>
       #include <shadowmap_pars_vertex>
+      #include <fog_pars_vertex>
       varying vec3 vN;
       void main() {
         #include <color_vertex>
@@ -47,6 +49,7 @@ function materiauAplat({ eclat = 0, hachures = 1, seuil = 0.16, face = THREE.Fro
         #include <project_vertex>
         #include <worldpos_vertex>
         #include <shadowmap_vertex>
+        #include <fog_vertex>
         vN = normalize(transformedNormal);
       }`,
     fragmentShader: /* glsl */ `
@@ -62,6 +65,7 @@ function materiauAplat({ eclat = 0, hachures = 1, seuil = 0.16, face = THREE.Fro
       #include <lights_pars_begin>
       #include <shadowmap_pars_fragment>
       #include <shadowmask_pars_fragment>
+      #include <fog_pars_fragment>
       void main() {
         vec3 base = vColor.rgb;
         vec3 N = normalize(vN);
@@ -85,6 +89,7 @@ function materiauAplat({ eclat = 0, hachures = 1, seuil = 0.16, face = THREE.Fro
         c = mix(c, c * 0.42 + uEncre * 0.18, h * (1.0 - clair) * step(0.001, profond) * uHachures);
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
+        #include <fog_fragment>
       }`,
   });
   m.userData.partage = true;
@@ -94,13 +99,15 @@ function materiauAplat({ eclat = 0, hachures = 1, seuil = 0.16, face = THREE.Fro
 const materiauCerne = () => {
   const m = new THREE.ShaderMaterial({
     side: THREE.BackSide,
-    uniforms: { uEncre: { value: ENCRE }, uTaille: ecran.uTaille, uDpr: ecran.uDpr, uEp: { value: 0.0085 } },
+    fog: true,
+    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uEncre: { value: ENCRE }, uTaille: ecran.uTaille, uDpr: ecran.uDpr, uEp: { value: 0.0085 } },
     vertexShader: /* glsl */ `
       uniform vec2 uTaille;
       uniform float uDpr;
       uniform float uEp;
       #include <common>
       #include <skinning_pars_vertex>
+      #include <fog_pars_vertex>
       void main() {
         #include <beginnormal_vertex>
         #include <skinbase_vertex>
@@ -113,12 +120,16 @@ const materiauCerne = () => {
         float px = uEp * projectionMatrix[1][1] * uTaille.y * 0.5 / gl_Position.w;
         px = clamp(px, 1.1 * uDpr, 4.2 * uDpr);
         gl_Position.xy += d * px * 2.0 / uTaille * gl_Position.w;
+        #include <fog_vertex>
       }`,
     fragmentShader: /* glsl */ `
       uniform vec3 uEncre;
+      #include <common>
+      #include <fog_pars_fragment>
       void main() {
         gl_FragColor = vec4(uEncre, 1.0);
         #include <colorspace_fragment>
+        #include <fog_fragment>
       }`,
   });
   m.userData.partage = true;
@@ -129,7 +140,8 @@ const materiauTrait = () => {
   const m = new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
     vertexColors: true,
-    uniforms: { uTaille: ecran.uTaille, uDpr: ecran.uDpr, uDecal: { value: 0.0035 } },
+    fog: true,
+    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uTaille: ecran.uTaille, uDpr: ecran.uDpr, uDecal: { value: 0.0035 } },
     vertexShader: /* glsl */ `
       attribute vec3 aPrec;
       attribute vec3 aSuiv;
@@ -140,6 +152,7 @@ const materiauTrait = () => {
       #include <common>
       #include <color_pars_vertex>
       #include <skinning_pars_vertex>
+      #include <fog_pars_vertex>
       vec4 vue(vec3 p) {
         vec4 v = modelViewMatrix * vec4(p, 1.0);
         v.xyz += normalize(-v.xyz) * uDecal;
@@ -168,13 +181,17 @@ const materiauTrait = () => {
         px = clamp(px, 0.8 * uDpr, 5.0 * uDpr) * aTrait.z;
         C.xy += vec2(-d.y, d.x) * aTrait.x * px * 0.5 / e * C.w;
         gl_Position = C;
+        vec4 mvPosition = vec4(0.0, 0.0, -C.w, 1.0);
+        #include <fog_vertex>
       }`,
     fragmentShader: /* glsl */ `
       #include <common>
       #include <color_pars_fragment>
+      #include <fog_pars_fragment>
       void main() {
         gl_FragColor = vec4(vColor.rgb, 1.0);
         #include <colorspace_fragment>
+        #include <fog_fragment>
       }`,
   });
   m.userData.partage = true;

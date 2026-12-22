@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Histoire fleuve</title>
+    <meta
+      name="claude:search"
+      content="Livre illustré interactif en 3D : chaque scène est un petit plateau de cinéma animé que l’on lit comme une bande dessinée. On y compare six styles graphiques sur les mêmes objets, on crée des personnages réalistes à partir de graines, on fouille une bibliothèque d’assets Three.js par mots-clés. Autres noms : BD 3D, livre pop-up numérique, éditeur de personnages."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Young+Serif&display=swap" />
+    <link rel="stylesheet" href="/src/page.css" />
+  </head>
+  <body>
+    <header class="tete">
+      <a class="marque" href="#histoire">Histoire fleuve</a>
+      <nav aria-label="Rubriques">
+        <a href="#histoire">Histoire</a>
+        <a href="#personnages">Personnages</a>
+        <a href="#assets">Assets</a>
+        <a href="#styles">Styles</a>
+      </nav>
+      <button id="pause" type="button" aria-pressed="false">Pause</button>
+    </header>
+    <main id="vue" tabindex="-1">
+      <p class="attente">Le plateau s’installe…</p>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

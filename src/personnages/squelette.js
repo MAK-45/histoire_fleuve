@@ -1,83 +1,123 @@
-/** Squelette commun : mêmes articulations pour toutes les personnes et tous les styles. */
+/**
+ * Squelette de la base « Héros » (65 os aux noms Unreal), recalé sur la morphologie de chaque personnage.
+ *
+ * Principe : les gestes ne transmettent que des rotations. Chaque os garde donc l'orientation de la base ;
+ * on calcule seulement où il se trouve dans ce corps-ci, et de combien le corps (bras à 45°) est tourné
+ * par rapport à la pose de repos de la base (bras à l'horizontale).
+ */
 import * as THREE from 'three';
-import { lisse, V } from '../moteur/geo.js';
 
-/** nom : [parent, position dans la pose de construction]. G = gauche de la personne (+X). */
-const ARBRE = (m) => {
-  const { bras, jambe } = m;
-  return {
-    bassin: [null, V(0, m.yHanche, 0)],
-    dos: ['bassin', V(0, m.yTaille, 0)],
-    poitrine: ['dos', V(0, m.yPoitrine, 0)],
-    cou: ['poitrine', V(0, m.yCou, -m.C * 0.008)],
-    tete: ['cou', m.pivotTete.clone()],
-    brasG: ['poitrine', bras.G[0]], coudeG: ['brasG', bras.G[1]], mainG: ['coudeG', bras.G[2]],
-    brasD: ['poitrine', bras.D[0]], coudeD: ['brasD', bras.D[1]], mainD: ['coudeD', bras.D[2]],
-    cuisseG: ['bassin', jambe.G[0]], genouG: ['cuisseG', jambe.G[1]], piedG: ['genouG', jambe.G[2]],
-    cuisseD: ['bassin', jambe.D[0]], genouD: ['cuisseD', jambe.D[1]], piedD: ['genouD', jambe.D[2]],
-    jupeG: ['cuisseG', jambe.G[0].clone()], jupeD: ['cuisseD', jambe.D[0].clone()],
-  };
-};
-export const OS = ['bassin', 'dos', 'poitrine', 'cou', 'tete', 'brasG', 'coudeG', 'mainG', 'brasD', 'coudeD', 'mainD', 'cuisseG', 'genouG', 'piedG', 'cuisseD', 'genouD', 'piedD', 'jupeG', 'jupeD'];
+const V = () => new THREE.Vector3();
+const Q = () => new THREE.Quaternion();
 
-/** Crée les os. repos[nom] garde la position de construction, os[nom].userData.repos la position locale. */
-export function creerSquelette(m) {
-  const arbre = ARBRE(m);
-  const os = {};
-  const repos = {};
-  for (const nom of OS) {
-    const [parent, p] = arbre[nom];
-    const b = new THREE.Bone();
-    b.name = nom;
-    repos[nom] = p.clone();
-    b.position.copy(p);
-    if (parent) {
-      b.position.sub(repos[parent]);
-      os[parent].add(b);
-    }
-    b.userData.repos = b.position.clone();
-    os[nom] = b;
+// Os dont l'orientation suit l'enfant indiqué. Les autres (bassin, dos, tête) gardent la posture du corps.
+const SUIT = {};
+for (const c of ['l', 'r']) {
+  Object.assign(SUIT, {
+    [`clavicle_${c}`]: `upperarm_${c}`,
+    [`upperarm_${c}`]: `lowerarm_${c}`,
+    [`lowerarm_${c}`]: `hand_${c}`,
+    [`thigh_${c}`]: `calf_${c}`,
+    [`calf_${c}`]: `foot_${c}`,
+  });
+  for (const d of ['thumb', 'index', 'middle', 'ring', 'pinky']) {
+    SUIT[`${d}_01_${c}`] = `${d}_02_${c}`;
+    SUIT[`${d}_02_${c}`] = `${d}_03_${c}`;
+    SUIT[`${d}_03_${c}`] = `${d}_04_leaf_${c}`;
   }
-  return { os, repos, squelette: null, liste: OS.map((n) => os[n]) };
 }
 
-const I = Object.fromEntries(OS.map((n, i) => [n, i]));
+const BASE_BASSIN = 0.949;
+const DROIT = new Set(['root', 'pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head']);
+
+function centre(p, liste) {
+  const v = V();
+  for (const i of liste) v.add({ x: p[i * 3], y: p[i * 3 + 1], z: p[i * 3 + 2] });
+  return v.divideScalar(liste.length);
+}
+
+/** Position de chaque articulation dans le corps p, au même endroit anatomique que dans la base. */
+export function articulations(corps, p) {
+  const j = {};
+  for (const [nom, liste] of Object.entries(corps.joints)) j[nom] = centre(p, liste);
+  const hanches = j.thigh_l.clone().add(j.thigh_r).multiplyScalar(0.5);
+  const jambe = j.thigh_l.distanceTo(j.calf_l) + j.calf_l.distanceTo(j.foot_l);
+  const k = jambe / 0.89;
+  j.pelvis = hanches.clone().add(V().set(0, -0.022 * k, -0.007 * k));
+  let sol = Infinity;
+  const { faces } = corps;
+  for (let i = 0; i < faces.length; i++) sol = Math.min(sol, p[faces[i] * 3 + 1]);
+  j.root = V().set(0, sol, 0);
+  return { j, sol, k };
+}
 
 /**
- * Attache des pièces aux os : chaque fonction renvoie p => [os, poids, os, poids, os, poids].
- * rigide : pièce entière ; bras et jambe : plient au coude et au genou ; torse et jupe : souples.
+ * @returns {{ os: Map<string, THREE.Bone>, squelette: THREE.Skeleton, racine: THREE.Bone, echelle: number, sol: number }}
  */
-export function attaches(m) {
-  const charniere = (A, B, C, a, b, r) => {
-    const d = B.clone().sub(A).normalize().add(C.clone().sub(B).normalize()).normalize();
-    return (p) => {
-      const t = (p.x - B.x) * d.x + (p.y - B.y) * d.y + (p.z - B.z) * d.z;
-      const w = lisse(-r, r, t);
-      return [a, 1 - w, b, w];
-    };
+export function creerSquelette(corps, p) {
+  const { j, sol } = articulations(corps, p);
+  const base = new Map(corps.os.map((o) => [o.nom, { ...o, p: V().fromArray(o.p), q: Q().fromArray(o.q) }]));
+  const alignement = new Map();
+  const pose = new Map();
+
+  const direction = (table, a, b) => table(b).clone().sub(table(a)).normalize();
+  const enBase = (n) => base.get(n).p;
+  const ici = (n) => j[n];
+
+  // Main : deux directions connues (axe du majeur, travers index → auriculaire), donc orientation complète.
+  const repereMain = (table, c) => {
+    const y = direction(table, `hand_${c}`, `middle_01_${c}`);
+    const x = direction(table, `index_01_${c}`, `pinky_01_${c}`);
+    x.addScaledVector(y, -x.dot(y)).normalize();
+    return new THREE.Matrix4().makeBasis(x, y, V().crossVectors(x, y));
   };
-  const torse = (p) => {
-    const w1 = lisse(m.yHanche + m.C * 0.01, m.yTaille + m.C * 0.03, p.y);
-    const w2 = lisse(m.yTaille, m.yPoitrine + m.C * 0.02, p.y);
-    if (w2 > 0) return [I.dos, 1 - w2, I.poitrine, w2];
-    return [I.bassin, 1 - w1, I.dos, w1];
+
+  for (const o of corps.os) {
+    const parent = o.parent ? alignement.get(o.parent) : Q();
+    let a;
+    if (DROIT.has(o.nom)) a = Q();
+    else if (/^hand_/.test(o.nom)) {
+      const c = o.nom.slice(-1);
+      a = Q().setFromRotationMatrix(repereMain(ici, c).multiply(repereMain(enBase, c).transpose()));
+    } else if (/^foot_/.test(o.nom)) {
+      // Le pied reste à plat : on ne garde que son ouverture vers l'extérieur.
+      const c = o.nom.slice(-1);
+      const d = direction(ici, o.nom, `ball_${c}`);
+      const e = direction(enBase, o.nom, `ball_${c}`);
+      a = Q().setFromAxisAngle(V().set(0, 1, 0), Math.atan2(d.x, d.z) - Math.atan2(e.x, e.z));
+    } else if (SUIT[o.nom]) {
+      const cible = direction(ici, o.nom, SUIT[o.nom]);
+      const depart = direction(enBase, o.nom, SUIT[o.nom]).applyQuaternion(parent);
+      a = Q().setFromUnitVectors(depart, cible).multiply(parent);
+    } else a = parent.clone();
+    alignement.set(o.nom, a);
+    pose.set(o.nom, { p: j[o.nom] || V(), q: a.clone().multiply(base.get(o.nom).q) });
+  }
+
+  const os = new Map();
+  const liste = [];
+  const inverses = [];
+  const ajouter = (nom, parent, p0, q0) => {
+    const b = new THREE.Bone();
+    b.name = nom;
+    const pp = parent ? pose.get(parent) : null;
+    const inv = pp ? pp.q.clone().invert() : Q();
+    b.position.copy(p0).sub(pp ? pp.p : V()).applyQuaternion(inv);
+    b.quaternion.copy(inv).multiply(q0);
+    b.userData.repos = { p: b.position.clone(), q: b.quaternion.clone() };
+    if (parent) os.get(parent).add(b);
+    os.set(nom, b);
+    liste.push(b);
+    pose.set(nom, { p: p0, q: q0 });
+    inverses.push(new THREE.Matrix4().compose(p0, q0, V().set(1, 1, 1)).invert());
   };
-  return {
-    rigide: (nom) => () => [I[nom], 1],
-    bras: (c) => charniere(...m.bras[c], I[`bras${c}`], I[`coude${c}`], m.r.coude * 1.5),
-    jambe: (c) => charniere(...m.jambe[c], I[`cuisse${c}`], I[`genou${c}`], m.r.genou * 1.6),
-    /** Chaussure : le pied sous la cheville, le tibia au-dessus (tige de botte). */
-    pied: (c) => (p) => {
-      const w = lisse(m.yCheville * 1.15, m.yCheville * 2.1, p.y);
-      return [I[`pied${c}`], 1 - w, I[`genou${c}`], w];
-    },
-    torse,
-    /** Pan de vêtement sous la taille : suit les cuisses quand on s'assoit ou marche. raideur : 0 souple, 1 rigide. */
-    jupe: (bas, raideur = 0) => (p) => {
-      if (p.y >= m.yHanche) return torse(p);
-      const k = lisse(m.yHanche, m.yHanche - (m.yHanche - bas) * 0.55, p.y) * (1 - raideur);
-      const g = lisse(-m.lHanche * 1.5, m.lHanche * 1.5, p.x);
-      return [I.bassin, 1 - k, I.jupeG, k * g, I.jupeD, k * (1 - g)];
-    },
-  };
+  for (const o of corps.os) ajouter(o.nom, o.parent, pose.get(o.nom).p, pose.get(o.nom).q);
+  // Deux os de plus que la base : les yeux, pour le regard.
+  for (const c of ['l', 'r']) ajouter(`eye_${c}`, 'Head', j[`eye_${c}`], Q());
+
+  const echelle = (j.pelvis.y - sol) / BASE_BASSIN;
+  return { os, squelette: new THREE.Skeleton(liste, inverses), racine: os.get('root'), echelle, sol, joints: j, pose };
 }
+
+/** Indices d'os, pour écrire les poids de peau. */
+export const indexOs = (corps) => new Map([...corps.os.map((o) => o.nom), 'eye_l', 'eye_r'].map((n, i) => [n, i]));

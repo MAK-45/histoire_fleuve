@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { KitEncre, materiaux, ENCRE } from './kit.js';
 import { projecteur } from '../../moteur/lumiere.js';
-import personnage from '../../personnages/modeles/encre.js';
 
 export default {
   id: 'encre',
@@ -20,7 +19,6 @@ export default {
   tonalite: THREE.NoToneMapping,
   exposition: 1,
   kit: (cible, graine) => new KitEncre(cible, graine),
-  personnage,
   eclairer(scene, { rayon = 1.6, vers = [0, 0.4, 0], depuis = [1.6, 3.4, 2.4] } = {}) {
     return projecteur(scene, { depuis, vers, rayon, intensite: 1, carte: 1536, flou: 1.2 });
   },

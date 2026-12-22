@@ -1,55 +1,181 @@
-/** Vocabulaire des personnages : libellés affichés dans l'éditeur et valeurs tirées par l'ADN. */
+/** Vocabulaire des personnages : tout ce que l'éditeur propose et que le tirage au sort utilise. */
 
-export const GENRES = { f: 'Féminin', m: 'Masculin', n: 'Neutre' };
-
-export const AGES = {
-  enfant: { nom: 'Enfant', de: 5, a: 11 },
-  ado: { nom: 'Adolescence', de: 12, a: 17 },
-  adulte: { nom: 'Adulte', de: 20, a: 54 },
-  age: { nom: 'Âgé', de: 60, a: 84 },
+export const COULEURS_CHEVEUX = {
+  noir: '#17120f',
+  brunFonce: '#2b1e16',
+  brun: '#3f2d20',
+  chatain: '#5c4330',
+  chatainClair: '#7b5d40',
+  blondFonce: '#94754a',
+  blond: '#b7965f',
+  blondClair: '#cfb587',
+  auburn: '#5f3020',
+  roux: '#88431f',
 };
 
-export const PEAUX = ['#f6d7c3', '#f1c9ae', '#e8b896', '#dca67f', '#cd9069', '#b87b54', '#9c6443', '#7f4e35', '#643b29', '#4d2d21'];
-
-export const CHEVEUX = {
-  noir: '#231d24', brunFonce: '#3b2822', brun: '#553522', chatain: '#7a4d2c', blondFonce: '#a87b43', blond: '#d3a75c',
-  roux: '#b4511f', auburn: '#8a3621', gris: '#8f8d92', blanc: '#dcd9d4', bleu: '#2f6d9c', rose: '#cf6a86',
+export const COULEURS_YEUX = {
+  noir: '#2a180f',
+  marronFonce: '#3b2314',
+  marron: '#5a3a20',
+  noisette: '#725632',
+  ambre: '#80592f',
+  vert: '#666f52',
+  vertGris: '#757f70',
+  bleuGris: '#66788a',
+  bleu: '#617c92',
+  bleuClair: '#86a4b8',
 };
 
-export const YEUX = { brun: '#5b3420', noisette: '#8a5a2b', vert: '#5c7f4a', bleu: '#4b86b4', gris: '#7d8b97', noir: '#2c2224', ambre: '#b3752a' };
-
+/** Coupes : qui les porte volontiers (f, h), poids au tirage. */
 export const COUPES = {
-  court: 'Court', brosse: 'En épis', raie: 'Court, raie de côté', rase: 'Rasé', degarni: 'Dégarni', chauve: 'Chauve',
-  boucle: 'Bouclé', afro: 'Afro', carre: 'Carré', milong: 'Mi-long', long: 'Long', ondule: 'Long ondulé',
-  chignon: 'Chignon', queue: 'Queue de cheval', tresses: 'Deux tresses',
+  courtNet: { titre: 'Court net', h: 5, f: 0.4 },
+  courtMeche: { titre: 'Court, frange balayée', h: 5, f: 0.8 },
+  plaque: { titre: 'Plaqué en arrière', h: 3, f: 0.3 },
+  meche: { titre: 'Mèche sur le côté', h: 0.6, f: 3 },
+  rase: { titre: 'Ras', h: 2.4, f: 0.1 },
+  chauve: { titre: 'Chauve', h: 0.5, f: 0 },
+  afro: { titre: 'Afro', h: 0.4, f: 0.4 },
+  carre: { titre: 'Carré', h: 0.1, f: 2.6 },
+  carreAsymetrique: { titre: 'Carré plongeant', h: 0, f: 1.4 },
+  tresse: { titre: 'Tresse', h: 0, f: 2.6 },
+  queueDeCheval: { titre: 'Queue de cheval', h: 0.4, f: 3.2 },
+  long: { titre: 'Longs lisses', h: 0.25, f: 2.4 },
 };
 
-export const PILOSITES = { aucune: 'Aucune', naissante: 'Naissante', moustache: 'Moustache', bouc: 'Bouc', barbe: 'Barbe', longue: 'Barbe longue' };
-export const LUNETTES = { aucune: 'Aucune', rondes: 'Rondes', carrees: 'Carrées' };
+export const BARBES = {
+  aucune: { titre: 'Rasé de près' },
+  troisJours: { titre: 'Barbe de trois jours', ombre: 0.75 },
+  courte: { titre: 'Courte', longueur: 0.004, densite: 0.85 },
+  moyenne: { titre: 'Fournie', longueur: 0.009, densite: 0.95 },
+  longue: { titre: 'Longue', longueur: 0.022, densite: 1 },
+  moustache: { titre: 'Moustache', longueur: 0.006, densite: 1, style: 1 },
+  bouc: { titre: 'Bouc', longueur: 0.007, densite: 0.95, style: 2 },
+};
 
-export const HAUTS = { tshirt: 'T-shirt', mariniere: 'Marinière', chemise: 'Chemise', pull: 'Pull', roule: 'Col roulé' };
-export const VESTES = { aucune: 'Aucune', manteau: 'Manteau long', cire: 'Ciré', veste: 'Veste', gilet: 'Gilet' };
-export const BAS = { pantalon: 'Pantalon', short: 'Short', jupe: 'Jupe', robe: 'Robe', salopette: 'Salopette' };
-export const CHAUSSURES = { bottines: 'Bottines', bottes: 'Bottes', baskets: 'Baskets', souliers: 'Souliers' };
-export const COIFFES = { aucune: 'Aucune', bonnet: 'Bonnet', casquette: 'Casquette', chapeau: 'Chapeau', beret: 'Béret' };
+/** Teintures réelles, un peu passées : elles vont toutes ensemble. */
+export const TEINTURES = {
+  marine: '#2b3a4f',
+  denim: '#3f5877',
+  ardoise: '#4a5560',
+  olive: '#5c6044',
+  sauge: '#84947c',
+  moutarde: '#b8892f',
+  terracotta: '#a5543a',
+  brique: '#8a3b32',
+  bordeaux: '#5f2a33',
+  prune: '#59405c',
+  canard: '#2f6062',
+  ciel: '#8fa9bd',
+  creme: '#e0d8c7',
+  sable: '#c0ab8a',
+  camel: '#a98255',
+  chocolat: '#4b3527',
+  charbon: '#33363b',
+  gris: '#7f8489',
+  blanc: '#ebe8e0',
+  rose: '#c4958e',
+};
 
-/** Garde-robes accordées : haut, second ton du haut, veste, bas, chaussures, accent. */
-export const PALETTES = [
-  ['#efe4cf', '#2f4f73', '#c4622d', '#2f4358', '#5b3524', '#d9a02f'],
-  ['#c8402f', '#f1e2c4', '#2c4a5c', '#3d4a57', '#3a2a26', '#e7b13c'],
-  ['#e0a83a', '#fff1d2', '#3f5d49', '#54463c', '#6b4129', '#b9462f'],
-  ['#4f8a8b', '#f0e6d0', '#8a5a3a', '#2d3a4f', '#403430', '#e58a4f'],
-  ['#f3ead8', '#a8412f', '#e0b23a', '#35506b', '#efe6d6', '#c23b2b'],
-  ['#7b9a6d', '#efe6cd', '#5c4a3b', '#46566b', '#7a4a2c', '#d8763f'],
-  ['#d98a78', '#fbeedd', '#4d5f86', '#6a5044', '#4a2f2a', '#f0c25a'],
-  ['#2f5f8a', '#f2ead6', '#b5532f', '#c7a877', '#4b372c', '#e9c04e'],
-  ['#8b3f4a', '#f3dcc4', '#36474f', '#2a2f3a', '#241f22', '#c99a4a'],
-  ['#dfe3e0', '#51707a', '#6d7f5a', '#7a6650', '#5a3b2a', '#c95a35'],
-  ['#5b4f7a', '#eadfce', '#c98f3d', '#3a4256', '#38282b', '#8fb3a5'],
-  ['#e8c9a0', '#7a4a35', '#2f6a66', '#4a3a34', '#9a5a30', '#d2483a'],
-  ['#3e7356', '#f1e8d2', '#d3a13c', '#4c4f5a', '#e8dfd0', '#b84a34'],
-  ['#c96a3f', '#f6e6cf', '#4a4a52', '#7d8a70', '#593526', '#3f7f95'],
-];
+export const PIECES = {
+  haut: {
+    tshirt: { titre: 'T-shirt', genre: 'hf' },
+    tshirtAmple: { titre: 'T-shirt ample', genre: 'h' },
+    tshirtAjuste: { titre: 'T-shirt ajusté', genre: 'f' },
+    tshirtLong: { titre: 'Manches longues', genre: 'hf' },
+    chemise: { titre: 'Chemise rentrée', genre: 'h' },
+    chemiseRayee: { titre: 'Chemise rayée', genre: 'h', rayures: true },
+    chemisier: { titre: 'Chemisier rayé', genre: 'f', rayures: true },
+    veste: { titre: 'Veste de toile', genre: 'f', panneaux: { tissu: 'Veste', chemise: 'Chemise' } },
+    costume: { titre: 'Costume cravate', genre: 'h', panneaux: { tissu: 'Costume', chemise: 'Chemise et cravate' } },
+    salopette: { titre: 'Salopette de travail', genre: 'h', panneaux: { tissu: 'Salopette', tshirt: 'T-shirt' }, entier: true },
+  },
+  bas: {
+    jean: { titre: 'Jean droit', genre: 'hf' },
+    jeanUse: { titre: 'Jean usé', genre: 'hf' },
+    jeanAjuste: { titre: 'Jean ajusté', genre: 'f' },
+    pantalon: { titre: 'Pantalon droit', genre: 'hf' },
+    legging: { titre: 'Collant de sport', genre: 'f' },
+    jupe: { titre: 'Jupe', genre: 'f' },
+  },
+  chaussures: {
+    baskets: { titre: 'Baskets', genre: 'hf' },
+    tennis: { titre: 'Tennis', genre: 'hf' },
+    derbies: { titre: 'Derbies', genre: 'hf' },
+    mocassins: { titre: 'Mocassins', genre: 'hf' },
+    bottines: { titre: 'Bottines', genre: 'f' },
+    montagne: { titre: 'Chaussures de marche', genre: 'hf', panneaux: { cuir: 'Cuir', chaussette: 'Chaussette' } },
+  },
+  couvreChef: {
+    fedora: { titre: 'Chapeau', genre: 'hf' },
+    fedoraIncline: { titre: 'Chapeau incliné', genre: 'hf' },
+  },
+};
 
-export const POSES_NOMS = { debout: 'Debout', marche: 'Marche', course: 'Course', assis: 'Assis', pagaie: 'Pagaie', allonge: 'Allongé', salue: 'Salue', pense: 'Pense' };
-export const EXPRESSIONS_NOMS = { neutre: 'Neutre', sourire: 'Sourire', rire: 'Rire', triste: 'Triste', colere: 'Colère', surprise: 'Surprise', peur: 'Peur', fatigue: 'Fatigue' };
+/** Curseurs de l'éditeur, regroupés comme on décrit quelqu'un. [clé du trait, libellé, effet à −1, effet à +1] */
+export const CURSEURS = {
+  Visage: [
+    ['forme.ronde', 'Rond', '', 'très rond', true],
+    ['forme.ovale', 'Ovale', '', 'très ovale', true],
+    ['forme.carree', 'Carré', '', 'très carré', true],
+    ['forme.triangleInverse', 'En pointe', '', 'très pointu', true],
+    ['tete.hauteur', 'Hauteur', 'court', 'long'],
+    ['tete.largeur', 'Largeur', 'étroit', 'large'],
+    ['tete.rondeurs', 'Rondeurs', 'émacié', 'joufflu'],
+    ['joues.pommettes', 'Pommettes', 'effacées', 'saillantes'],
+    ['joues.creux', 'Creux des joues', 'pleines', 'creusées'],
+  ],
+  Front: [
+    ['front.hauteur', 'Hauteur', 'bas', 'haut'],
+    ['front.bombe', 'Courbure', 'fuyant', 'bombé'],
+    ['sourcils.hauteur', 'Sourcils', 'bas', 'hauts'],
+    ['sourcils.angle', 'Pente des sourcils', 'froncés', 'attendris'],
+    ['sourcils.arcade', 'Arcade', 'douce', 'marquée'],
+  ],
+  Yeux: [
+    ['yeux.taille', 'Taille', 'petits', 'grands'],
+    ['yeux.ecart', 'Écart', 'rapprochés', 'écartés'],
+    ['yeux.coinExterne', 'Coin externe', 'tombant', 'relevé'],
+    ['yeux.pli', 'Paupière', 'dégagée', 'lourde'],
+    ['yeux.epicanthus', 'Pli épicanthique', 'absent', 'marqué'],
+    ['yeux.enfonces', 'Profondeur', 'à fleur', 'enfoncés'],
+    ['yeux.poches', 'Poches', 'lisses', 'marquées'],
+  ],
+  Nez: [
+    ['nez.longueur', 'Longueur', 'court', 'long'],
+    ['nez.largeur', 'Largeur', 'fin', 'large'],
+    ['nez.bosse', 'Bosse', 'droit', 'busqué'],
+    ['nez.courbe', 'Profil', 'retroussé', 'aquilin'],
+    ['nez.pointe', 'Pointe', 'basse', 'haute'],
+    ['nez.pointeLargeur', 'Bout', 'fin', 'rond'],
+    ['nez.narinesLargeur', 'Narines', 'serrées', 'évasées'],
+  ],
+  Bouche: [
+    ['bouche.largeur', 'Largeur', 'petite', 'grande'],
+    ['bouche.hautVolume', 'Lèvre du haut', 'mince', 'pulpeuse'],
+    ['bouche.basVolume', 'Lèvre du bas', 'mince', 'pulpeuse'],
+    ['bouche.coins', 'Commissures', 'tombantes', 'relevées'],
+    ['bouche.position', 'Position', 'basse', 'haute'],
+    ['bouche.arc', 'Arc de Cupidon', 'plat', 'dessiné'],
+  ],
+  Menton: [
+    ['menton.largeur', 'Largeur', 'étroit', 'large'],
+    ['menton.hauteur', 'Hauteur', 'court', 'haut'],
+    ['menton.saillie', 'Profil', 'en retrait', 'volontaire'],
+    ['menton.os', 'Mâchoire', 'douce', 'anguleuse'],
+    ['menton.fossette', 'Fossette', 'lisse', 'marquée'],
+  ],
+  Oreilles: [
+    ['oreilles.taille', 'Taille', 'petites', 'grandes'],
+    ['oreilles.decollees', 'Écartement', 'plaquées', 'décollées'],
+    ['oreilles.lobe', 'Lobe', 'court', 'long'],
+  ],
+  Corps: [
+    ['epaules.largeur', 'Épaules', 'étroites', 'larges'],
+    ['taille.tour', 'Taille', 'fine', 'épaisse'],
+    ['hanches.tour', 'Hanches', 'étroites', 'larges'],
+    ['cou.longueur', 'Cou', 'court', 'long'],
+    ['cou.largeur', 'Encolure', 'fine', 'forte'],
+    ['cuisses.longueur', 'Jambes', 'courtes', 'longues'],
+    ['ventre.grossesse', 'Grossesse', '', 'à terme', true],
+  ],
+};
