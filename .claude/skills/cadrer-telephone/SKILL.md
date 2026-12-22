@@ -16,16 +16,15 @@ Même plan, mêmes acteurs, même décor que la planche : seule la caméra chang
 `format` (largeur / hauteur) décrit la partie de l'image **toujours visible**. Le texte ajoute sa propre hauteur, au-dessus (`haut`) ou au-dessous (`bas`), et le décor s'y prolonge derrière lui. Il ne couvre donc jamais ce qui est cadré, quelle que soit sa longueur ou la largeur de l'écran : cadrer comme si le texte n'existait pas.
 
 ```js
-/** Chapitre 2, p. 12, au téléphone : le départ. */
+/** Chapitre 1, p. 12, au téléphone : le départ. */
 export default {
   large: {
-    format: 0.72, // entre 0,45 et 1,3
-    cadre: { focale: 26 }, // ce qui change de la caméra de la planche ; sans cadre, la planche est seulement recadrée
+    format: 0.62, // entre 0,45 et 1,3
+    cadre: { de: [1.9, 1.5, 3.9], vers: [0.1, 0.75, 0], focale: 28 }, // ce qui change de la caméra de la planche
     texte: { haut: 8, x: 8, l: 80 }, // en centièmes de la largeur : marge, bord gauche, largeur des lignes
   },
   visage: {
-    format: 1.05,
-    cadre: { de: [0.4, 1.5, 0.9], vers: [0, 1.52, 0], focale: 70 },
+    format: 1.05, // sans cadre : la planche, seulement recadrée
     texte: { bas: 8, x: 10, l: 76, parole: true }, // parole : une phrase dite, écrite en rouge
   },
 };
