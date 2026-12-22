@@ -1,11 +1,550 @@
 {
-  "demo-walker": {
-    "name": "Voyageuse de démonstration",
-    "source": "Hors récit",
-    "identity": "Cheveux bruns, mèche latérale, bottines sombres",
-    "variants": {
-      "base": { "coat": "#ed783e", "source": "Modèle d’essai" },
-      "blue": { "coat": "#557be8", "source": "Variante d’essai" }
+  "heros": {
+    "nom": "Le héros",
+    "role": "Personnage principal",
+    "asset": "heros",
+    "identite": "Homme sans nom à ce stade du récit. Grand voyageur, lecteur, moqueur envers l'au-delà. Mort à 69 ans dans le Trieste de 1890.",
+    "invariants": "Arcade forte, nez légèrement busqué, menton avancé, yeux sombres. À conserver dans toutes les variantes.",
+    "defaut": "ressuscite",
+    "visage": {
+      "arcade": 1.3,
+      "nezBosse": 0.4,
+      "nezLong": 1.14,
+      "nezLarge": 0.98,
+      "machoire": 1.07,
+      "menton": 1.3,
+      "pommettes": 1.12,
+      "joues": 0.9,
+      "levresPleines": 0.85,
+      "iris": "#3a2a1c"
+    },
+    "variantes": {
+      "agonisant-1890": {
+        "nom": "Mourant, Trieste 1890",
+        "source": "p. 7 ; âge et état précisés p. 8",
+        "faits": "69 ans, malade affaibli, mains veinées, une centaine de cicatrices.",
+        "choix": "Cheveux, barbe et moustache gris, chemise de nuit écrue.",
+        "peau": "#dcb8a1",
+        "visage": {
+          "age": 1,
+          "joues": 0.8,
+          "levres": "#b98a80"
+        },
+        "morpho": {
+          "carrure": 0.97,
+          "muscle": 0.7,
+          "masse": 0.86,
+          "ampleur": 0.01
+        },
+        "vetement": "#e6dcc6",
+        "ageMains": 1,
+        "pilosite": {
+          "cheveux": "rares",
+          "barbe": true,
+          "moustache": true,
+          "sourcils": true,
+          "couleur": "#c9c5bd"
+        }
+      },
+      "souvenir-1890": {
+        "nom": "Souvenir de sa vie passée",
+        "source": "p. 8 et 9, retours en arrière",
+        "faits": "Voyageur et lecteur ; se disait sans peur, se riait des croyances sur l'au-delà.",
+        "choix": "Homme mûr, cheveux, barbe et moustache noirs, redingote anthracite, cravate bordeaux.",
+        "peau": "#d2a07c",
+        "visage": {
+          "age": 0.45
+        },
+        "morpho": {
+          "carrure": 1.03,
+          "muscle": 0.9,
+          "masse": 1
+        },
+        "vetement": "#4a4640",
+        "ageMains": 0.4,
+        "tenue": {
+          "type": "redingote"
+        },
+        "pilosite": {
+          "cheveux": "courts",
+          "barbe": true,
+          "moustache": true,
+          "sourcils": true,
+          "couleur": "#2b221d"
+        }
+      },
+      "ressuscite": {
+        "nom": "Ressuscité",
+        "source": "p. 7 à 9",
+        "faits": "Corps de vingt-cinq ans, vigoureux, sans cicatrice ni pilosité.",
+        "choix": "Combinaison claire (version tout public).",
+        "peau": "#e2ab84",
+        "morpho": {
+          "carrure": 1.05,
+          "muscle": 1.18,
+          "masse": 1.03
+        },
+        "vetement": "#e4e7e4"
+      }
+    }
+  },
+  "epouse": {
+    "nom": "Sa femme",
+    "role": "Épouse du héros",
+    "asset": "epouse",
+    "identite": "Elle tient le héros mourant dans ses bras.",
+    "invariants": "Chignon, robe sombre à col montant. Le texte ne la décrit pas : tout est choix visuel.",
+    "defaut": "trieste-1890",
+    "visage": {
+      "machoire": 0.85,
+      "arcade": 0.72,
+      "nezLarge": 0.86,
+      "nezLong": 0.96,
+      "cou": 0.84,
+      "levres": "#bf7d74",
+      "iris": "#50646b",
+      "age": 0.2
+    },
+    "variantes": {
+      "trieste-1890": {
+        "nom": "Trieste, 1890",
+        "source": "p. 7",
+        "choix": "Robe prune à manches gigot, col et poignets de dentelle, chignon châtain grisonnant.",
+        "peau": "#efcbb4",
+        "morpho": {
+          "taille": 1.64,
+          "carrure": 0.8,
+          "hanches": 1.06,
+          "tailleFine": 0.8,
+          "masse": 0.84,
+          "muscle": 0.7,
+          "buste": 0.35,
+          "manches": 0.75
+        },
+        "finesse": 0.84,
+        "vetement": "#54364f",
+        "bords": "#efe4d6",
+        "pilosite": {
+          "cheveux": "chignon",
+          "sourcils": true,
+          "couleur": "#7a5a49"
+        }
+      }
+    }
+  },
+  "la-mort": {
+    "nom": "La Mort",
+    "role": "Vision du héros mourant",
+    "asset": "la-mort",
+    "identite": "Eunuque gigantesque coiffé d'un turban, cimeterre à la main, qui se déplace comme sur un nuage.",
+    "invariants": "Visage d'ombre, impassible. Figure surnaturelle : traitement en contre-jour, jamais comique.",
+    "defaut": "vision",
+    "visage": {
+      "largeur": 1.06,
+      "machoire": 1.16,
+      "joues": 1.2,
+      "nezLarge": 1.3,
+      "levresPleines": 1.45,
+      "arcade": 1.25,
+      "cou": 1.3,
+      "levres": "#2f2433",
+      "iris": "#ffcf6a",
+      "yeux": 1.05
+    },
+    "variantes": {
+      "vision": {
+        "nom": "Vision au seuil",
+        "source": "p. 7",
+        "choix": "Caftan indigo, turban pourpre, joyaux d'or, yeux d'ambre.",
+        "peau": "#2a2130",
+        "morpho": {
+          "taille": 3.5,
+          "carrure": 1.28,
+          "masse": 1.32,
+          "muscle": 1,
+          "tailleFine": 1.25,
+          "hanches": 1.15,
+          "ampleur": 0.02
+        },
+        "finesse": 1.15,
+        "vetement": "#2b2a5c"
+      }
+    }
+  },
+  "dormeuse-pale": {
+    "nom": "La dormeuse pâle",
+    "role": "Dormeuse située deux mètres sous le héros",
+    "asset": "dormeuse-pale",
+    "identite": "Dormeuse au teint de porcelaine, figée au garde-à-vous.",
+    "invariants": "Peau presque blanche, traits fins.",
+    "defaut": "base",
+    "visage": {
+      "machoire": 0.84,
+      "arcade": 0.66,
+      "nezLarge": 0.82,
+      "nezLong": 0.9,
+      "levresPleines": 1.08,
+      "cou": 0.8,
+      "levres": "#dba79f",
+      "iris": "#7a94a0"
+    },
+    "variantes": {
+      "base": {
+        "nom": "Endormie",
+        "source": "p. 7 et 8",
+        "peau": "#f7e8df",
+        "morpho": {
+          "taille": 1.68,
+          "carrure": 0.86,
+          "hanches": 1.04,
+          "tailleFine": 0.86,
+          "masse": 0.85,
+          "muscle": 0.75,
+          "buste": 0.35
+        },
+        "finesse": 0.84,
+        "vetement": "#e4e7e4"
+      }
+    }
+  },
+  "dormeur-noir": {
+    "nom": "Le voisin noir",
+    "role": "Dormeur proche du héros",
+    "asset": "dormeur-noir",
+    "identite": "Homme noir endormi, non loin du héros.",
+    "invariants": "Peau brun profond, pommettes hautes.",
+    "defaut": "base",
+    "visage": {
+      "nezLarge": 1.26,
+      "levresPleines": 1.3,
+      "levres": "#7c483c",
+      "pommettes": 1.14,
+      "machoire": 1.03,
+      "iris": "#2a1a12"
+    },
+    "variantes": {
+      "base": {
+        "nom": "Endormi",
+        "source": "p. 8",
+        "peau": "#633c28",
+        "morpho": {
+          "taille": 1.84,
+          "carrure": 1.03
+        },
+        "vetement": "#e4e7e4"
+      }
+    }
+  },
+  "voisin-toscan": {
+    "nom": "Le voisin toscan",
+    "role": "Voisin immédiat, d'un côté",
+    "asset": "voisin-toscan",
+    "identite": "Homme brun, profil d'Italie centrale.",
+    "invariants": "Nez aquilin, menton marqué, teint mat.",
+    "defaut": "base",
+    "visage": {
+      "nezBosse": 1,
+      "nezLong": 1.34,
+      "nezLarge": 0.95,
+      "menton": 1.5,
+      "arcade": 1.1,
+      "levresPleines": 0.95,
+      "levres": "#a86a55",
+      "iris": "#38281c"
+    },
+    "variantes": {
+      "base": {
+        "nom": "Endormi",
+        "source": "p. 8",
+        "peau": "#c89468",
+        "morpho": {
+          "taille": 1.74
+        },
+        "vetement": "#e4e7e4"
+      }
+    }
+  },
+  "voisine-asiatique": {
+    "nom": "La voisine asiatique",
+    "role": "Voisine immédiate, de l'autre côté",
+    "asset": "voisine-asiatique",
+    "identite": "Femme asiatique endormie.",
+    "invariants": "Pommettes hautes, visage ovale.",
+    "defaut": "base",
+    "visage": {
+      "largeur": 1.01,
+      "pommettes": 1.18,
+      "machoire": 0.85,
+      "nezLarge": 0.98,
+      "nezLong": 0.82,
+      "arcade": 0.55,
+      "yeuxPlis": 0.1,
+      "levresPleines": 1.1,
+      "cou": 0.8,
+      "levres": "#c57f70",
+      "iris": "#2b1d14"
+    },
+    "variantes": {
+      "base": {
+        "nom": "Endormie",
+        "source": "p. 8",
+        "peau": "#eccaa4",
+        "morpho": {
+          "taille": 1.6,
+          "carrure": 0.85,
+          "hanches": 1,
+          "tailleFine": 0.86,
+          "masse": 0.84,
+          "muscle": 0.75,
+          "buste": 0.3
+        },
+        "finesse": 0.82,
+        "vetement": "#e4e7e4"
+      }
+    }
+  },
+  "dormeur-nordique": {
+    "nom": "Le Nordique",
+    "role": "Dormeur au-delà de la voisine asiatique",
+    "asset": "dormeur-nordique",
+    "identite": "Homme nordique à la taille imposante. Avant-bras droit rouge vif juste au-dessous du coude.",
+    "invariants": "Très grand, mâchoire large, avant-bras droit rouge.",
+    "defaut": "base",
+    "visage": {
+      "machoire": 1.15,
+      "menton": 1.4,
+      "arcade": 1.3,
+      "pommettes": 1.1,
+      "nezLong": 1.1,
+      "iris": "#6f93ab",
+      "levres": "#cc9284"
+    },
+    "variantes": {
+      "base": {
+        "nom": "Endormi, avant-bras inachevé",
+        "source": "p. 8",
+        "faits": "L'épiderme manque sous le coude droit.",
+        "choix": "Rouge laqué et fibres dessinées, sans réalisme anatomique (version tout public).",
+        "peau": "#f3d5c2",
+        "peauMainD": "#d8231c",
+        "peindre": "avant-bras-droit",
+        "morpho": {
+          "taille": 2.02,
+          "carrure": 1.12,
+          "masse": 1.1,
+          "muscle": 1.15
+        },
+        "finesse": 1.1,
+        "vetement": "#e4e7e4"
+      }
+    }
+  },
+  "dormeur-sans-visage": {
+    "nom": "L'homme sans visage",
+    "role": "Corps incomplet, plusieurs rangs plus loin",
+    "asset": "dormeur-sans-visage",
+    "identite": "Corps d'homme adulte dont le visage n'est pas terminé.",
+    "invariants": "Masque lisse couleur ivoire.",
+    "defaut": "base",
+    "visage": {
+      "inacheve": 1
+    },
+    "variantes": {
+      "base": {
+        "nom": "Visage inachevé",
+        "source": "p. 8",
+        "faits": "Visage incomplet : ni muscles ni peau.",
+        "choix": "Visage de statue ébauchée au lieu d'une blessure (version tout public).",
+        "peau": "#d9a27c",
+        "morpho": {},
+        "vetement": "#e4e7e4"
+      }
+    }
+  },
+  "dormeur-squelette": {
+    "nom": "Le corps de verre",
+    "role": "Corps incomplet, aperçu de loin",
+    "asset": "dormeur-squelette",
+    "identite": "Corps réduit à ses os et à ses viscères.",
+    "invariants": "Silhouette transparente, os clairs, organes stylisés.",
+    "defaut": "base",
+    "variantes": {
+      "base": {
+        "nom": "Anatomie de verre",
+        "source": "p. 8",
+        "faits": "Un squelette avec des organes à l'intérieur, mal distingué.",
+        "choix": "Modèle anatomique en verre, vu dans la brume (version tout public)."
+      }
+    }
+  },
+  "etre-au-museau": {
+    "nom": "L'être au museau",
+    "role": "Dormeur non humain, cinq rangées plus loin",
+    "asset": "etre-au-museau",
+    "identite": "Silhouette humaine, anatomie d'une autre espèce.",
+    "invariants": "Quatre doigts dont un pouce, quatre orteils, nez et lèvres comme du cuir noir, oreilles aux étranges circonvolutions.",
+    "defaut": "base",
+    "visage": {
+      "museau": 1,
+      "oreillesPlis": 1,
+      "arcade": 0.9,
+      "nezLong": 0.9,
+      "levresPleines": 0.7,
+      "oreilles": 1.18,
+      "yeuxEcart": 1.05,
+      "iris": "#c79a3c",
+      "levres": "#17161b"
+    },
+    "variantes": {
+      "base": {
+        "nom": "Endormi",
+        "source": "p. 9",
+        "faits": "Quatre doigts, quatre orteils, museau, oreilles.",
+        "choix": "Peau ocre gris.",
+        "peau": "#b99f80",
+        "morpho": {
+          "taille": 1.86,
+          "carrure": 0.96,
+          "masse": 0.94
+        },
+        "doigts": 4,
+        "orteils": 4,
+        "vetement": "#e4e7e4"
+      }
+    }
+  },
+  "enfant-dormeur": {
+    "nom": "L'enfant endormi",
+    "role": "Dormeur parmi les rangées",
+    "asset": "enfant-dormeur",
+    "identite": "Un des enfants aperçus dans les rangées.",
+    "invariants": "Environ huit ans, joues rondes.",
+    "defaut": "base",
+    "visage": {
+      "machoire": 0.86,
+      "arcade": 0.6,
+      "cou": 0.72,
+      "nezLong": 0.78,
+      "nezLarge": 0.92,
+      "joues": 1.14,
+      "yeux": 1.1,
+      "levres": "#b9705c"
+    },
+    "variantes": {
+      "base": {
+        "nom": "Endormi",
+        "source": "p. 8",
+        "peau": "#c98f66",
+        "morpho": {
+          "taille": 1.22,
+          "carrure": 0.84,
+          "hanches": 0.92,
+          "tailleFine": 0.98,
+          "masse": 0.9,
+          "muscle": 0.7,
+          "tete": 1.3
+        },
+        "finesse": 0.95,
+        "vetement": "#e4e7e4"
+      }
+    }
+  },
+  "dormeur-anonyme": {
+    "nom": "Dormeurs anonymes",
+    "role": "Visages de la foule vus de près",
+    "asset": "dormeur-anonyme",
+    "identite": "Hommes, femmes et enfants endormis, aucun ne paraît avoir plus de vingt-cinq ans.",
+    "invariants": "Glabres, jeunes, endormis. Une variante est une personne : ne pas la confondre avec un voisin identifié.",
+    "defaut": "homme-1",
+    "visage": {},
+    "variantes": {
+      "homme-1": {
+        "nom": "Jeune homme mat",
+        "source": "p. 8",
+        "peau": "#a86d48",
+        "visage": {
+          "machoire": 1.06,
+          "nezLarge": 1.12,
+          "levresPleines": 1.15,
+          "levres": "#8f5743",
+          "iris": "#2f2015"
+        },
+        "morpho": {
+          "taille": 1.8
+        },
+        "vetement": "#e4e7e4"
+      },
+      "homme-2": {
+        "nom": "Jeune homme clair",
+        "source": "p. 8",
+        "peau": "#edc3a6",
+        "visage": {
+          "machoire": 0.98,
+          "nezLong": 1.08,
+          "arcade": 1.12,
+          "pommettes": 0.95,
+          "joues": 1.05,
+          "levres": "#c98a7a",
+          "iris": "#5d7383"
+        },
+        "morpho": {
+          "taille": 1.78,
+          "carrure": 0.98
+        },
+        "vetement": "#e4e7e4"
+      },
+      "femme-1": {
+        "nom": "Jeune femme à la peau brune",
+        "source": "p. 8",
+        "peau": "#8a5638",
+        "visage": {
+          "machoire": 0.86,
+          "arcade": 0.66,
+          "nezLarge": 1.08,
+          "nezLong": 0.92,
+          "levresPleines": 1.28,
+          "levres": "#8c4f42",
+          "cou": 0.82,
+          "iris": "#2a1a12"
+        },
+        "morpho": {
+          "taille": 1.7,
+          "carrure": 0.87,
+          "hanches": 1.04,
+          "tailleFine": 0.86,
+          "masse": 0.86,
+          "muscle": 0.75,
+          "buste": 0.35
+        },
+        "finesse": 0.85,
+        "vetement": "#e4e7e4"
+      },
+      "femme-2": {
+        "nom": "Jeune femme au teint doré",
+        "source": "p. 8",
+        "peau": "#dca983",
+        "visage": {
+          "machoire": 0.88,
+          "arcade": 0.7,
+          "nezLarge": 0.88,
+          "nezLong": 0.96,
+          "pommettes": 1.08,
+          "levres": "#c17a69",
+          "cou": 0.81,
+          "iris": "#4d3a22"
+        },
+        "morpho": {
+          "taille": 1.66,
+          "carrure": 0.86,
+          "hanches": 1.05,
+          "tailleFine": 0.88,
+          "masse": 0.86,
+          "muscle": 0.75,
+          "buste": 0.35
+        },
+        "finesse": 0.85,
+        "vetement": "#e4e7e4"
+      }
     }
   }
 }

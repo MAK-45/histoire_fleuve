@@ -1,107 +1,2569 @@
-[
-  {
-    "id": "sky",
-    "name": "Ciel crépusculaire",
-    "type": "Décor",
-    "tags": [
-      "soleil",
-      "étoiles",
-      "sunset",
-      "soir",
-      "nuages",
-      "coucher",
-      "rose",
-      "sky"
-    ]
-  },
-  {
-    "id": "lake",
-    "name": "Lac des montagnes",
-    "type": "Décor",
-    "tags": [
-      "eau",
-      "reflets",
-      "lac",
-      "montagne",
-      "relief",
-      "lake",
-      "mountains",
-      "neige"
-    ]
-  },
-  {
-    "id": "pines",
-    "name": "Forêt de pins",
-    "type": "Décor",
-    "tags": [
-      "arbres",
-      "sapins",
-      "forêt",
-      "pine",
-      "forest",
-      "parallaxe",
-      "défilement"
-    ]
-  },
-  {
-    "id": "road",
-    "name": "Route de campagne",
-    "type": "Décor",
-    "tags": [
-      "bitume",
-      "trajet",
-      "route",
-      "road",
-      "voyage",
-      "défilement",
-      "asphalte"
-    ]
-  },
-  {
-    "id": "van",
-    "name": "Fourgon orange",
-    "type": "Véhicule",
-    "tags": [
-      "voiture",
-      "transport",
-      "camping-car",
-      "van",
-      "car",
-      "bagages",
-      "phare",
-      "véhicule",
-      "orange"
-    ]
-  },
-  {
-    "id": "rain",
-    "name": "Pluie fine",
-    "type": "Effet",
-    "tags": [
-      "météo",
-      "gouttes",
-      "pluie",
-      "eau",
-      "rain",
-      "averse",
-      "précipitations"
-    ]
-  },
-  {
-    "id": "walker",
-    "name": "Voyageuse témoin",
-    "type": "Personnage",
-    "character": "demo-walker",
-    "tags": [
-      "personnage",
-      "marche",
-      "voyageuse",
-      "manteau",
-      "character",
-      "demo",
-      "brune",
-      "orange",
-      "bleu"
-    ]
-  }
-]
+{
+  "categories": ["personnage", "créature", "objet", "véhicule", "décor", "effet"],
+  "assets": [
+    {
+      "id": "heros",
+      "nom": "Le héros",
+      "categorie": "personnage",
+      "description": "Personnage principal. Trois variantes : vieillard mourant, homme mûr en redingote dans ses souvenirs, corps jeune et chauve après la mort.",
+      "motsCles": [
+        "héros",
+        "protagoniste",
+        "personnage principal",
+        "narrateur",
+        "homme",
+        "vieillard",
+        "vieil homme",
+        "mourant",
+        "malade",
+        "agonie",
+        "chemise de nuit",
+        "barbe",
+        "moustache",
+        "redingote",
+        "voyageur",
+        "souvenir",
+        "ressuscité",
+        "chauve",
+        "glabre",
+        "jeune homme",
+        "vigoureux",
+        "combinaison claire"
+      ],
+      "keywords": [
+        "hero",
+        "main character",
+        "protagonist",
+        "man",
+        "old man",
+        "dying",
+        "nightshirt",
+        "beard",
+        "frock coat",
+        "traveller",
+        "memory",
+        "resurrected",
+        "bald",
+        "hairless",
+        "young man"
+      ],
+      "module": "personnages/fabrique.js",
+      "dimensions": "1,80 m",
+      "options": {
+        "variante": "voir characters.json"
+      },
+      "gestes": {
+        "poser(pose)": "posture : voir ATTITUDES dans humain/poses.js",
+        "expression(nom)": "calme, resolu, peur, cri, souffle, effort, ironie, rire, tristesse",
+        "regarder(x, y)": "direction du regard, en radians",
+        "paupieres(x)": "0 fermées, 1 ouvertes, 1.4 écarquillées",
+        "gestes(gauche, droite)": "detendue, tendue, tension, prise, poing, pointe",
+        "saisir(cote, point, {...})": "amène une main sur un point du monde"
+      },
+      "apercu": {
+        "angle": 18,
+        "haut": 0.04,
+        "cadrage": "buste"
+      }
+    },
+    {
+      "id": "epouse",
+      "nom": "Sa femme",
+      "categorie": "personnage",
+      "description": "Épouse du héros en 1890 : robe prune à manches gigot, col de dentelle, chignon.",
+      "motsCles": [
+        "femme",
+        "épouse",
+        "mariée",
+        "veuve",
+        "dame",
+        "étreinte",
+        "bras",
+        "tendresse",
+        "chagrin",
+        "robe",
+        "manches gigot",
+        "chignon",
+        "XIXe siècle",
+        "belle époque",
+        "Trieste"
+      ],
+      "keywords": [
+        "wife",
+        "woman",
+        "lady",
+        "embrace",
+        "grief",
+        "dress",
+        "leg-of-mutton sleeves",
+        "bun hairstyle",
+        "19th century",
+        "victorian",
+        "period costume"
+      ],
+      "module": "personnages/fabrique.js",
+      "dimensions": "1,64 m",
+      "options": {
+        "variante": "voir characters.json"
+      },
+      "gestes": {
+        "poser(pose)": "posture : voir ATTITUDES dans humain/poses.js",
+        "expression(nom)": "calme, resolu, peur, cri, souffle, effort, ironie, rire, tristesse",
+        "regarder(x, y)": "direction du regard, en radians",
+        "paupieres(x)": "0 fermées, 1 ouvertes, 1.4 écarquillées",
+        "gestes(gauche, droite)": "detendue, tendue, tension, prise, poing, pointe",
+        "saisir(cote, point, {...})": "amène une main sur un point du monde"
+      },
+      "apercu": {
+        "angle": 18,
+        "haut": 0.04,
+        "cadrage": "buste"
+      }
+    },
+    {
+      "id": "la-mort",
+      "nom": "La Mort",
+      "categorie": "personnage",
+      "description": "Vision du mourant : silhouette gigantesque en caftan indigo, turban pourpre, yeux d'ambre, cimeterre au poing, portée par un nuage.",
+      "motsCles": [
+        "mort",
+        "faucheuse",
+        "eunuque",
+        "géant",
+        "turban",
+        "caftan",
+        "cimeterre",
+        "sabre",
+        "nuage",
+        "apparition",
+        "vision",
+        "menace",
+        "visage d'ombre",
+        "yeux luisants",
+        "orient",
+        "allégorie",
+        "bourreau"
+      ],
+      "keywords": [
+        "death",
+        "grim reaper",
+        "eunuch",
+        "giant",
+        "turban",
+        "caftan",
+        "scimitar",
+        "cloud",
+        "apparition",
+        "vision",
+        "menace",
+        "shadow face",
+        "glowing eyes",
+        "orient",
+        "allegory"
+      ],
+      "module": "personnages/la-mort.js",
+      "dimensions": "3,50 m",
+      "options": {
+        "variante": "voir characters.json"
+      },
+      "gestes": {
+        "poser(pose)": "posture : voir ATTITUDES dans humain/poses.js",
+        "expression(nom)": "calme, resolu, peur, cri, souffle, effort, ironie, rire, tristesse",
+        "regarder(x, y)": "direction du regard, en radians",
+        "paupieres(x)": "0 fermées, 1 ouvertes, 1.4 écarquillées",
+        "gestes(gauche, droite)": "detendue, tendue, tension, prise, poing, pointe",
+        "saisir(cote, point, {...})": "amène une main sur un point du monde",
+        "arme": "groupe du cimeterre (visible ou non)",
+        "nuage": "nuage sous ses pieds"
+      },
+      "apercu": {
+        "angle": 18,
+        "haut": 0.02,
+        "centre": [0, 1.95, 0],
+        "rayon": 2.3
+      },
+      "contient": ["turban", "cimeterre", "nuage"]
+    },
+    {
+      "id": "dormeuse-pale",
+      "nom": "La dormeuse pâle",
+      "categorie": "personnage",
+      "description": "Dormeuse au teint de porcelaine située sous le héros dans l'alignement.",
+      "motsCles": [
+        "femme",
+        "dormeuse",
+        "endormie",
+        "pâle",
+        "peau claire",
+        "chauve",
+        "glabre",
+        "inconsciente",
+        "voisine",
+        "corps flottant",
+        "alignement",
+        "garde-à-vous"
+      ],
+      "keywords": [
+        "sleeping woman",
+        "pale skin",
+        "bald",
+        "hairless",
+        "unconscious",
+        "floating body",
+        "neighbour",
+        "row"
+      ],
+      "module": "personnages/fabrique.js",
+      "dimensions": "1,68 m",
+      "options": {
+        "variante": "voir characters.json"
+      },
+      "gestes": {
+        "poser(pose)": "posture : voir ATTITUDES dans humain/poses.js",
+        "expression(nom)": "calme, resolu, peur, cri, souffle, effort, ironie, rire, tristesse",
+        "regarder(x, y)": "direction du regard, en radians",
+        "paupieres(x)": "0 fermées, 1 ouvertes, 1.4 écarquillées",
+        "gestes(gauche, droite)": "detendue, tendue, tension, prise, poing, pointe",
+        "saisir(cote, point, {...})": "amène une main sur un point du monde"
+      },
+      "apercu": {
+        "angle": 18,
+        "haut": 0.04,
+        "cadrage": "buste"
+      }
+    },
+    {
+      "id": "dormeur-noir",
+      "nom": "Le voisin noir",
+      "categorie": "personnage",
+      "description": "Dormeur à la peau noire, proche du héros dans l'alignement.",
+      "motsCles": [
+        "homme",
+        "noir",
+        "africain",
+        "peau foncée",
+        "dormeur",
+        "endormi",
+        "chauve",
+        "voisin",
+        "corps flottant",
+        "alignement"
+      ],
+      "keywords": ["black man", "african", "dark skin", "sleeper", "asleep", "bald", "neighbour", "floating body"],
+      "module": "personnages/fabrique.js",
+      "dimensions": "1,80 m",
+      "options": {
+        "variante": "voir characters.json"
+      },
+      "gestes": {
+        "poser(pose)": "posture : voir ATTITUDES dans humain/poses.js",
+        "expression(nom)": "calme, resolu, peur, cri, souffle, effort, ironie, rire, tristesse",
+        "regarder(x, y)": "direction du regard, en radians",
+        "paupieres(x)": "0 fermées, 1 ouvertes, 1.4 écarquillées",
+        "gestes(gauche, droite)": "detendue, tendue, tension, prise, poing, pointe",
+        "saisir(cote, point, {...})": "amène une main sur un point du monde"
+      },
+      "apercu": {
+        "angle": 18,
+        "haut": 0.04,
+        "cadrage": "buste"
+      }
+    },
+    {
+      "id": "voisin-toscan",
+      "nom": "Le voisin toscan",
+      "categorie": "personnage",
+      "description": "Voisin immédiat du héros, brun, profil d'Italie centrale.",
+      "motsCles": [
+        "homme",
+        "toscan",
+        "italien",
+        "méditerranéen",
+        "teint mat",
+        "brun",
+        "dormeur",
+        "voisin",
+        "corps flottant",
+        "alignement"
+      ],
+      "keywords": ["tuscan man", "italian", "mediterranean", "olive skin", "sleeper", "neighbour", "floating body"],
+      "module": "personnages/fabrique.js",
+      "dimensions": "1,75 m",
+      "options": {
+        "variante": "voir characters.json"
+      },
+      "gestes": {
+        "poser(pose)": "posture : voir ATTITUDES dans humain/poses.js",
+        "expression(nom)": "calme, resolu, peur, cri, souffle, effort, ironie, rire, tristesse",
+        "regarder(x, y)": "direction du regard, en radians",
+        "paupieres(x)": "0 fermées, 1 ouvertes, 1.4 écarquillées",
+        "gestes(gauche, droite)": "detendue, tendue, tension, prise, poing, pointe",
+        "saisir(cote, point, {...})": "amène une main sur un point du monde"
+      },
+      "apercu": {
+        "angle": 18,
+        "haut": 0.04,
+        "cadrage": "buste"
+      }
+    },
+    {
+      "id": "voisine-asiatique",
+      "nom": "La voisine asiatique",
+      "categorie": "personnage",
+      "description": "Voisine immédiate du héros, de l'autre côté.",
+      "motsCles": ["femme", "asiatique", "dormeuse", "endormie", "voisine", "chauve", "corps flottant", "alignement"],
+      "keywords": ["asian woman", "sleeper", "asleep", "neighbour", "bald", "floating body"],
+      "module": "personnages/fabrique.js",
+      "dimensions": "1,60 m",
+      "options": {
+        "variante": "voir characters.json"
+      },
+      "gestes": {
+        "poser(pose)": "posture : voir ATTITUDES dans humain/poses.js",
+        "expression(nom)": "calme, resolu, peur, cri, souffle, effort, ironie, rire, tristesse",
+        "regarder(x, y)": "direction du regard, en radians",
+        "paupieres(x)": "0 fermées, 1 ouvertes, 1.4 écarquillées",
+        "gestes(gauche, droite)": "detendue, tendue, tension, prise, poing, pointe",
+        "saisir(cote, point, {...})": "amène une main sur un point du monde"
+      },
+      "apercu": {
+        "angle": 18,
+        "haut": 0.04,
+        "cadrage": "buste"
+      }
+    },
+    {
+      "id": "dormeur-nordique",
+      "nom": "Le Nordique",
+      "categorie": "personnage",
+      "description": "Dormeur de haute taille dont l'avant-bras droit, inachevé, montre des fibres rouges.",
+      "motsCles": [
+        "homme",
+        "nordique",
+        "scandinave",
+        "viking",
+        "blond",
+        "grand",
+        "imposant",
+        "avant-bras rouge",
+        "bras inachevé",
+        "chair rouge",
+        "dormeur",
+        "alignement"
+      ],
+      "keywords": ["nordic man", "scandinavian", "viking", "tall", "red forearm", "unfinished arm", "sleeper"],
+      "module": "personnages/fabrique.js",
+      "dimensions": "1,98 m",
+      "options": {
+        "variante": "voir characters.json"
+      },
+      "gestes": {
+        "poser(pose)": "posture : voir ATTITUDES dans humain/poses.js",
+        "expression(nom)": "calme, resolu, peur, cri, souffle, effort, ironie, rire, tristesse",
+        "regarder(x, y)": "direction du regard, en radians",
+        "paupieres(x)": "0 fermées, 1 ouvertes, 1.4 écarquillées",
+        "gestes(gauche, droite)": "detendue, tendue, tension, prise, poing, pointe",
+        "saisir(cote, point, {...})": "amène une main sur un point du monde"
+      },
+      "apercu": {
+        "angle": 18,
+        "haut": 0.04,
+        "cadrage": "buste"
+      }
+    },
+    {
+      "id": "dormeur-sans-visage",
+      "nom": "L'homme sans visage",
+      "categorie": "personnage",
+      "description": "Corps adulte au visage inachevé, traité comme un masque d'ivoire (version tout public).",
+      "motsCles": [
+        "homme",
+        "sans visage",
+        "visage inachevé",
+        "masque",
+        "ivoire",
+        "statue",
+        "incomplet",
+        "mystère",
+        "étrange",
+        "dormeur",
+        "alignement"
+      ],
+      "keywords": ["faceless man", "unfinished face", "mask", "ivory", "statue", "incomplete", "uncanny", "sleeper"],
+      "module": "personnages/fabrique.js",
+      "dimensions": "1,78 m",
+      "options": {
+        "variante": "voir characters.json"
+      },
+      "gestes": {
+        "poser(pose)": "posture : voir ATTITUDES dans humain/poses.js",
+        "expression(nom)": "calme, resolu, peur, cri, souffle, effort, ironie, rire, tristesse",
+        "regarder(x, y)": "direction du regard, en radians",
+        "paupieres(x)": "0 fermées, 1 ouvertes, 1.4 écarquillées",
+        "gestes(gauche, droite)": "detendue, tendue, tension, prise, poing, pointe",
+        "saisir(cote, point, {...})": "amène une main sur un point du monde"
+      },
+      "apercu": {
+        "angle": 24,
+        "haut": 0.04,
+        "cadrage": "buste"
+      }
+    },
+    {
+      "id": "dormeur-squelette",
+      "nom": "Le corps de verre",
+      "categorie": "personnage",
+      "description": "Corps transparent : os et viscères visibles, traités comme un modèle anatomique de verre teinté (version tout public).",
+      "motsCles": [
+        "squelette",
+        "os",
+        "crâne",
+        "côtes",
+        "organes",
+        "viscères",
+        "anatomie",
+        "écorché",
+        "transparent",
+        "verre",
+        "radiographie",
+        "incomplet",
+        "dormeur",
+        "alignement"
+      ],
+      "keywords": [
+        "skeleton",
+        "bones",
+        "skull",
+        "ribs",
+        "organs",
+        "anatomy",
+        "transparent body",
+        "glass",
+        "x-ray",
+        "anatomical model",
+        "unfinished"
+      ],
+      "module": "personnages/corps-de-verre.js",
+      "dimensions": "1,78 m",
+      "apercu": {
+        "angle": 18,
+        "haut": 0.04,
+        "cadrage": "buste"
+      }
+    },
+    {
+      "id": "etre-au-museau",
+      "nom": "L'être au museau",
+      "categorie": "personnage",
+      "description": "Dormeur d'une autre espèce : museau de cuir noir, lèvres fines, oreilles plissées, quatre orteils.",
+      "motsCles": [
+        "créature",
+        "être",
+        "non humain",
+        "humanoïde",
+        "extraterrestre",
+        "alien",
+        "museau",
+        "truffe",
+        "chien",
+        "quatre orteils",
+        "oreilles plissées",
+        "dormeur",
+        "alignement"
+      ],
+      "keywords": [
+        "creature",
+        "humanoid",
+        "non-human",
+        "alien",
+        "muzzle",
+        "snout",
+        "dog nose",
+        "four toes",
+        "folded ears",
+        "sleeper"
+      ],
+      "module": "personnages/fabrique.js",
+      "dimensions": "1,83 m",
+      "options": {
+        "variante": "voir characters.json"
+      },
+      "gestes": {
+        "poser(pose)": "posture : voir ATTITUDES dans humain/poses.js",
+        "expression(nom)": "calme, resolu, peur, cri, souffle, effort, ironie, rire, tristesse",
+        "regarder(x, y)": "direction du regard, en radians",
+        "paupieres(x)": "0 fermées, 1 ouvertes, 1.4 écarquillées",
+        "gestes(gauche, droite)": "detendue, tendue, tension, prise, poing, pointe",
+        "saisir(cote, point, {...})": "amène une main sur un point du monde"
+      },
+      "apercu": {
+        "angle": 24,
+        "haut": 0.04,
+        "cadrage": "buste"
+      }
+    },
+    {
+      "id": "enfant-dormeur",
+      "nom": "L'enfant endormi",
+      "categorie": "personnage",
+      "description": "Enfant d'une dizaine d'années endormi parmi les rangées.",
+      "motsCles": [
+        "enfant",
+        "garçon",
+        "fille",
+        "petit",
+        "dormeur",
+        "endormi",
+        "chauve",
+        "corps flottant",
+        "alignement"
+      ],
+      "keywords": ["child", "kid", "boy", "girl", "small", "sleeper", "asleep", "floating body"],
+      "module": "personnages/fabrique.js",
+      "dimensions": "1,30 m",
+      "options": {
+        "variante": "voir characters.json"
+      },
+      "gestes": {
+        "poser(pose)": "posture : voir ATTITUDES dans humain/poses.js",
+        "expression(nom)": "calme, resolu, peur, cri, souffle, effort, ironie, rire, tristesse",
+        "regarder(x, y)": "direction du regard, en radians",
+        "paupieres(x)": "0 fermées, 1 ouvertes, 1.4 écarquillées",
+        "gestes(gauche, droite)": "detendue, tendue, tension, prise, poing, pointe",
+        "saisir(cote, point, {...})": "amène une main sur un point du monde"
+      },
+      "apercu": {
+        "angle": 18,
+        "haut": 0.04,
+        "cadrage": "buste"
+      }
+    },
+    {
+      "id": "dormeur-anonyme",
+      "nom": "Dormeurs anonymes",
+      "categorie": "personnage",
+      "description": "Quatre jeunes adultes pour les visages de la foule vus de près.",
+      "motsCles": [
+        "homme",
+        "femme",
+        "jeune",
+        "anonyme",
+        "figurant",
+        "foule",
+        "dormeur",
+        "endormi",
+        "chauve",
+        "passant",
+        "visage",
+        "carnation"
+      ],
+      "keywords": ["man", "woman", "young", "anonymous", "extra", "crowd", "sleeper", "face", "skin tone"],
+      "module": "personnages/fabrique.js",
+      "dimensions": "1,65 à 1,78 m",
+      "options": {
+        "variante": "voir characters.json"
+      },
+      "gestes": {
+        "poser(pose)": "posture : voir ATTITUDES dans humain/poses.js",
+        "expression(nom)": "calme, resolu, peur, cri, souffle, effort, ironie, rire, tristesse",
+        "regarder(x, y)": "direction du regard, en radians",
+        "paupieres(x)": "0 fermées, 1 ouvertes, 1.4 écarquillées",
+        "gestes(gauche, droite)": "detendue, tendue, tension, prise, poing, pointe",
+        "saisir(cote, point, {...})": "amène une main sur un point du monde"
+      },
+      "apercu": {
+        "angle": 18,
+        "haut": 0.04,
+        "cadrage": "buste"
+      }
+    },
+    {
+      "id": "dromadaire-noir",
+      "nom": "Dromadaire noir",
+      "categorie": "créature",
+      "description": "Dromadaire noir harnaché : selle à franges, bride, colliers de grelots qui tintent.",
+      "motsCles": [
+        "dromadaire",
+        "chameau",
+        "bosse",
+        "animal",
+        "monture",
+        "désert",
+        "caravane",
+        "harnais",
+        "selle",
+        "grelots",
+        "bride",
+        "noir",
+        "géant",
+        "orient",
+        "nomade",
+        "bédouin"
+      ],
+      "keywords": [
+        "dromedary",
+        "camel",
+        "hump",
+        "animal",
+        "mount",
+        "desert",
+        "caravan",
+        "harness",
+        "saddle",
+        "bells",
+        "bridle",
+        "black",
+        "giant",
+        "nomad"
+      ],
+      "module": "creatures/dromadaire.js",
+      "dimensions": "2,20 m au garrot",
+      "options": {
+        "couleur": "pelage, #26222b par défaut",
+        "taille": "hauteur en mètres, 2.2 par défaut"
+      },
+      "gestes": {
+        "animer(t, vent)": "tête, queue et grelots ; vent de 0 à 1",
+        "os.tete": "articulation de la tête",
+        "colliers": "sangles à grelots"
+      },
+      "apercu": {
+        "angle": 28,
+        "haut": 0.12
+      },
+      "contient": ["sangle-grelots"]
+    },
+    {
+      "id": "ombre-terreur",
+      "nom": "L'ombre",
+      "categorie": "créature",
+      "description": "Forme d'encre aux longs doigts : la peur ou un pressentiment qui rampe vers le personnage.",
+      "motsCles": [
+        "ombre",
+        "peur",
+        "terreur",
+        "angoisse",
+        "panique",
+        "cauchemar",
+        "monstre",
+        "encre",
+        "griffes",
+        "doigts",
+        "silhouette",
+        "fantôme",
+        "spectre",
+        "menace",
+        "pressentiment",
+        "métaphore"
+      ],
+      "keywords": [
+        "shadow",
+        "fear",
+        "terror",
+        "dread",
+        "panic",
+        "nightmare",
+        "monster",
+        "ink",
+        "claws",
+        "fingers",
+        "ghost",
+        "menace",
+        "metaphor"
+      ],
+      "module": "creatures/ombre.js",
+      "options": {
+        "couleur": "#14121c par défaut"
+      },
+      "gestes": {
+        "animer(t)": "ondulation et doigts"
+      },
+      "apercu": {
+        "angle": 0,
+        "haut": 0.9,
+        "zoom": 1.1
+      }
+    },
+    {
+      "id": "tige-rouge",
+      "nom": "Tige rouge",
+      "categorie": "objet",
+      "description": "Tige métallique rouge laqué, sans début ni fin visibles. Une ou plusieurs à la fois.",
+      "motsCles": [
+        "tige",
+        "barre",
+        "barreau",
+        "colonne",
+        "tube",
+        "poteau",
+        "mât",
+        "métal",
+        "rouge",
+        "infini",
+        "vertical",
+        "laqué",
+        "brillant",
+        "alignement"
+      ],
+      "keywords": ["rod", "bar", "column", "pole", "tube", "metal", "red", "infinite", "vertical", "glossy"],
+      "module": "objets/tige.js",
+      "options": {
+        "positions": "[[x, z], …]",
+        "longueur": "170 m",
+        "rayon": "0.045 m",
+        "hauteur": "décalage vertical"
+      },
+      "apercu": {
+        "options": {
+          "longueur": 2.4
+        },
+        "angle": 25,
+        "haut": 0.05,
+        "centre": [0, 0, 0],
+        "rayon": 0.8
+      }
+    },
+    {
+      "id": "lit-1890",
+      "nom": "Lit de bois",
+      "categorie": "objet",
+      "description": "Lit à deux places, chevet chantourné, montants tournés, oreillers. La couverture peut dessiner un corps étendu.",
+      "motsCles": [
+        "lit",
+        "chambre",
+        "matelas",
+        "drap",
+        "oreiller",
+        "couverture",
+        "édredon",
+        "tête de lit",
+        "bois",
+        "sommeil",
+        "malade",
+        "agonie",
+        "ancien",
+        "XIXe siècle"
+      ],
+      "keywords": [
+        "bed",
+        "bedroom",
+        "mattress",
+        "sheet",
+        "pillow",
+        "blanket",
+        "headboard",
+        "wood",
+        "sleep",
+        "sickbed",
+        "antique",
+        "19th century"
+      ],
+      "module": "objets/chambre.js",
+      "options": {
+        "longueur": "2.05 m",
+        "largeur": "1.5 m",
+        "drap": "couleur",
+        "couverture": "couleur, ou rien pour un lit découvert"
+      },
+      "apercu": {
+        "options": {
+          "couverture": "#5b6b86"
+        },
+        "angle": 38,
+        "haut": 0.3
+      }
+    },
+    {
+      "id": "chevet",
+      "nom": "Table de chevet",
+      "categorie": "objet",
+      "description": "Petite table à tiroir garnie de fioles, d'un livre et d'un mouchoir.",
+      "motsCles": [
+        "table",
+        "chevet",
+        "table de nuit",
+        "meuble",
+        "tiroir",
+        "fioles",
+        "médicaments",
+        "remèdes",
+        "livre",
+        "chambre",
+        "bois"
+      ],
+      "keywords": [
+        "nightstand",
+        "bedside table",
+        "furniture",
+        "drawer",
+        "vials",
+        "medicine",
+        "book",
+        "bedroom",
+        "wood"
+      ],
+      "module": "objets/chambre.js",
+      "options": {
+        "garni": "true ou false"
+      },
+      "apercu": {
+        "angle": 30,
+        "haut": 0.3
+      }
+    },
+    {
+      "id": "lampe-petrole",
+      "nom": "Lampe à pétrole",
+      "categorie": "objet",
+      "description": "Lampe à huile allumée, réservoir de verre et cheminée, flamme vivante.",
+      "motsCles": [
+        "lampe",
+        "pétrole",
+        "huile",
+        "lumière",
+        "éclairage",
+        "flamme",
+        "lanterne",
+        "verre",
+        "nuit",
+        "veillée",
+        "ancien",
+        "XIXe siècle"
+      ],
+      "keywords": [
+        "oil lamp",
+        "kerosene lamp",
+        "light",
+        "lantern",
+        "flame",
+        "glass",
+        "night",
+        "antique",
+        "19th century"
+      ],
+      "module": "objets/chambre.js",
+      "options": {
+        "couleur": "teinte de la lumière"
+      },
+      "gestes": {
+        "regler(vie, souffle)": "vie 0 éteinte à 1 ; souffle couche la flamme"
+      },
+      "apercu": {
+        "angle": 20,
+        "haut": 0.12,
+        "centre": [0, 0.2, 0],
+        "rayon": 0.27,
+        "sombre": true
+      },
+      "contient": ["flamme", "halo"]
+    },
+    {
+      "id": "porte-bois",
+      "nom": "Porte à panneaux",
+      "categorie": "objet",
+      "description": "Porte de bois à six panneaux dans son chambranle ; elle s'ouvre et se ferme.",
+      "motsCles": [
+        "porte",
+        "seuil",
+        "entrée",
+        "sortie",
+        "passage",
+        "chambranle",
+        "battant",
+        "poignée",
+        "ouvrir",
+        "fermer",
+        "entrouverte",
+        "bois",
+        "maison",
+        "au-delà"
+      ],
+      "keywords": [
+        "door",
+        "doorway",
+        "threshold",
+        "entrance",
+        "exit",
+        "passage",
+        "frame",
+        "handle",
+        "open",
+        "close",
+        "ajar",
+        "wood",
+        "house"
+      ],
+      "module": "objets/chambre.js",
+      "options": {
+        "largeur": "1.25 m",
+        "hauteur": "2.75 m",
+        "couleur": "#6b4630"
+      },
+      "gestes": {
+        "ouvrir(angle)": "en radians, 0 fermée, 1.9 grande ouverte"
+      },
+      "apercu": {
+        "angle": -58,
+        "haut": 0.12,
+        "tourne": false
+      }
+    },
+    {
+      "id": "fenetre-nuit",
+      "nom": "Fenêtre sur la nuit",
+      "categorie": "objet",
+      "description": "Fenêtre à croisillons et rideaux, donnant sur un ciel de lune et d'étoiles.",
+      "motsCles": [
+        "fenêtre",
+        "rideaux",
+        "vitre",
+        "croisillons",
+        "nuit",
+        "lune",
+        "étoiles",
+        "ciel",
+        "chambre",
+        "voilage"
+      ],
+      "keywords": ["window", "curtains", "pane", "night", "moon", "stars", "sky", "bedroom"],
+      "module": "objets/chambre.js",
+      "options": {
+        "largeur": "1.1 m",
+        "hauteur": "1.7 m",
+        "nuit": "couleur du ciel"
+      },
+      "apercu": {
+        "angle": 12,
+        "haut": 0.05
+      }
+    },
+    {
+      "id": "cadre-ovale",
+      "nom": "Cadre ovale",
+      "categorie": "objet",
+      "description": "Petit cadre doré à accrocher au mur, portrait effacé.",
+      "motsCles": [
+        "cadre",
+        "portrait",
+        "tableau",
+        "photographie",
+        "médaillon",
+        "ovale",
+        "doré",
+        "mur",
+        "souvenir",
+        "ancien"
+      ],
+      "keywords": ["picture frame", "portrait", "painting", "photograph", "oval", "gold", "wall", "memory", "antique"],
+      "module": "objets/chambre.js",
+      "options": {
+        "rayon": "0.2 m"
+      },
+      "apercu": {
+        "angle": 15,
+        "haut": 0.02
+      }
+    },
+    {
+      "id": "tapis",
+      "nom": "Tapis à losanges",
+      "categorie": "objet",
+      "description": "Tapis rectangulaire pourpre à bordure et motif de losanges.",
+      "motsCles": [
+        "tapis",
+        "carpette",
+        "sol",
+        "tissu",
+        "laine",
+        "persan",
+        "orient",
+        "motif",
+        "losange",
+        "rouge",
+        "chambre",
+        "salon"
+      ],
+      "keywords": ["rug", "carpet", "floor", "fabric", "wool", "persian", "pattern", "red", "bedroom", "living room"],
+      "module": "objets/chambre.js",
+      "options": {
+        "largeur": "2.2 m",
+        "profondeur": "1.5 m"
+      },
+      "apercu": {
+        "angle": 20,
+        "haut": 0.8
+      }
+    },
+    {
+      "id": "cimeterre",
+      "nom": "Cimeterre",
+      "categorie": "objet",
+      "description": "Sabre à lame courbe large, garde dorée, poignée gainée.",
+      "motsCles": [
+        "cimeterre",
+        "sabre",
+        "épée",
+        "lame",
+        "arme",
+        "courbe",
+        "tranchant",
+        "acier",
+        "or",
+        "orient",
+        "combat",
+        "bourreau",
+        "menace"
+      ],
+      "keywords": [
+        "scimitar",
+        "sword",
+        "saber",
+        "blade",
+        "weapon",
+        "curved",
+        "steel",
+        "gold",
+        "orient",
+        "fight",
+        "executioner"
+      ],
+      "module": "objets/orient.js",
+      "options": {
+        "longueur": "1.1 m"
+      },
+      "apercu": {
+        "angle": 12,
+        "haut": 0.03
+      }
+    },
+    {
+      "id": "turban",
+      "nom": "Turban à aigrette",
+      "categorie": "objet",
+      "description": "Turban enroulé pourpre, broche dorée à pierre rouge et aigrette.",
+      "motsCles": [
+        "turban",
+        "coiffe",
+        "chapeau",
+        "étoffe",
+        "aigrette",
+        "plume",
+        "joyau",
+        "broche",
+        "rubis",
+        "orient",
+        "sultan",
+        "vizir"
+      ],
+      "keywords": ["turban", "headdress", "hat", "cloth", "feather", "jewel", "brooch", "ruby", "orient", "sultan"],
+      "module": "objets/orient.js",
+      "options": {
+        "couleur": "#7a2350",
+        "second": "#a8385f",
+        "or": "#e0a63e"
+      },
+      "apercu": {
+        "angle": 22,
+        "haut": 0.05
+      }
+    },
+    {
+      "id": "sangle-grelots",
+      "nom": "Sangle à grelots",
+      "categorie": "objet",
+      "description": "Sangle de harnais garnie de grelots de laiton qui s'agitent.",
+      "motsCles": [
+        "grelot",
+        "clochette",
+        "cloche",
+        "sonnaille",
+        "harnais",
+        "sangle",
+        "laiton",
+        "tintement",
+        "bruit",
+        "son",
+        "traîneau",
+        "monture",
+        "vent"
+      ],
+      "keywords": [
+        "bell",
+        "jingle bell",
+        "harness",
+        "strap",
+        "brass",
+        "ringing",
+        "sound",
+        "tinkling",
+        "sleigh",
+        "mount",
+        "wind"
+      ],
+      "module": "objets/orient.js",
+      "options": {
+        "points": "tracé de la sangle [[x, y, z], …]",
+        "nombre": "6 grelots",
+        "taille": "1",
+        "couleur": "#8e2430"
+      },
+      "gestes": {
+        "agiter(t, force)": "force 0 à 1"
+      },
+      "apercu": {
+        "angle": 18,
+        "haut": 0.05
+      }
+    },
+    {
+      "id": "livre-anime",
+      "nom": "Livre animé",
+      "categorie": "objet",
+      "description": "Grand livre ouvert d'où se dresse un décor de papier découpé. Quatre thèmes de l'au-delà.",
+      "motsCles": [
+        "livre",
+        "pop-up",
+        "papier découpé",
+        "page",
+        "lecture",
+        "conte",
+        "légende",
+        "religion",
+        "au-delà",
+        "paradis",
+        "enfer",
+        "balance",
+        "jugement",
+        "barque",
+        "passeur",
+        "Charon",
+        "roue",
+        "réincarnation",
+        "lotus",
+        "mythologie"
+      ],
+      "keywords": [
+        "book",
+        "pop-up book",
+        "paper cutout",
+        "page",
+        "reading",
+        "tale",
+        "legend",
+        "religion",
+        "afterlife",
+        "heaven",
+        "hell",
+        "scales",
+        "judgement",
+        "ferryman",
+        "charon",
+        "wheel",
+        "reincarnation",
+        "lotus",
+        "mythology"
+      ],
+      "module": "objets/livre.js",
+      "options": {
+        "theme": "paradis-enfer, balance, barque, roue",
+        "reliure": "couleur du cuir"
+      },
+      "gestes": {
+        "deplier(x)": "0 à plat, 1 dressé"
+      },
+      "apercu": {
+        "angle": 14,
+        "haut": 0.55
+      }
+    },
+    {
+      "id": "verre-depoli",
+      "nom": "Vitre dépolie",
+      "categorie": "objet",
+      "description": "Grande vitre givrée qui se fend puis vole en éclats, avec ou sans châssis à battants.",
+      "motsCles": [
+        "vitre",
+        "verre",
+        "fenêtre",
+        "givre",
+        "dépoli",
+        "fissure",
+        "bris",
+        "éclats",
+        "casser",
+        "voler en éclats",
+        "transparence",
+        "voile",
+        "révélation",
+        "ouverture"
+      ],
+      "keywords": [
+        "glass",
+        "window pane",
+        "frosted glass",
+        "crack",
+        "shatter",
+        "shards",
+        "break",
+        "fog",
+        "reveal",
+        "opening"
+      ],
+      "module": "effets/verre.js",
+      "options": {
+        "largeur": "2 m",
+        "hauteur": "1.4 m",
+        "impact": "[x, y]",
+        "cadre": "true pour un châssis à deux battants"
+      },
+      "gestes": {
+        "regler({fissure, envol, voile, ouverture})": "chaque valeur de 0 à 1"
+      },
+      "apercu": {
+        "angle": 18,
+        "haut": 0.05,
+        "sombre": true
+      }
+    },
+    {
+      "id": "voilier",
+      "nom": "Voilier de commerce",
+      "categorie": "véhicule",
+      "description": "Deux-mâts à coque de bois, voiles serrées ou établies.",
+      "motsCles": [
+        "bateau",
+        "voilier",
+        "navire",
+        "goélette",
+        "brick",
+        "mâts",
+        "voiles",
+        "coque",
+        "mer",
+        "port",
+        "quai",
+        "voyage",
+        "traversée",
+        "XIXe siècle"
+      ],
+      "keywords": [
+        "ship",
+        "sailing ship",
+        "schooner",
+        "brig",
+        "masts",
+        "sails",
+        "hull",
+        "sea",
+        "harbour",
+        "voyage",
+        "19th century"
+      ],
+      "module": "decors/trieste.js",
+      "options": {
+        "voiles": "true ou false"
+      },
+      "apercu": {
+        "angle": 35,
+        "haut": 0.12
+      }
+    },
+    {
+      "id": "vapeur",
+      "nom": "Vapeur",
+      "categorie": "véhicule",
+      "description": "Paquebot à vapeur noir et blanc, cheminée rouge et panache de fumée.",
+      "motsCles": [
+        "bateau",
+        "vapeur",
+        "paquebot",
+        "navire",
+        "cheminée",
+        "fumée",
+        "mer",
+        "port",
+        "voyage",
+        "traversée",
+        "industrie",
+        "XIXe siècle"
+      ],
+      "keywords": [
+        "steamship",
+        "steamer",
+        "liner",
+        "boat",
+        "funnel",
+        "smoke",
+        "sea",
+        "harbour",
+        "voyage",
+        "19th century"
+      ],
+      "module": "decors/trieste.js",
+      "apercu": {
+        "angle": 38,
+        "haut": 0.14
+      },
+      "contient": ["fumee"]
+    },
+    {
+      "id": "voiture",
+      "nom": "Voiture",
+      "categorie": "véhicule",
+      "description": "Automobile de tourisme aux roues qui tournent ; à poser sur la route défilante.",
+      "motsCles": [
+        "voiture",
+        "automobile",
+        "auto",
+        "véhicule",
+        "rouler",
+        "roule",
+        "conduire",
+        "conduit",
+        "trajet",
+        "voyage",
+        "route",
+        "phares",
+        "roues",
+        "berline",
+        "taxi"
+      ],
+      "keywords": [
+        "car",
+        "automobile",
+        "vehicle",
+        "drive",
+        "driving",
+        "trip",
+        "travel",
+        "road",
+        "headlights",
+        "wheels",
+        "sedan"
+      ],
+      "module": "objets/voiture.js",
+      "options": {
+        "couleur": "#d9622b",
+        "phares": "true ou false"
+      },
+      "gestes": {
+        "rouler(metres, t)": "tourne les roues et balance la caisse"
+      },
+      "apercu": {
+        "angle": 38,
+        "haut": 0.2,
+        "centre": [0, 0.85, 0],
+        "rayon": 2.1
+      },
+      "reserve": true
+    },
+    {
+      "id": "foule-dormeurs",
+      "nom": "Foule de dormeurs",
+      "categorie": "décor",
+      "description": "Des centaines de corps endormis alignés, instanciés : très léger à dessiner.",
+      "motsCles": [
+        "foule",
+        "dormeurs",
+        "corps",
+        "alignement",
+        "rangées",
+        "files",
+        "multitude",
+        "infini",
+        "armée",
+        "instances",
+        "endormis",
+        "flottants"
+      ],
+      "keywords": [
+        "crowd",
+        "sleepers",
+        "bodies",
+        "rows",
+        "alignment",
+        "multitude",
+        "infinite",
+        "instanced",
+        "asleep",
+        "floating"
+      ],
+      "module": "decors/dormeurs.js",
+      "options": {
+        "places": "[{ p: [x, y, z], carnation, phase, echelle }, …]"
+      },
+      "apercu": {
+        "angle": 32,
+        "haut": 0.2
+      }
+    },
+    {
+      "id": "chambre-murs",
+      "nom": "Chambre 1890",
+      "categorie": "décor",
+      "description": "Pièce fermée : papier peint fleuri, plinthes, parquet, passage de porte.",
+      "motsCles": [
+        "chambre",
+        "pièce",
+        "intérieur",
+        "mur",
+        "papier peint",
+        "parquet",
+        "plancher",
+        "plafond",
+        "plinthe",
+        "maison",
+        "appartement",
+        "ancien",
+        "XIXe siècle"
+      ],
+      "keywords": [
+        "room",
+        "bedroom",
+        "interior",
+        "wall",
+        "wallpaper",
+        "wooden floor",
+        "ceiling",
+        "house",
+        "apartment",
+        "19th century"
+      ],
+      "module": "objets/chambre.js",
+      "options": {
+        "x0, x1, z0, z1": "limites de la pièce en mètres",
+        "h": "hauteur",
+        "porteL, porteH, porteZ": "passage de la porte"
+      },
+      "apercu": {
+        "angle": -32,
+        "haut": 0.32,
+        "tourne": false
+      }
+    },
+    {
+      "id": "desert",
+      "nom": "Désert au soleil couchant",
+      "categorie": "décor",
+      "description": "Dunes à perte de vue, soleil énorme à l'horizon, sable qui file au vent.",
+      "motsCles": [
+        "désert",
+        "sable",
+        "dunes",
+        "soleil",
+        "couchant",
+        "chaleur",
+        "brûlant",
+        "horizon",
+        "orient",
+        "Sahara",
+        "Arabie",
+        "vent",
+        "aride"
+      ],
+      "keywords": ["desert", "sand", "dunes", "sun", "sunset", "heat", "horizon", "sahara", "arabia", "wind", "arid"],
+      "module": "decors/desert.js",
+      "gestes": {
+        "animer(t)": "sable et soleil"
+      },
+      "apercu": {
+        "angle": -90,
+        "haut": 0.05,
+        "centre": [14, 3.4, 0.6],
+        "distance": 17,
+        "tourne": false,
+        "ciel": ["#c4562a", "#ffd489", "#d98a45"]
+      },
+      "contient": ["dunes", "soleil", "vent-de-sable"]
+    },
+    {
+      "id": "dunes",
+      "nom": "Dunes",
+      "categorie": "décor",
+      "description": "Relief de dunes ridées, sans ciel ni soleil.",
+      "motsCles": ["dunes", "sable", "désert", "relief", "colline", "plage", "aride"],
+      "keywords": ["dunes", "sand", "desert", "hills", "beach", "arid"],
+      "module": "decors/desert.js",
+      "options": {
+        "couleur": "#e2a65c"
+      },
+      "apercu": {
+        "angle": 40,
+        "haut": 0.12,
+        "centre": [0, 0.5, 0],
+        "distance": 38,
+        "ciel": ["#9cc3d6", "#f3efe0", "#d9c39a"]
+      }
+    },
+    {
+      "id": "soleil",
+      "nom": "Soleil",
+      "categorie": "décor",
+      "description": "Disque solaire et son halo.",
+      "motsCles": ["soleil", "astre", "lumière", "couchant", "levant", "aube", "crépuscule", "chaleur", "halo", "ciel"],
+      "keywords": ["sun", "star", "light", "sunset", "sunrise", "dawn", "dusk", "heat", "halo", "sky"],
+      "module": "decors/desert.js",
+      "options": {
+        "rayon": "5 m",
+        "couleur": "#fff0c2",
+        "halo": "#ffb347"
+      },
+      "apercu": {
+        "angle": 0,
+        "haut": 0,
+        "sombre": true,
+        "tourne": false
+      }
+    },
+    {
+      "id": "sol",
+      "nom": "Sol neutre",
+      "categorie": "décor",
+      "description": "Sol circulaire à poser sous une scène : uni, parquet, dalles ou plateau de table.",
+      "motsCles": ["sol", "plancher", "parquet", "dalles", "carrelage", "table", "bois", "terrain", "surface", "base"],
+      "keywords": ["floor", "ground", "parquet", "tiles", "table", "wood", "surface", "base"],
+      "module": "decors/sol.js",
+      "options": {
+        "rayon": "14 m",
+        "couleur": "#8d8a86",
+        "dessin": "uni, parquet, dalles, table",
+        "pas": "largeur d'une lame, 0.6 m"
+      },
+      "apercu": {
+        "options": {
+          "dessin": "parquet",
+          "couleur": "#9a6a44",
+          "rayon": 3,
+          "pas": 0.2
+        },
+        "angle": 25,
+        "haut": 0.6,
+        "zoom": 1.5
+      }
+    },
+    {
+      "id": "nuage",
+      "nom": "Nuage",
+      "categorie": "décor",
+      "description": "Amas de volutes qui bouillonnent lentement. Sert de nuage, de brume épaisse ou de fumée.",
+      "motsCles": [
+        "nuage",
+        "brume",
+        "fumée",
+        "vapeur",
+        "volutes",
+        "ciel",
+        "cumulus",
+        "coton",
+        "orage",
+        "flotter",
+        "moelleux"
+      ],
+      "keywords": ["cloud", "mist", "smoke", "steam", "puffs", "sky", "cumulus", "storm", "float", "fluffy"],
+      "module": "decors/nuage.js",
+      "options": {
+        "etendue": "[x, y, z] demi-axes",
+        "nombre": "nombre de volutes",
+        "taille": "rayon d'une volute",
+        "couleur": "",
+        "lueur": "0 à 1",
+        "derive": "vitesse [x, y, z]"
+      },
+      "gestes": {
+        "animer(t)": "bouillonnement"
+      },
+      "apercu": {
+        "angle": 25,
+        "haut": 0.12
+      }
+    },
+    {
+      "id": "trieste-1890",
+      "nom": "Port de Trieste",
+      "categorie": "décor",
+      "description": "Quai, façades austro-hongroises, réverbères, voiliers, vapeur, mouettes, colline et château.",
+      "motsCles": [
+        "Trieste",
+        "port",
+        "ville",
+        "quai",
+        "façades",
+        "maisons",
+        "Autriche-Hongrie",
+        "Italie",
+        "Adriatique",
+        "mer",
+        "bateaux",
+        "mouettes",
+        "réverbères",
+        "colline",
+        "château",
+        "XIXe siècle",
+        "belle époque"
+      ],
+      "keywords": [
+        "trieste",
+        "harbour",
+        "port",
+        "city",
+        "quay",
+        "facades",
+        "houses",
+        "austria-hungary",
+        "italy",
+        "adriatic",
+        "sea",
+        "ships",
+        "seagulls",
+        "street lamps",
+        "hill",
+        "castle",
+        "19th century"
+      ],
+      "module": "decors/trieste.js",
+      "gestes": {
+        "animer(t)": "eau, bateaux, oiseaux"
+      },
+      "apercu": {
+        "angle": -52,
+        "haut": 0.1,
+        "centre": [-4, 3.4, 1],
+        "distance": 27,
+        "tourne": false,
+        "ciel": ["#a9c8d6", "#f1f2ea", "#d9d6c8"]
+      },
+      "contient": ["facade", "reverbere", "voilier", "vapeur", "eau-stylisee", "mouettes"]
+    },
+    {
+      "id": "facade",
+      "nom": "Façade d'immeuble",
+      "categorie": "décor",
+      "description": "Immeuble néoclassique à arcades, balcons, volets et corniche.",
+      "motsCles": [
+        "façade",
+        "immeuble",
+        "maison",
+        "bâtiment",
+        "fenêtres",
+        "balcon",
+        "volets",
+        "arcades",
+        "rue",
+        "ville",
+        "architecture",
+        "néoclassique"
+      ],
+      "keywords": [
+        "facade",
+        "building",
+        "house",
+        "windows",
+        "balcony",
+        "shutters",
+        "arcade",
+        "street",
+        "city",
+        "architecture",
+        "neoclassical"
+      ],
+      "module": "decors/trieste.js",
+      "options": {
+        "largeur": "8 m",
+        "etages": "4",
+        "couleur": "#e6c79a",
+        "fronton": "true ou false",
+        "graine": "varie les détails"
+      },
+      "apercu": {
+        "angle": 24,
+        "haut": 0.1
+      }
+    },
+    {
+      "id": "reverbere",
+      "nom": "Réverbère",
+      "categorie": "décor",
+      "description": "Bec de gaz en fonte, allumé ou éteint.",
+      "motsCles": [
+        "réverbère",
+        "lampadaire",
+        "bec de gaz",
+        "lanterne",
+        "lumière",
+        "rue",
+        "ville",
+        "nuit",
+        "fonte",
+        "XIXe siècle"
+      ],
+      "keywords": ["street lamp", "gas lamp", "lamppost", "lantern", "light", "street", "city", "night", "cast iron"],
+      "module": "decors/trieste.js",
+      "options": {
+        "allume": "true ou false"
+      },
+      "apercu": {
+        "angle": 20,
+        "haut": 0.08
+      }
+    },
+    {
+      "id": "eau-stylisee",
+      "nom": "Étendue d'eau",
+      "categorie": "décor",
+      "description": "Surface d'eau animée, vagues dessinées au trait blanc : mer, fleuve ou lac.",
+      "motsCles": [
+        "eau",
+        "mer",
+        "océan",
+        "fleuve",
+        "rivière",
+        "lac",
+        "vagues",
+        "houle",
+        "courant",
+        "reflets",
+        "surface",
+        "port"
+      ],
+      "keywords": ["water", "sea", "ocean", "river", "lake", "waves", "stream", "current", "surface", "harbour"],
+      "module": "decors/trieste.js",
+      "options": {
+        "largeur": "120 m",
+        "profondeur": "90 m",
+        "couleur": "#3f7f8c"
+      },
+      "gestes": {
+        "animer(t)": "mouvement des vagues"
+      },
+      "apercu": {
+        "options": {
+          "largeur": 14,
+          "profondeur": 10
+        },
+        "angle": 25,
+        "haut": 0.4,
+        "zoom": 1.7
+      }
+    },
+    {
+      "id": "mouettes",
+      "nom": "Mouettes",
+      "categorie": "décor",
+      "description": "Vol d'oiseaux blancs qui battent des ailes et tournent.",
+      "motsCles": ["mouette", "goéland", "oiseau", "vol", "ailes", "ciel", "mer", "port", "plage", "liberté"],
+      "keywords": ["seagull", "gull", "bird", "flock", "flight", "wings", "sky", "sea", "harbour", "beach"],
+      "module": "decors/trieste.js",
+      "options": {
+        "nombre": "9",
+        "etendue": "[x, y, z] en mètres"
+      },
+      "gestes": {
+        "animer(t)": "vol"
+      },
+      "apercu": {
+        "options": {
+          "nombre": 7,
+          "etendue": [4, 1.6, 3]
+        },
+        "angle": 20,
+        "haut": -0.1,
+        "centre": [0, 0, 0],
+        "rayon": 1.6,
+        "ciel": ["#a9cbdc", "#eef4f2", "#d5e0de"]
+      }
+    },
+    {
+      "id": "route-defilante",
+      "nom": "Route qui défile",
+      "categorie": "décor",
+      "description": "Route, bas-côtés, poteaux, arbres et collines qui défilent sans fin à des vitesses différentes.",
+      "motsCles": [
+        "route",
+        "chemin",
+        "trajet",
+        "voyage",
+        "voiture",
+        "train",
+        "défilement",
+        "parallaxe",
+        "paysage",
+        "arbres",
+        "poteaux",
+        "collines",
+        "campagne",
+        "vitesse",
+        "travelling"
+      ],
+      "keywords": [
+        "road",
+        "highway",
+        "journey",
+        "travel",
+        "car",
+        "train",
+        "scrolling",
+        "parallax",
+        "landscape",
+        "trees",
+        "poles",
+        "hills",
+        "countryside",
+        "speed"
+      ],
+      "module": "decors/route.js",
+      "options": {
+        "vitesse": "11 m/s",
+        "arbres": "true ou false"
+      },
+      "gestes": {
+        "defiler(metres)": "avance du décor, boucle invisible"
+      },
+      "apercu": {
+        "angle": -62,
+        "haut": 0.1,
+        "centre": [0, 1.5, 0],
+        "distance": 13,
+        "tourne": false,
+        "ciel": ["#9cc6dc", "#eef4f0", "#cfd8c0"]
+      },
+      "reserve": true
+    },
+    {
+      "id": "cocon",
+      "nom": "Cocon de force",
+      "categorie": "effet",
+      "description": "Bulle ovale à peine visible qui tient un corps en l'air ; elle s'éclaire quand on la force.",
+      "motsCles": [
+        "cocon",
+        "bulle",
+        "champ de force",
+        "bouclier",
+        "énergie",
+        "apesanteur",
+        "lévitation",
+        "invisible",
+        "protection",
+        "science-fiction"
+      ],
+      "keywords": [
+        "cocoon",
+        "bubble",
+        "force field",
+        "shield",
+        "energy",
+        "weightless",
+        "levitation",
+        "invisible",
+        "protection",
+        "sci-fi"
+      ],
+      "module": "effets/champ.js",
+      "options": {
+        "rayon": "1"
+      },
+      "gestes": {
+        "regler({presence, eclat})": "0 à 1"
+      },
+      "apercu": {
+        "angle": 20,
+        "haut": 0.1,
+        "zoom": 1.15,
+        "sombre": true
+      }
+    },
+    {
+      "id": "lignes-de-force",
+      "nom": "Lignes de force",
+      "categorie": "effet",
+      "description": "Lignes de champ tendues entre deux points : répulsion, magnétisme, résistance invisible.",
+      "motsCles": [
+        "lignes de force",
+        "champ",
+        "magnétisme",
+        "aimant",
+        "répulsion",
+        "résistance",
+        "énergie",
+        "invisible",
+        "tension",
+        "arc",
+        "physique",
+        "science-fiction"
+      ],
+      "keywords": [
+        "force lines",
+        "field lines",
+        "magnetism",
+        "magnet",
+        "repulsion",
+        "resistance",
+        "energy",
+        "invisible",
+        "tension",
+        "physics",
+        "sci-fi"
+      ],
+      "module": "effets/champ.js",
+      "options": {
+        "nombre": "13",
+        "ouverture": "0.2",
+        "couleur": "#2f6f9d"
+      },
+      "gestes": {
+        "tendre(a, b)": "extrémités",
+        "regler(force)": "0 à 1"
+      },
+      "apercu": {
+        "angle": 10,
+        "haut": 0.05,
+        "zoom": 1.15
+      }
+    },
+    {
+      "id": "onde-coeur",
+      "nom": "Onde de cœur",
+      "categorie": "effet",
+      "description": "Anneaux rouges qui partent du cœur à chaque battement.",
+      "motsCles": [
+        "cœur",
+        "battement",
+        "pouls",
+        "onde",
+        "anneaux",
+        "vie",
+        "émotion",
+        "peur",
+        "rythme",
+        "rouge",
+        "vibration",
+        "son"
+      ],
+      "keywords": [
+        "heart",
+        "heartbeat",
+        "pulse",
+        "wave",
+        "rings",
+        "life",
+        "emotion",
+        "fear",
+        "rhythm",
+        "red",
+        "vibration",
+        "sound"
+      ],
+      "module": "effets/champ.js",
+      "options": {
+        "couleur": "#d8231c",
+        "rayon": "0.9 m",
+        "rythme": "battements par minute"
+      },
+      "gestes": {
+        "regler(force, parMinute)": "force 0 à 1"
+      },
+      "apercu": {
+        "angle": 15,
+        "haut": 0.05,
+        "centre": [0, 0, 0],
+        "rayon": 0.95
+      }
+    },
+    {
+      "id": "irradiation",
+      "nom": "Irradiation",
+      "categorie": "effet",
+      "description": "Anneaux d'énergie brûlante qui montent le long d'une tige verticale.",
+      "motsCles": [
+        "irradiation",
+        "radiation",
+        "chaleur",
+        "brûlure",
+        "rayonnement",
+        "énergie",
+        "anneaux",
+        "danger",
+        "feu",
+        "électricité",
+        "vibration"
+      ],
+      "keywords": [
+        "radiation",
+        "heat",
+        "burn",
+        "glow",
+        "energy",
+        "rings",
+        "danger",
+        "fire",
+        "electricity",
+        "vibration"
+      ],
+      "module": "effets/champ.js",
+      "options": {
+        "longueur": "8 m",
+        "rayon": "0.6 m",
+        "couleur": "#ff4a2a"
+      },
+      "gestes": {
+        "animer(t)": "propagation"
+      },
+      "apercu": {
+        "options": {
+          "longueur": 2.4
+        },
+        "angle": 15,
+        "haut": 0.12,
+        "centre": [0, 0, 0],
+        "rayon": 1.3,
+        "sombre": true
+      }
+    },
+    {
+      "id": "remous",
+      "nom": "Remous",
+      "categorie": "effet",
+      "description": "Vagues transparentes qui déforment l'air ou l'eau autour d'un corps qui nage ou se débat.",
+      "motsCles": [
+        "remous",
+        "vague",
+        "sillage",
+        "nage",
+        "eau",
+        "courant",
+        "turbulence",
+        "air",
+        "déplacement",
+        "mouvement",
+        "tourbillon"
+      ],
+      "keywords": ["ripple", "wake", "swim", "swimming", "water", "current", "turbulence", "air", "motion", "swirl"],
+      "module": "effets/champ.js",
+      "options": {
+        "longueur": "2.3 m",
+        "rayon": "0.5 m",
+        "couleur": "#8a6a3c"
+      },
+      "gestes": {
+        "animer(t)": "propagation"
+      },
+      "apercu": {
+        "angle": 25,
+        "haut": 0.2,
+        "centre": [0, 0, 0],
+        "rayon": 1.05
+      }
+    },
+    {
+      "id": "fleche-rotation",
+      "nom": "Flèche de rotation",
+      "categorie": "effet",
+      "description": "Flèche courbe de schéma : indique un sens de rotation ou de bascule.",
+      "motsCles": [
+        "flèche",
+        "rotation",
+        "tourner",
+        "pivoter",
+        "bascule",
+        "sens",
+        "schéma",
+        "mouvement",
+        "indication",
+        "diagramme"
+      ],
+      "keywords": ["arrow", "rotation", "turn", "spin", "pivot", "direction", "diagram", "motion", "indicator"],
+      "module": "effets/champ.js",
+      "options": {
+        "rayon": "0.52 m",
+        "longueur": "2.6, en radians",
+        "couleur": "#1b1d28",
+        "axe": "true pour le trait d'axe",
+        "broche": "true pour un corps tenu aux deux bouts"
+      },
+      "gestes": {
+        "animer(t)": "rotation"
+      },
+      "apercu": {
+        "angle": 20,
+        "haut": 0.25
+      }
+    },
+    {
+      "id": "cote",
+      "nom": "Cote de distance",
+      "categorie": "effet",
+      "description": "Trait de dessin technique à deux flèches : mesure une distance.",
+      "motsCles": [
+        "cote",
+        "distance",
+        "mesure",
+        "mètre",
+        "longueur",
+        "écart",
+        "dessin technique",
+        "schéma",
+        "plan",
+        "flèche"
+      ],
+      "keywords": ["dimension line", "distance", "measure", "length", "gap", "technical drawing", "diagram", "arrow"],
+      "module": "effets/champ.js",
+      "options": {
+        "de": "[x, y, z]",
+        "a": "[x, y, z]",
+        "couleur": "#1b1d28"
+      },
+      "apercu": {
+        "options": {
+          "de": [-0.5, 0, 0],
+          "a": [0.5, 0, 0]
+        },
+        "angle": 10,
+        "haut": 0.05
+      }
+    },
+    {
+      "id": "pouls",
+      "nom": "Pouls des tempes",
+      "categorie": "effet",
+      "description": "Fine ligne de veine qui bat sous la peau.",
+      "motsCles": ["pouls", "veine", "tempe", "battement", "sang", "stress", "peur", "effort", "rouge"],
+      "keywords": ["pulse", "vein", "temple", "throb", "blood", "stress", "fear", "effort", "red"],
+      "module": "effets/champ.js",
+      "options": {
+        "traces": "[[points], …]",
+        "rythme": "battements par minute"
+      },
+      "gestes": {
+        "animer(t)": "battement"
+      },
+      "apercu": {
+        "options": {
+          "traces": [
+            [
+              [-0.02, -0.03, 0],
+              [0.002, -0.012, 0.002],
+              [-0.004, 0.008, 0.002],
+              [0.012, 0.03, 0]
+            ]
+          ]
+        },
+        "angle": 0,
+        "haut": 0,
+        "centre": [0, 0, 0],
+        "rayon": 0.045,
+        "tourne": false
+      }
+    },
+    {
+      "id": "halo",
+      "nom": "Halo",
+      "categorie": "effet",
+      "description": "Lueur douce circulaire : lampe, lune, aura.",
+      "motsCles": ["halo", "lueur", "aura", "lumière", "éclat", "lampe", "lune", "saint", "magie", "flou"],
+      "keywords": ["halo", "glow", "aura", "light", "shine", "lamp", "moon", "magic", "bloom"],
+      "module": "effets/champ.js",
+      "options": {
+        "couleur": "#ffd9a0",
+        "rayon": "1 m",
+        "force": "0.8",
+        "addition": "true sur fond sombre"
+      },
+      "apercu": {
+        "angle": 0,
+        "haut": 0,
+        "sombre": true,
+        "tourne": false
+      }
+    },
+    {
+      "id": "seuil-de-lumiere",
+      "nom": "Seuil de lumière",
+      "categorie": "effet",
+      "description": "Panneau éblouissant et rayons qui débordent d'une porte ou d'un passage.",
+      "motsCles": [
+        "seuil",
+        "lumière",
+        "porte",
+        "passage",
+        "tunnel",
+        "au-delà",
+        "éblouissement",
+        "rayons",
+        "blanc",
+        "paradis",
+        "sortie",
+        "révélation"
+      ],
+      "keywords": [
+        "threshold",
+        "light",
+        "doorway",
+        "passage",
+        "tunnel",
+        "afterlife",
+        "dazzle",
+        "rays",
+        "white",
+        "heaven",
+        "exit",
+        "revelation"
+      ],
+      "module": "decors/sol.js",
+      "options": {
+        "largeur": "1.25 m",
+        "hauteur": "2.75 m",
+        "couleur": "#fffdf4",
+        "portee": "5 m"
+      },
+      "gestes": {
+        "regler(force)": "0 à 1"
+      },
+      "apercu": {
+        "angle": 32,
+        "haut": 0.16,
+        "centre": [0, 1.25, 0.9],
+        "rayon": 2.1,
+        "sombre": true,
+        "tourne": false
+      }
+    },
+    {
+      "id": "flamme",
+      "nom": "Flamme",
+      "categorie": "effet",
+      "description": "Petite flamme de bougie ou de lampe, sensible au souffle.",
+      "motsCles": ["flamme", "feu", "brûle", "bougie", "chandelle", "torche", "lampe", "brûler", "lumière", "chaleur"],
+      "keywords": ["flame", "fire", "candle", "torch", "lamp", "burn", "light", "heat"],
+      "module": "effets/air.js",
+      "options": {
+        "hauteur": "0.06 m",
+        "vent": "-1 à 1"
+      },
+      "gestes": {
+        "regler(vie, souffle)": "vie 0 à 1"
+      },
+      "apercu": {
+        "options": {
+          "hauteur": 0.3
+        },
+        "angle": 0,
+        "haut": 0.05,
+        "centre": [0, 0.15, 0],
+        "rayon": 0.23,
+        "sombre": true
+      }
+    },
+    {
+      "id": "braises",
+      "nom": "Braises",
+      "categorie": "effet",
+      "description": "Étincelles rouges et or qui montent.",
+      "motsCles": ["braises", "étincelles", "feu", "incendie", "cendres", "forge", "flammèches", "chaleur", "nuit"],
+      "keywords": ["embers", "sparks", "fire", "blaze", "ash", "forge", "heat", "night"],
+      "module": "effets/air.js",
+      "options": {
+        "boite": "[1, 1.6, 1]",
+        "nombre": "50",
+        "couleur": "#ff8a2a",
+        "vitesse": "0.35 m/s",
+        "taille": "0.007 m"
+      },
+      "gestes": {
+        "animer(t)": "montée"
+      },
+      "apercu": {
+        "options": {
+          "nombre": 260,
+          "taille": 0.012
+        },
+        "angle": 15,
+        "haut": 0.05,
+        "centre": [0, 0.7, 0],
+        "rayon": 0.85,
+        "sombre": true
+      },
+      "reserve": true
+    },
+    {
+      "id": "fumee",
+      "nom": "Fumée",
+      "categorie": "effet",
+      "description": "Panache de fumée qui monte et se dissipe.",
+      "motsCles": ["fumée", "panache", "vapeur", "cheminée", "brûler", "incendie", "cigarette", "brouillard", "moteur"],
+      "keywords": ["smoke", "plume", "steam", "chimney", "burn", "fire", "cigarette", "fog", "engine"],
+      "module": "effets/air.js",
+      "options": {
+        "hauteur": "2 m",
+        "largeur": "0.5 m",
+        "sens": "[0.4, 1, 0]",
+        "couleur": "#8d8f96",
+        "vitesse": "0.12"
+      },
+      "gestes": {
+        "animer(t)": "montée"
+      },
+      "apercu": {
+        "angle": 15,
+        "haut": 0.05,
+        "centre": [0.35, 0.95, 0],
+        "rayon": 1.25
+      }
+    },
+    {
+      "id": "poussiere",
+      "nom": "Poussière",
+      "categorie": "effet",
+      "description": "Grains en suspension dans un rai de lumière.",
+      "motsCles": [
+        "poussière",
+        "particules",
+        "grains",
+        "pollen",
+        "lumière",
+        "rayon",
+        "suspension",
+        "air",
+        "grenier",
+        "atmosphère"
+      ],
+      "keywords": ["dust", "particles", "motes", "pollen", "light beam", "floating", "air", "attic", "atmosphere"],
+      "module": "effets/air.js",
+      "options": {
+        "boite": "[3, 2, 3]",
+        "nombre": "70",
+        "taille": "0.006 m",
+        "couleur": "#ffffff",
+        "addition": "true sur fond sombre"
+      },
+      "gestes": {
+        "animer(t)": "dérive"
+      },
+      "apercu": {
+        "options": {
+          "addition": true,
+          "couleur": "#ffd9a0",
+          "nombre": 420,
+          "taille": 0.012
+        },
+        "angle": 15,
+        "haut": 0.05,
+        "centre": [0, 0, 0],
+        "rayon": 1.1,
+        "sombre": true
+      }
+    },
+    {
+      "id": "souffle",
+      "nom": "Souffle",
+      "categorie": "effet",
+      "description": "Traits d'air projetés d'une bouche : soupir, haleine, cri étouffé.",
+      "motsCles": [
+        "souffle",
+        "haleine",
+        "respiration",
+        "soupir",
+        "air",
+        "bouche",
+        "essoufflement",
+        "vent",
+        "cri",
+        "froid"
+      ],
+      "keywords": ["breath", "exhale", "sigh", "air", "mouth", "panting", "wind", "shout", "cold"],
+      "module": "effets/air.js",
+      "options": {
+        "axe": "[0, 0, 1]",
+        "portee": "0.4 m",
+        "ouverture": "0.55",
+        "rythme": "0.8",
+        "couleur": "#5f7f94"
+      },
+      "gestes": {
+        "animer(t)": "jet"
+      },
+      "apercu": {
+        "angle": 70,
+        "haut": 0.05,
+        "centre": [0, 0, 0.2],
+        "rayon": 0.24
+      }
+    },
+    {
+      "id": "vent-de-sable",
+      "nom": "Vent de sable",
+      "categorie": "effet",
+      "description": "Traits de sable emportés à l'horizontale par un vent chaud.",
+      "motsCles": [
+        "vent",
+        "sable",
+        "tempête",
+        "désert",
+        "rafale",
+        "poussière",
+        "bourrasque",
+        "chaleur",
+        "sirocco",
+        "souffle"
+      ],
+      "keywords": ["wind", "sand", "sandstorm", "desert", "gust", "dust", "storm", "heat", "sirocco"],
+      "module": "effets/air.js",
+      "options": {
+        "boite": "[10, 3, 6]",
+        "sens": "[-1, 0.03, 0]",
+        "vitesse": "6 m/s",
+        "nombre": "160",
+        "longueur": "0.34 m",
+        "largeur": "0.006 m"
+      },
+      "gestes": {
+        "animer(t)": "défilement"
+      },
+      "apercu": {
+        "options": {
+          "nombre": 900,
+          "largeur": 0.014
+        },
+        "angle": 15,
+        "haut": 0.05,
+        "centre": [0, 0, 0],
+        "rayon": 1.9,
+        "sombre": true
+      }
+    },
+    {
+      "id": "pluie",
+      "nom": "Pluie",
+      "categorie": "effet",
+      "description": "Averse : traits de pluie et ronds d'impact au sol.",
+      "motsCles": [
+        "pluie",
+        "pleuvoir",
+        "pleut",
+        "averse",
+        "orage",
+        "gouttes",
+        "eau",
+        "mouillé",
+        "météo",
+        "intempérie",
+        "tempête",
+        "déluge",
+        "ruissellement"
+      ],
+      "keywords": ["rain", "raining", "shower", "storm", "drops", "water", "wet", "weather", "downpour", "splash"],
+      "module": "effets/air.js",
+      "options": {
+        "boite": "[8, 5, 8]",
+        "densite": "4 gouttes par m³ ; 1 bruine, 9 déluge",
+        "vitesse": "9 m/s",
+        "inclinaison": "0.12",
+        "couleur": "#dfeaf2"
+      },
+      "gestes": {
+        "animer(t)": "chute"
+      },
+      "apercu": {
+        "angle": 15,
+        "haut": 0.14,
+        "centre": [0, 1.9, 0],
+        "rayon": 2.3,
+        "sombre": true
+      },
+      "reserve": true
+    },
+    {
+      "id": "propulseur",
+      "nom": "Propulseur",
+      "categorie": "effet",
+      "description": "Flamme de réacteur : cœur blanc, diamants de choc, traînée. L'intensité suit la poussée.",
+      "motsCles": [
+        "propulseur",
+        "réacteur",
+        "fusée",
+        "moteur",
+        "flamme",
+        "poussée",
+        "vaisseau",
+        "décollage",
+        "jet",
+        "tuyère",
+        "espace",
+        "science-fiction"
+      ],
+      "keywords": [
+        "thruster",
+        "rocket",
+        "engine",
+        "jet",
+        "flame",
+        "thrust",
+        "spaceship",
+        "launch",
+        "nozzle",
+        "space",
+        "sci-fi"
+      ],
+      "module": "effets/air.js",
+      "options": {
+        "rayon": "0.25 m",
+        "longueur": "1.6 m"
+      },
+      "gestes": {
+        "pousser(x)": "0 éteint à 1 pleine poussée"
+      },
+      "apercu": {
+        "angle": 60,
+        "haut": 0.12,
+        "centre": [0, -0.7, 0],
+        "rayon": 1.25,
+        "sombre": true
+      },
+      "reserve": true
+    },
+    {
+      "id": "sueur",
+      "nom": "Sueur",
+      "categorie": "effet",
+      "description": "Gouttes de sueur dessinées sur la peau, avec gerbe de gouttelettes.",
+      "motsCles": [
+        "sueur",
+        "transpiration",
+        "gouttes",
+        "effort",
+        "peur",
+        "chaleur",
+        "fièvre",
+        "fatigue",
+        "stress",
+        "larme"
+      ],
+      "keywords": ["sweat", "perspiration", "drops", "effort", "fear", "heat", "fever", "fatigue", "stress", "tear"],
+      "module": "effets/air.js",
+      "options": {
+        "points": "[[x, y, z], …] sur la peau",
+        "taille": "m",
+        "envol": "true ou false"
+      },
+      "gestes": {
+        "animer(t)": "perles et gerbe"
+      },
+      "apercu": {
+        "options": {
+          "points": [
+            [-0.05, 0.03, 0],
+            [0, 0.05, 0],
+            [0.045, 0.02, 0],
+            [-0.02, -0.03, 0],
+            [0.03, -0.045, 0]
+          ],
+          "taille": 0.012,
+          "envol": false
+        },
+        "angle": 0,
+        "haut": 0,
+        "centre": [0, 0, 0],
+        "rayon": 0.085,
+        "tourne": false
+      }
+    }
+  ]
+}
