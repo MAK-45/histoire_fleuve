@@ -7,6 +7,7 @@
  *   npm run rouleau -- ch01-s03 --essais captures/essais.js
  *
  * --plan p,p  --largeur 390  --colonnes 4  --sortie f.png
+ * --nettete 2 : deux fois plus fin, pour une image à envoyer à l'auteur
  * --essais f.js : des prises à comparer avant d'en écrire une, export default { rien: [{ format, cadre, texte }, …] }
  */
 import { createServer } from 'vite';
@@ -31,7 +32,7 @@ await serveur.listen();
 const navigateur = await ouvrirNavigateur();
 const maux = new Set();
 try {
-  const page = await navigateur.newPage({ viewport: { width: 1700, height: 1000 }, reducedMotion: 'reduce' });
+  const page = await navigateur.newPage({ viewport: { width: 1700, height: 1000 }, deviceScaleFactor: Number(args.nettete ?? 1), reducedMotion: 'reduce' });
   page.on('pageerror', (e) => maux.add(String(e.stack || e).slice(0, 800)));
   page.on('console', (m) => m.type() === 'error' && !/GPU stall|ERR_FAILED/.test(m.text()) && maux.add(m.text().slice(0, 800)));
   await page.goto(`${serveur.resolvedUrls.local[0]}banc.html`);

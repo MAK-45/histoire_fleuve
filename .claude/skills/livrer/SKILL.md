@@ -43,6 +43,6 @@ La page reste privée : ne pas la partager, ne pas écrire son adresse dans le d
 
 ## 4. Montrer
 
-- Regarder la page telle que l'auteur la verra, puis lui envoyer deux à quatre images debout, prises des moments les plus forts : `npm run rouleau -- <scène> --plan a,b --sortie captures/<nom>.png`.
+- Regarder la page telle que l'auteur la verra, puis lui envoyer deux à quatre images debout, prises des moments les plus forts : `npm run rouleau -- <scène> --plan a,b --nettete 2 --sortie captures/<nom>.png`.
 - Message court, en français simple, sans jargon : ce qui est prêt à lire et où l'ouvrir (rubrique Téléphone) ; ce qu'on a choisi faute d'indication ; ce qu'on a adapté pour rester tout public ; ce qui reste incertain ou n'a pas pu être vérifié. Dire « mis à jour », pas « publié ».
 - Terminer par la question en attente, s'il y en a une, ou par ce qu'il faut envoyer ensuite.
