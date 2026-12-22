@@ -1,5 +1,5 @@
 /** Lecture : chaque scène est une planche de cases animées ; toute case s'ouvre en plein cadre, avec son texte. */
-import { studio } from '../moteur/studio.js';
+import { guetter, studio } from '../moteur/studio.js';
 import { STYLES } from '../styles/index.js';
 import { Plateau } from '../histoire/plateau.js';
 import { suivreChargement } from '../personnages/paquet.js';
@@ -175,18 +175,15 @@ export async function monter(zone, { etat, suite, encore }) {
 
   const parFigure = new Map(cases.map((k) => [k.figure, k]));
   // On installe un écran et demi à l'avance, on range les plateaux restés loin derrière.
-  const approche = new IntersectionObserver(
-    (l) => {
-      for (const e of l) {
-        const k = parFigure.get(e.target);
-        k.voulue = e.isIntersecting;
-        if (e.isIntersecting && !k.plateau) file.push(k);
-        else if (!e.isIntersecting && k !== grand?.k) ranger(k);
-      }
-      tourner();
-    },
-    { rootMargin: '150% 0px' },
-  );
+  const approche = guetter((l) => {
+    for (const e of l) {
+      const k = parFigure.get(e.target);
+      k.voulue = e.isIntersecting;
+      if (e.isIntersecting && !k.plateau) file.push(k);
+      else if (!e.isIntersecting && k !== grand?.k) ranger(k);
+    }
+    tourner();
+  }, '150% 0px');
   for (const k of cases) approche.observe(k.figure);
 
   // ---------------------------------------------------------------- plein cadre

@@ -11,6 +11,19 @@ export const ecran = {
 };
 
 /**
+ * Prévient quand un élément approche de l'écran, avec une marge d'avance. La racine est nommée exprès : dans un cadre
+ * d'un autre site, comme la page ouverte dans Claude, le navigateur ignore sinon la marge.
+ */
+export function guetter(rappel, marge) {
+  try {
+    return new IntersectionObserver(rappel, { root: document, rootMargin: marge });
+  } catch {
+    // Navigateur ancien, qui n'accepte pas le document comme racine.
+    return new IntersectionObserver(rappel, { rootMargin: marge });
+  }
+}
+
+/**
  * Le studio : un seul contexte WebGL pour toute la page. Chaque vue est un simple canvas 2D
  * qui reçoit une copie de son image. On peut donc afficher des dizaines de cases et de
  * vignettes sans épuiser les contextes WebGL du navigateur.
@@ -42,17 +55,14 @@ export class Studio {
     this.observateur =
       typeof IntersectionObserver === 'undefined'
         ? null
-        : new IntersectionObserver(
-            (entrees) => {
-              for (const e of entrees) {
-                const vue = e.target.__vue;
-                if (!vue) continue;
-                vue.visible = e.isIntersecting;
-                if (vue.visible) vue.sale = true;
-              }
-            },
-            { rootMargin: '80px' },
-          );
+        : guetter((entrees) => {
+            for (const e of entrees) {
+              const vue = e.target.__vue;
+              if (!vue) continue;
+              vue.visible = e.isIntersecting;
+              if (vue.visible) vue.sale = true;
+            }
+          }, '80px');
     this.mesureur =
       typeof ResizeObserver === 'undefined'
         ? null

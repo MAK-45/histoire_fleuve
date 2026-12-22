@@ -58,6 +58,18 @@ const RUBRIQUES = {
       if (reste < 0.02) return 'les cases se vident quand la carte graphique est reprise';
     },
   },
+  'histoire dans un cadre': {
+    page: 'histoire',
+    cadre: true,
+    ecrans: ['ordinateur'],
+    attendre: '.case[data-prete]',
+    image: '.case[data-prete] canvas',
+    async essayer(page) {
+      const enAvance = () => [...document.querySelectorAll('.case[data-prete]')].some((c) => c.getBoundingClientRect().top > innerHeight);
+      const prete = await page.waitForFunction(enAvance, null, { timeout: 30000 }).catch(() => null);
+      if (!prete) return 'aucune case ne se prépare avant d’arriver à l’écran';
+    },
+  },
   'histoire sans 3D': {
     page: 'histoire',
     sans3D: true,
@@ -108,7 +120,10 @@ const ECRANS = { ordinateur: { viewport: { width: 1280, height: 860 } }, telepho
 
 await mkdir('captures/controle', { recursive: true });
 const serveur = await preview({ preview: { port: 0 }, logLevel: 'error' });
-const navigateur = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const navigateur = await playwright.chromium.launch({
+  // Le dernier réglage laisse une page d'un autre site ouvrir, dans un cadre, celle de cette machine.
+  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-features=LocalNetworkAccessChecks'],
+});
 const maux = [];
 /** Part des pixels qui diffèrent du premier : une image vide vaut 0. */
 const relief = (c) => {
@@ -119,18 +134,21 @@ const relief = (c) => {
 };
 
 async function controler(rubrique, ecran) {
-  const { attendre, image, essayer, sans3D = false, page: adresse = rubrique } = RUBRIQUES[rubrique];
+  const { attendre, image, essayer, sans3D = false, cadre = false, page: adresse = rubrique } = RUBRIQUES[rubrique];
   const nom = `${rubrique} (${ecran})`;
   const contexte = await navigateur.newContext(ECRANS[ecran]);
   // Les polices sont facultatives : le contrôle ne dépend pas du réseau.
   await contexte.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   await contexte.addInitScript(tenirCarte, sans3D);
-  const page = await contexte.newPage();
+  const onglet = await contexte.newPage();
   const attendue = sans3D ? /ERR_FAILED|WebGL/ : /ERR_FAILED/;
-  page.on('console', (m) => m.type() === 'error' && !attendue.test(m.text()) && maux.push(`${nom} : ${m.text().slice(0, 400)}`));
-  page.on('pageerror', (e) => maux.push(`${nom} : ${String(e.stack || e).slice(0, 600)}`));
+  onglet.on('console', (m) => m.type() === 'error' && !attendue.test(m.text()) && maux.push(`${nom} : ${m.text().slice(0, 400)}`));
+  onglet.on('pageerror', (e) => maux.push(`${nom} : ${String(e.stack || e).slice(0, 600)}`));
   try {
-    await page.goto(`${serveur.resolvedUrls.local[0]}#${adresse}`);
+    const lien = `${serveur.resolvedUrls.local[0]}#${adresse}`;
+    // Ouverte dans Claude, la page vit dans le cadre d'un autre site.
+    await onglet.goto(cadre ? `data:text/html,<iframe src="${encodeURIComponent(lien)}" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>` : lien);
+    const page = cadre ? onglet.frames()[1] : onglet;
     await page.waitForSelector(attendre, { timeout: 60000 });
     await basculer(page);
     const souci = await essayer(page);
@@ -145,7 +163,7 @@ async function controler(rubrique, ecran) {
     const perdu = (await page.locator('main').innerText()).match(/^.*\b(null|undefined|NaN|\[object \w+\])\b.*$/m);
     if (perdu) maux.push(`${nom} : texte de programme visible, « ${perdu[0].slice(0, 80)} »`);
     if (image && (await page.locator(image).first().evaluate(relief)) < 0.02) maux.push(`${nom} : la première image est vide`);
-    await page.screenshot({ path: `captures/controle/${rubrique}-${ecran}.png` });
+    await onglet.screenshot({ path: `captures/controle/${rubrique}-${ecran}.png` });
   } catch (e) {
     maux.push(`${nom} : ${e.message.split('\n')[0]}`);
   }
@@ -154,7 +172,7 @@ async function controler(rubrique, ecran) {
 
 const taches = Object.keys(RUBRIQUES)
   .filter((r) => !seule || r === seule)
-  .flatMap((r) => Object.keys(ECRANS).map((e) => [r, e]));
+  .flatMap((r) => (RUBRIQUES[r].ecrans ?? Object.keys(ECRANS)).map((e) => [r, e]));
 // Deux à la fois : le rendu logiciel occupe déjà plusieurs cœurs.
 await Promise.all(
   [0, 1].map(async () => {
