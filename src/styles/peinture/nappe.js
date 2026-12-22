@@ -25,6 +25,8 @@ export class Nappe {
     this.ton = [];
     this.long = [];
     this.index = [];
+    /** Écarts fixes des traits rigides : sommet de touche → décalage en mètres. */
+    this.ecarts = new Map();
   }
 
   /**
@@ -79,6 +81,19 @@ export class Nappe {
       if (s > noeuds[i].s) S.marcher(q, dir, s - noeuds[i].s);
       return [q, dir];
     };
+    /** Point d'appui d'un poil : à x le long du geste, e en travers (-1 à 1). */
+    const appui = (x, e) => {
+      const [q, dir] = lire(x);
+      const k = q.t * 3;
+      const [nx, ny, nz] = [normale[k], normale[k + 1], normale[k + 2]];
+      const s = e < 0 ? -1 : 1;
+      S.marcher(
+        q,
+        [(ny * dir[2] - nz * dir[1]) * s, (nz * dir[0] - nx * dir[2]) * s, (nx * dir[1] - ny * dir[0]) * s],
+        Math.abs(e) * (largeur / 2) * (0.82 + 0.26 * Math.sin(x * Math.PI)),
+      );
+      return q;
+    };
     for (let f = 0; f < poils; f++) {
       // Position du poil en travers : -1 à 1. Les poils de bord s'usent plus tôt.
       const x0 = (f / poils) * 2 - 1;
@@ -91,24 +106,31 @@ export class Nappe {
       const releve = leve * (1 + 0.6 * bruit(graine + 3, f * 1.9));
       const n = Math.max(1, Math.round(K * (fin - debut)));
       const base = this.leve.length;
+      const bords = [x0 - 0.03, x1 + 0.03];
+      const precedents = [null, null];
       for (let i = 0; i <= n; i++) {
         const x = mix(debut, fin, i / n);
-        const [q, dir] = lire(x);
-        const w = (largeur / 2) * (0.82 + 0.26 * Math.sin(x * Math.PI));
-        const k = q.t * 3;
-        const [nx, ny, nz] = [normale[k], normale[k + 1], normale[k + 2]];
-        const c = [ny * dir[2] - nz * dir[1], nz * dir[0] - nx * dir[2], nx * dir[1] - ny * dir[0]];
-        for (const e of [x0 - 0.03, x1 + 0.03]) {
-          const r = copier(q);
-          const m = e < 0 ? [-c[0], -c[1], -c[2]] : [...c];
-          S.marcher(r, m, Math.abs(e) * w);
+        let coupe = false;
+        for (const [cote, e] of bords.entries()) {
+          const r = appui(x, e);
           this.coin.push(S.tri[r.t * 3], S.tri[r.t * 3 + 1], S.tri[r.t * 3 + 2]);
           this.poids.push(r.a, r.b, r.c);
           this.leve.push(releve);
           this.ton.push(ton * (1 - 0.07 * x));
           this.long.push(x);
+          if (!arret) continue;
+          // Deux appuis de part et d'autre d'un repli (derrière l'oreille) : le poil ne saute pas par-dessus le vide.
+          const ici = S.lire(S.p, 3, r);
+          const la = precedents[cote];
+          if (la) {
+            const m = S.lire(S.p, 3, appui(mix(debut, fin, (i - 0.5) / n), e));
+            const corde = Math.hypot(ici[0] - la[0], ici[1] - la[1], ici[2] - la[2]);
+            const fleche = Math.hypot((ici[0] + la[0]) / 2 - m[0], (ici[1] + la[1]) / 2 - m[1], (ici[2] + la[2]) / 2 - m[2]);
+            if (fleche > 0.0012 + corde * 0.3) coupe = true;
+          }
+          precedents[cote] = ici;
         }
-        if (i > 0) {
+        if (i > 0 && !coupe) {
           const a = base + i * 2;
           this.index.push(a - 2, a - 1, a, a - 1, a + 1, a);
         }
@@ -121,9 +143,10 @@ export class Nappe {
 
   /**
    * Un trait de pinceau fin le long d'une suite de sommets : bord d'une paupière, commissure des lèvres.
-   * largeur(u) : du début (0) à la fin (1) ; decale(u) : écart à la ligne, vers la gauche du geste ; cote : -1 pour un tracé en miroir.
+   * largeur(u) : du début (0) à la fin (1) ; decale(u) : écart à la ligne, vers la gauche du geste ; cote : -1 pour un tracé en miroir ;
+   * rigide : le trait suit la ligne d'un bloc et garde son épaisseur, même si la peau voisine s'étire (cils d'une paupière qui se ferme).
    */
-  trait(chemin, { largeur, decale = () => 0, cote = 1, poils = 2, leve = 0.0006, valeur = 0, couche = 5, ...infos }) {
+  trait(chemin, { largeur, decale = () => 0, cote = 1, poils = 2, leve = 0.0006, valeur = 0, couche = 5, rigide = false, ...infos }) {
     const { surface: S } = this;
     if (!S.triDe) {
       S.triDe = new Int32Array(S.p.length / 3).fill(-1);
@@ -149,7 +172,13 @@ export class Nappe {
         for (const e of [f / poils, (f + 1.06) / poils]) {
           const dist = decale(u) + (e - 0.5) * largeur(u);
           const r = copier(points[k]);
-          S.marcher(r, dist < 0 ? c.map((x) => -x) : [...c], Math.abs(dist));
+          if (rigide) {
+            const l = Math.hypot(...c) || 1;
+            this.ecarts.set(
+              this.leve.length,
+              c.map((x) => (x / l) * dist),
+            );
+          } else S.marcher(r, dist < 0 ? c.map((x) => -x) : [...c], Math.abs(dist));
           this.coin.push(S.tri[r.t * 3], S.tri[r.t * 3 + 1], S.tri[r.t * 3 + 2]);
           this.poids.push(r.a, r.b, r.c);
           this.leve.push(leve);
@@ -176,6 +205,50 @@ export class Nappe {
       i0,
       i1: this.index.length,
       trait: true,
+      rigide,
+      ...infos,
+    });
+    return this;
+  }
+
+  /** Une goutte de peinture ronde, posée d'un bloc : decale : [droite, haut] en mètres ; etire : hauteur rapportée à la largeur. */
+  goutte(centre, rayon, { decale = [0, 0], etire = 1, leve = 0.002, valeur = 0, couche = 6, cotes = 8, ...infos }) {
+    const { surface: S } = this;
+    const k = centre.t * 3;
+    const n = [S.normale[k], S.normale[k + 1], S.normale[k + 2]];
+    // Repère du plan tangent : la droite reste horizontale.
+    const l = Math.hypot(n[2], n[0]);
+    const x = l > 0.05 ? [n[2] / l, 0, -n[0] / l] : [1, 0, 0];
+    const y = [n[1] * x[2] - n[2] * x[1], n[2] * x[0] - n[0] * x[2], n[0] * x[1] - n[1] * x[0]];
+    const [v0, i0] = [this.leve.length, this.index.length];
+    for (let i = 0; i <= cotes; i++) {
+      const a = (i / cotes) * Math.PI * 2;
+      const [u, v] = i ? [Math.cos(a) * rayon + decale[0], Math.sin(a) * rayon * etire + decale[1]] : decale;
+      this.ecarts.set(
+        this.leve.length,
+        x.map((e, j) => e * u + y[j] * v),
+      );
+      this.coin.push(S.tri[k], S.tri[k + 1], S.tri[k + 2]);
+      this.poids.push(centre.a, centre.b, centre.c);
+      this.leve.push(leve);
+      this.ton.push(1);
+      this.long.push(0);
+      if (i) this.index.push(v0, v0 + i, v0 + 1 + (i % cotes));
+    }
+    this.coups.push({
+      centre: copier(centre),
+      d: [1, 0, 0],
+      largeur: rayon * 2,
+      longueur: 0,
+      couche,
+      valeur,
+      hasard: this.alea(),
+      leve,
+      v0,
+      v1: this.leve.length,
+      i0,
+      i1: this.index.length,
+      rigide: true,
       ...infos,
     });
     return this;
@@ -440,6 +513,12 @@ export class Nappe {
         pos[k] = p[a] * wa + p[b] * wb + p[d] * wd + x * l;
         pos[k + 1] = p[a + 1] * wa + p[b + 1] * wb + p[d + 1] * wd + y * l - (poil ? poil.chute * long[i] : 0);
         pos[k + 2] = p[a + 2] * wa + p[b + 2] * wb + p[d + 2] * wd + z * l;
+        if (c.rigide) {
+          const e = this.ecarts.get(i);
+          pos[k] += e[0];
+          pos[k + 1] += e[1];
+          pos[k + 2] += e[2];
+        }
         nor[k] = m[0];
         nor[k + 1] = m[1];
         nor[k + 2] = m[2];

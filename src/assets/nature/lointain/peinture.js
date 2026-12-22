@@ -29,6 +29,14 @@ const PALETTES = {
     arbre: ['#3a3a58', '#31314e', '#4a4562'],
     eau: ['#c98a80', '#e6ae88', '#96708f', '#f2c894'],
   },
+  desert: {
+    ciel: ['#efa556', '#f4b566', '#e8974b', '#f7c87e'],
+    nuage: ['#fbdc9c', '#f4b264', '#e27f45'],
+    loin: ['#d98a55', '#c97648'],
+    proche: ['#e0a052', '#d08a43', '#ebb568'],
+    arbre: ['#b86c3b', '#c67a42', '#a95f38'],
+    eau: ['#e9b064', '#f3c67c', '#d99449', '#f7d28f'],
+  },
   nuit: {
     ciel: ['#26345e', '#2e3f6c', '#1f2b52', '#384a78'],
     nuage: ['#465a88', '#5b6f9b', '#33426f'],
@@ -40,7 +48,7 @@ const PALETTES = {
 };
 
 /** Lointain peint : ciel en larges touches croisées, collines en aplats, arbres tapotés, eau tirée à l'horizontale. */
-export default function lointainPeinture(k, { largeur: L, hauteur: H, horizon, temps, eau, courbure }) {
+export default function lointainPeinture(k, { largeur: L, hauteur: H, horizon, temps, eau, arbres, courbure }) {
   const c = PALETTES[temps];
   const A = k.alea;
   const e = H / 3;
@@ -103,7 +111,7 @@ export default function lointainPeinture(k, { largeur: L, hauteur: H, horizon, t
         );
     }
   // Ligne d'arbres sur la rive.
-  for (let x = -L / 2; x < L / 2; x += 0.055 * e) {
+  for (let x = arbres ? -L / 2 : L; x < L / 2; x += 0.055 * e) {
     const h = (0.05 + 0.13 * Math.max(0, bruit((x / L) * 16, 4) + 0.45)) * H * A.entre(0.7, 1.15);
     for (let y = yh; y < yh + h; y += 0.05 * e)
       trait(x + A.entre(-0.03, 0.03) * e, y, A.entre(0.06, 0.12) * e, A.entre(-0.8, 0.8), A.entre(0.045, 0.075) * e, A.choix(c.arbre), 5, { poils: 4 });

@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import { normales } from './corps.js';
 
-/** Position des sommets d'une pièce : chacun suit trois sommets du corps, plus un écart à l'échelle locale. */
-export function ajuster(piece, p) {
+/** Position des sommets d'une pièce : chacun suit trois sommets du corps, plus un écart à l'échelle locale. coupe : réglages d'une pièce cousue. */
+export function ajuster(piece, p, coupe) {
   const { ref, poids, ecart, echelles } = piece;
   const n = ref.length / 3;
   const s = echelles.map((e, k) => (e ? Math.abs(p[e[0] * 3 + k] - p[e[1] * 3 + k]) / e[2] : 1));
@@ -18,6 +18,7 @@ export function ajuster(piece, p) {
     }
     for (let k = 0; k < 3; k++) q[i * 3 + k] += ecart[i * 3 + k] * s[k];
   }
+  piece.former?.(q, coupe);
   return q;
 }
 

@@ -12,6 +12,7 @@
  */
 import * as THREE from 'three';
 import { construireAsset } from '../assets/registre.js';
+import { retoucher } from '../personnages/adn.js';
 import { creerPersonnage } from '../personnages/personnage.js';
 import { liberer } from '../moteur/geo.js';
 import { convoquer } from './personnages.js';
@@ -52,9 +53,10 @@ export class Plateau {
     this.acteurs = [];
     this.actions = [];
     this.suites = [];
+    this.fins = [];
     /** Décalage de la caméra demandé par le lecteur (souris, doigt), de -1 à 1. */
     this.coup = { x: 0, y: 0 };
-    this.prise = { de: V([0, 1.5, 4]), vers: V([0, 1, 0]), focale: 35, roulis: 0, derive: null, periode: 16, ampleur: 0.035 };
+    this.prise = { de: V([0, 1.5, 4]), vers: V([0, 1, 0]), focale: 35, roulis: 0, derive: null, periode: 16, ampleur: 0.035, repere: null, haut: null };
   }
 
   /** Couleurs de la lumière et de l'ombre : un nom d'ambiance du style, ou { lumiere, ombre, penombre }. */
@@ -92,11 +94,16 @@ export class Plateau {
 
   /**
    * Fait entrer un personnage. qui : l'identifiant de quelqu'un de la troupe, ou un ADN pour un figurant.
-   * tenue : nom d'une tenue de la fiche, ou une tenue ; assise : hauteur du siège sur lequel il s'assoit.
+   * tenue : nom d'une tenue de la fiche, ou une tenue ; assise : hauteur du siège sur lequel il s'assoit ;
+   * moment : scène où on le prend, pour un souvenir (« ch01-s01 » : tel qu'il était alors) ;
+   * etat : retouches le temps du plan, par exemple { 'marques.sueur': 1 }. Son ADN n'en garde rien.
    */
-  async acteur(qui, { tenue = null, geste = 'debout', debut = 0, pos = [0, 0, 0], rot = 0, assise = null, expression = null, dans = this.scene } = {}) {
-    const fiche = typeof qui === 'string' ? convoquer(qui, this.moment) : { adn: qui };
-    const { adn } = fiche;
+  async acteur(
+    qui,
+    { tenue = null, geste = 'debout', debut = 0, pos = [0, 0, 0], rot = 0, assise = null, expression = null, dans = this.scene, moment = this.moment, etat = null } = {},
+  ) {
+    const fiche = typeof qui === 'string' ? convoquer(qui, moment) : { adn: qui };
+    const adn = etat ? retoucher(fiche.adn, etat) : fiche.adn;
     const habits = typeof tenue === 'string' ? fiche.tenues?.[tenue] : tenue;
     if (typeof tenue === 'string' && !habits) throw new Error(`Tenue inconnue : ${tenue}. Choix : ${Object.keys(fiche.tenues || {}).join(', ')}`);
     const a = await engager(adn, habits || adn.tenue, this.style);
@@ -124,7 +131,9 @@ export class Plateau {
    * Cadre le plan. de, vers : place de la caméra et point visé ; focale en millimètres
    * (24 : grand angle, 35 : reportage, 50 : œil, 85 : portrait, 135 : détail) ; roulis en radians ;
    * derive : [x, y, z] parcourus aller et retour en `periode` secondes ; vise : même chose pour le point visé.
-   * pres : rien n'est vu à moins de cette distance, en mètres (par défaut, un dixième de la distance au sujet).
+   * pres : rien n'est vu à moins de cette distance, en mètres (par défaut, un dixième de la distance au sujet) ;
+   * repere : un objet auquel la caméra est attachée ; de, vers et derive se lisent alors dans ses axes, et l'image tourne avec lui ;
+   * haut : direction qui reste vers le haut de l'image, [0, 1, 0] par défaut.
    */
   cadrer(prise) {
     Object.assign(this.prise, prise, { de: V(prise.de), vers: V(prise.vers) });
@@ -135,7 +144,7 @@ export class Plateau {
   }
 
   placer(t) {
-    const { de, vers, focale, roulis, derive, vise, periode, ampleur } = this.prise;
+    const { de, vers, focale, roulis, derive, vise, periode, ampleur, repere, haut } = this.prise;
     const c = this.camera;
     const e = Math.sin((t / periode) * Math.PI * 2) * 0.5;
     c.position.copy(de);
@@ -149,7 +158,14 @@ export class Plateau {
       const droite = new THREE.Vector3(0, 1, 0).cross(bras).normalize();
       c.position.addScaledVector(droite, this.coup.x * l).add({ x: 0, y: -this.coup.y * l * 0.6, z: 0 });
     }
-    c.up.set(Math.sin(roulis), Math.cos(roulis), 0);
+    if (haut) c.up.set(...haut);
+    else c.up.set(Math.sin(roulis), Math.cos(roulis), 0);
+    if (repere) {
+      repere.updateWorldMatrix(true, false);
+      c.position.applyMatrix4(repere.matrixWorld);
+      but.applyMatrix4(repere.matrixWorld);
+      c.up.transformDirection(repere.matrixWorld);
+    }
     c.lookAt(but);
     // La focale règle le petit côté de l'image, comme un appareil que l'on tourne.
     const demi = Math.tan(Math.atan(12 / focale)) * Math.max(1, 1 / this.format);
@@ -166,7 +182,14 @@ export class Plateau {
     this.placer(t);
   }
 
+  /** fn sera appelée quand le plateau sera démonté. */
+  surLiberer(fn) {
+    this.fins.push(fn);
+    return this;
+  }
+
   liberer() {
+    for (const f of this.fins) f();
     for (const a of this.acteurs) a.detruire();
     liberer(this.scene);
     this.projecteur?.traverse((l) => l.shadow?.dispose());

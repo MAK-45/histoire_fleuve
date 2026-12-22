@@ -1,0 +1,33 @@
+export default {
+  nom: 'Broche',
+  description:
+    'Tournebroche : deux fourches plantées, une tige de fer à manivelle et, enfilé dessus, un poulet ou un cochon de lait rôti qui tourne. Origine au sol, sous le milieu.',
+  motsCles: [
+    'broche',
+    'tournebroche',
+    'rôti',
+    'poulet',
+    'cochon',
+    'viande',
+    'cuisson',
+    'cuisine',
+    'volaille',
+    'porcelet',
+    'festin',
+    'feu de camp',
+    'tourner',
+    'manivelle',
+    'repas',
+  ],
+  keywords: ['spit', 'rotisserie', 'roast', 'chicken', 'pig', 'suckling pig', 'meat', 'cooking', 'poultry', 'feast', 'campfire', 'turning', 'crank', 'meal'],
+  dimensions: { l: 1.6, h: 0.78, p: 0.36 },
+  vue: { az: 0.35, el: 0.14 },
+  fond: ['#8a6a52', '#4a3338'],
+  params: {
+    viande: { defaut: 'poulet', role: 'poulet ou cochon' },
+    tour: { defaut: 10, role: 'Secondes pour un tour complet ; 0 : la broche est arrêtée' },
+    longueur: { defaut: 1.3, role: 'Écart entre les deux fourches, en mètres' },
+    hauteur: { defaut: 0.62, role: 'Hauteur de la tige au-dessus du sol' },
+  },
+  ancres: { viande: [0, 0.62, 0] },
+};

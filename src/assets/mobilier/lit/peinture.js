@@ -1,11 +1,12 @@
 import { drape, LIT } from './gabarit.js';
-import { V } from '../../../moteur/geo.js';
+import { ton } from '../../../moteur/couleurs.js';
+import { lisse, V } from '../../../moteur/geo.js';
 
 /** Lit peint : grande couverture brossée en travers dans une dizaine de bleus, oreillers en touches de blanc cassé. */
-export default function litPeinture(k) {
-  const bois = '#a8633a';
-  const clair = '#cf8f4c';
+export default function litPeinture(k, { bois, clair, couverture, etoiles, corps }) {
   const A = k.alea;
+  // Trois tons de planche ; ceux du lit d'origine sont donnés, les autres se déduisent du bois clair.
+  const planches = clair === '#cf8f4c' ? ['#cf8f4c', '#c07f42', '#d99c57'] : [0, -0.045, 0.04].map((l) => ton(clair, l));
   const { p } = LIT;
   const zT = -p / 2 - 0.02;
   const zP = p / 2 + 0.05;
@@ -25,7 +26,7 @@ export default function litPeinture(k) {
         q.set(x, 0.34 + (haut - 0.34) * u, zT + s * 0.02);
       },
       clair,
-      { largeur: 0.085, longueur: 0.4, inverser: s > 0, poils: 7, couleurPar: (u, v) => ['#cf8f4c', '#c07f42', '#d99c57'][Math.floor(v * 6) % 3] },
+      { largeur: 0.085, longueur: 0.4, inverser: s > 0, poils: 7, couleurPar: (u, v) => planches[Math.floor(v * 6) % 3] },
     );
   }
   k.tige(
@@ -37,7 +38,7 @@ export default function litPeinture(k) {
       [0.76, 0.905, zT],
     ],
     0.036,
-    '#dba055',
+    clair === '#cf8f4c' ? '#dba055' : planches[2],
     { tours: 6, longueur: 0.4 },
   );
   k.bloc(1.46, 0.24, 0.05, [0, 0.4, zP], clair, { largeur: 0.075, longueur: 0.55 });
@@ -60,9 +61,16 @@ export default function litPeinture(k) {
       );
     }
   }
+  // Quelqu'un est couché : le tissu monte par-dessus ses jambes, puis sur la pointe de ses pieds.
+  const relief = (z0) => (s, m) => {
+    if (!corps) return 0;
+    const { x = 0, large = 0.3, haut = 0.13, fin = 0.62, pieds = 0.05 } = corps;
+    const z = z0 + m;
+    return haut * Math.exp(-(((s - x) / large) ** 4)) * (1 - lisse(fin - 0.06, fin + 0.14, z)) + pieds * Math.exp(-(((z - fin) / 0.09) ** 2) - ((s - x) / (large * 0.6)) ** 2);
+  };
   // Tissus : la même coupe que les autres styles, relue point par point par la brosse.
   const tissu = (o, couleurs, brosse) => {
-    const g = drape({ nu: 48, nv: 36, ...o });
+    const g = drape({ nu: 48, nv: 36, ...o, bruit: relief(o.z0) });
     k.fond(g.clone(), couleurs[0], { force: 0.6 });
     const pos = g.attributes.position;
     const a = V();
@@ -82,12 +90,9 @@ export default function litPeinture(k) {
     };
     k.couvrir(lire, couleurs[0], { largeur: brosse, longueur: 0.4, deborde: 0.004, inverser: true, poils: 7, penche: 0.6, couleurPar: () => A.choix(couleurs) });
   };
-  tissu(
-    { l: 1.54, y: 0.55, z0: -0.34, z1: p / 2 + 0.012, tombe: 0.26, tombePied: 0.1, gonfle: 0.035, onde: 0.014, plis: 4 },
-    ['#2f6f9c', '#3a80ab', '#27608c', '#4a92b6', '#2a5b93'],
-    0.085,
-  );
+  tissu({ l: 1.54, y: 0.55, z0: -0.34, z1: p / 2 + 0.012, tombe: 0.26, tombePied: 0.1, gonfle: 0.035, onde: 0.014, plis: 4 }, couverture, 0.085);
   tissu({ l: 1.58, y: 0.572, z0: -0.46, z1: -0.2, tombe: 0.22, gonfle: 0.03, onde: 0.012, plis: 4, pied: false }, ['#f8f0de', '#ede2cf', '#fffaf0', '#d9d9e4'], 0.06);
+  if (!etoiles) return;
   // Semis d'étoiles jaunes, chacune en trois coups croisés.
   for (let i = 0; i < 17; i++) {
     const x = -0.58 + ((i * 0.379) % 1.16);

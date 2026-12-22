@@ -3,6 +3,7 @@
  * Tout le reste (squelette, vêtements, cheveux, yeux) se cale ensuite sur ces sommets.
  */
 export { normales } from '../moteur/surface.js';
+import { deformerEspece } from './particularites.js';
 
 const trois = (x) => [Math.max(0, 1 - x * 2), 0, Math.max(0, x * 2 - 1)].map((v, i, l) => (i === 1 ? 1 - l[0] - l[2] : v));
 
@@ -174,5 +175,5 @@ export function modeler(corps, adn) {
   }
   const k = lireTable(CROISSANCE[0], age) * (1 - genre) + lireTable(CROISSANCE[1], age) * genre;
   if (k !== 1) for (let i = 0; i < p.length; i++) p[i] *= k;
-  return p;
+  return adn.espece ? deformerEspece(corps, p, adn) : p;
 }

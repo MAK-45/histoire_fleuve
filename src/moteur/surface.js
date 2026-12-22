@@ -189,6 +189,27 @@ export class Surface {
     return sortie;
   }
 
+  /** Point de la surface que l'on voit de face en (x, y), parmi les triangles donnés ; null s'il n'y en a pas. */
+  viser(triangles, x, y) {
+    const { p, tri, normale } = this;
+    let mieux = null;
+    let devant = -Infinity;
+    for (const t of triangles) {
+      if (normale[t * 3 + 2] < 0.1) continue;
+      const [a, b, c] = [0, 1, 2].map((k) => tri[t * 3 + k] * 3);
+      const d = (p[b + 1] - p[c + 1]) * (p[a] - p[c]) + (p[c] - p[b]) * (p[a + 1] - p[c + 1]);
+      const u = ((p[b + 1] - p[c + 1]) * (x - p[c]) + (p[c] - p[b]) * (y - p[c + 1])) / d;
+      const v = ((p[c + 1] - p[a + 1]) * (x - p[c]) + (p[a] - p[c]) * (y - p[c + 1])) / d;
+      if (!(u >= -1e-4 && v >= -1e-4 && u + v <= 1.0001)) continue;
+      const z = p[a + 2] * u + p[b + 2] * v + p[c + 2] * (1 - u - v);
+      if (z > devant) {
+        devant = z;
+        mieux = { t, a: u, b: v, c: 1 - u - v };
+      }
+    }
+    return mieux;
+  }
+
   /** Lit un champ de lignes (sens indifférent) en gardant le sens de la direction donnée. */
   suivre(champ, pos, sens, sortie) {
     const k = pos.t * 3;

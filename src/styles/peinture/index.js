@@ -6,7 +6,7 @@ import { projecteur } from '../../moteur/lumiere.js';
 
 /**
  * Ambiances : la couleur du jour et celle de l'ombre changent tout le tableau.
- * penombre : clarté gardée dans une ombre portée (0 à 0.55).
+ * penombre : clarté gardée dans une ombre portée (0 à 0.55) ; diffus : part de lumière qui vient de partout (0 par défaut, 1 : plus de modelé).
  */
 export const AMBIANCES = {
   jour: { lumiere: '#fff1cf', ombre: '#4a3f78', penombre: 0.34 },
@@ -41,6 +41,7 @@ export default {
     palette.uLumiere.value.set(a.lumiere);
     palette.uOmbre.value.set(a.ombre);
     palette.uPenombre.value = a.penombre;
+    palette.uDiffus.value = a.diffus ?? 0;
   },
   eclairer(scene, { rayon = 1.6, vers = [0, 0.4, 0], depuis = [1.8, 2.9, 2.2], carte = 1024, flou = 4 } = {}) {
     return projecteur(scene, { depuis, vers, rayon, intensite: 1, carte, flou, biaisNormal: 0.02, biais: -0.002 });

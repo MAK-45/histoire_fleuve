@@ -47,6 +47,7 @@ async function perso({ perso: graine, age = null, geste = 'debout', expression =
   const camera = new THREE.PerspectiveCamera(24, w / h, 0.05, 40);
   const d = haut / (2 * Math.tan(Math.PI / 15)) / zoom;
   camera.near = d * 0.1;
+  camera.far = Math.max(40, d * 3);
   p.regarder(camera.position);
   let pret = false;
   const jouer = (t, dt, tour = 0) => {

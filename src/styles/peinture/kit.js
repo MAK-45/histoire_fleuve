@@ -14,12 +14,19 @@ import { peser } from '../../moteur/peau.js';
 export const CIEL = 10;
 
 /** Couleurs de la lumière et de l'ombre, communes à toute la peinture : la scène les choisit (voir AMBIANCES). */
-export const palette = { uOmbre: { value: new THREE.Color('#4a3f78') }, uLumiere: { value: new THREE.Color('#fff1cf') }, uPenombre: { value: 0.34 } };
+export const palette = {
+  uOmbre: { value: new THREE.Color('#4a3f78') },
+  uLumiere: { value: new THREE.Color('#fff1cf') },
+  uPenombre: { value: 0.34 },
+  uDiffus: { value: 0 },
+};
 
-function materiau({ coup, decoupe = null }) {
+function materiau({ coup, decoupe = null, voute = false }) {
   const m = new THREE.ShaderMaterial({
     lights: true,
-    fog: true,
+    fog: !voute,
+    depthTest: !voute,
+    depthWrite: !voute,
     vertexColors: true,
     side: THREE.DoubleSide,
     defines: { ...(coup && { COUP: 1 }), ...(decoupe && { DECOUPE: 1 }) },
@@ -60,12 +67,13 @@ function materiau({ coup, decoupe = null }) {
         #include <worldpos_vertex>
         #include <shadowmap_vertex>
         #include <fog_vertex>
-        vN = normalize(normalMatrix * objectNormal);
+        vN = normalize(transformedNormal);
       }`,
     fragmentShader: /* glsl */ `
       uniform vec3 uOmbre;
       uniform vec3 uLumiere;
       uniform float uPenombre;
+      uniform float uDiffus;
       varying vec3 vN;
       #ifdef COUP
         varying vec2 vCoup;
@@ -96,6 +104,8 @@ function materiau({ coup, decoupe = null }) {
         float libre = mix(0.0, 1.0, smoothstep(0.2, 0.8, getShadowMask()));
         float t = smoothstep(-0.55, 0.98, jour);
         t = min(t, mix(uPenombre + 0.1 * t, 1.0, libre));
+        // Lumière diffuse : elle vient de partout, le modelé s'adoucit.
+        t = mix(t, 0.6 + 0.2 * (t - 0.5), uDiffus);
         #ifdef COUP
           // Ciel, pluie, vapeur : leur couleur ne dépend ni de la lampe ni des ombres.
           if (vCoup.y > 5.0) t = 0.55 + (vCoup.x - 0.5) * 0.3;
@@ -116,7 +126,8 @@ function materiau({ coup, decoupe = null }) {
 }
 
 let mats;
-export const materiaux = () => (mats ??= { coup: materiau({ coup: true }), fond: materiau({ coup: false }) });
+/** coup : touches ; fond : sous-couche ; voute : touches d'un fond sans fin, toujours derrière tout le reste. */
+export const materiaux = () => (mats ??= { coup: materiau({ coup: true }), fond: materiau({ coup: false }), voute: materiau({ coup: true, voute: true }) });
 const decoupes = new Map();
 /** Sous-couche dont une image découpe le bord (pointes d'une chevelure). */
 export function fondDecoupe(texture) {

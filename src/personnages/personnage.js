@@ -44,6 +44,7 @@ export class Personnage {
     this.vivant = 1;
     this.graine = [...String(adn.graine ?? 'x')].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 1000;
     this.mailles = new Map();
+    this.greffes = [];
     this.prises = {};
     this.base = tableBase(paquet.corps.os);
     this.taille = this.neutre[this.paquet.corps.joints.sommet[0] * 3 + 1] - this.sq.sol;
@@ -114,6 +115,12 @@ export class Personnage {
         const c = d.ajouter(nom, copies.get(m.geometry) ?? m.geometry, m.material, { ombre: m.castShadow, recoit: m.receiveShadow, ordre: m.renderOrder, partage: true });
         c.userData.commune = !copies.has(m.geometry);
       }
+    for (const g of this.greffes) {
+      const c = g.clone();
+      c.userData.commune = true;
+      d.os.get('Head').add(c);
+      d.greffes.push(c);
+    }
     d.visage = new Visage(this.paquet.corps, this.neutre, geo, pieces, mobiles);
     d.visage.exprimer(this.adn.expression || 'neutre');
     d.visage.maj(0);
@@ -126,7 +133,7 @@ export class Personnage {
   ajusterCoiffure() {
     const { garderobe } = this.paquet;
     const { coupe } = this.adn.cheveux;
-    if (!coupe || coupe === 'chauve' || coupe === 'rase') return null;
+    if (!coupe || coupe === 'chauve' || coupe === 'rase' || this.adn.glabre) return null;
     const piece = garderobe.cheveux[coupe];
     if (!piece) throw new Error(`Coupe inconnue : ${coupe}. Choix : ${Object.keys(garderobe.cheveux).join(', ')}, rase, chauve`);
     const q = ajuster(piece, this.neutre);
@@ -261,13 +268,13 @@ export class Personnage {
       if (!choix) continue;
       const piece = garderobe[famille][choix.piece];
       if (!piece) throw new Error(`Pièce inconnue : ${choix.piece}. Choix : ${Object.keys(garderobe[famille]).join(', ')}`);
-      portees.push({ place, piece, choix, q: ajuster(piece, this.neutre) });
+      portees.push({ place, piece, choix, q: ajuster(piece, this.neutre, choix.coupe) });
     }
     const trouver = (p) => portees.find((x) => x.place === p);
     const [bas, haut, pieds] = ['bas', 'haut', 'chaussures'].map(trouver);
     if (bas && haut) {
-      // La chemise se porte rentrée dans le pantalon ; tous les autres hauts passent par-dessus.
-      if (haut.choix.piece === 'chemise') superposer(bas, haut, 0.0035);
+      // Chemise et corsage se portent rentrés ; tous les autres hauts passent par-dessus.
+      if (['chemise', 'corsage'].includes(haut.choix.piece)) superposer(bas, haut, 0.0035);
       else {
         bas.couverts = rentrer(bas, haut);
         superposer(haut, bas, 0.004);
@@ -306,12 +313,19 @@ export class Personnage {
     this.visage?.exprimer(expression, intensite);
   }
 
+  /** Clip d'un geste de la base ou d'une pose du livre, avec sa hauteur au sol. */
+  preparer(nom) {
+    const { corps, gestes } = this.paquet;
+    const clip = POSES[nom] ? clipPose(corps.os, nom, this.sq.echelle) : clipGeste(gestes, nom, this.sq.echelle, corps.os);
+    return { nom, clip, action: this.melangeur.clipAction(clip), ...this.contact(clip) };
+  }
+
   /** Lance un geste de la base ou une pose du livre, en fondu avec le précédent. */
   jouer(nom, { fondu = 0.35, vitesse = 1, boucle = null, debut = 0 } = {}) {
     if (this.geste?.nom === nom) return this.geste.action;
-    const { corps, gestes } = this.paquet;
-    const clip = POSES[nom] ? clipPose(corps.os, nom, this.sq.echelle) : clipGeste(gestes, nom, this.sq.echelle, corps.os);
-    const action = this.melangeur.clipAction(clip);
+    this.parts = null;
+    const suivant = this.preparer(nom);
+    const { action, clip } = suivant;
     const enBoucle = boucle ?? clip.userData.boucle;
     action.reset();
     action.setLoop(enBoucle ? THREE.LoopRepeat : THREE.LoopOnce, Infinity);
@@ -321,11 +335,54 @@ export class Personnage {
     action.play();
     if (this.geste && fondu > 0) this.geste.action.crossFadeTo(action, fondu, false);
     else if (this.geste) this.geste.action.stop();
-    this.geste = { nom, action, clip, ...this.contact(clip) };
+    this.geste = suivant;
     if (fondu === 0) this.solActuel = this.geste.sol;
     this.enCours = [...(fondu > 0 ? this.enCours || [] : []), this.geste];
     if (POSES[nom]?.expression) this.exprimer(POSES[nom].expression);
     return action;
+  }
+
+  /**
+   * Compose une attitude à partir de plusieurs poses : melanger({ dormeur: 0.3, tendreLaMain: 0.7 }).
+   * À appeler à chaque image, avec des parts qui ne dépendent que du temps : le mouvement se rejoue alors à l'identique.
+   */
+  melanger(parts) {
+    if (!this.parts) {
+      this.melangeur.stopAllAction();
+      this.parts = new Map();
+    }
+    const total = Object.values(parts).reduce((a, b) => a + b, 0) || 1;
+    for (const nom of Object.keys(parts))
+      if (!this.parts.has(nom)) {
+        const g = this.preparer(nom);
+        g.action.reset().play();
+        this.parts.set(nom, g);
+      }
+    let sol = 0;
+    let principal = null;
+    for (const [nom, g] of this.parts) {
+      g.part = (parts[nom] || 0) / total;
+      g.action.enabled = true;
+      g.action.setEffectiveWeight(g.part);
+      sol += g.sol * g.part;
+      if (!principal || g.part > principal.part) principal = g;
+    }
+    this.enCours = [...this.parts.values()];
+    this.geste = { ...principal, nom: 'melange', sol };
+    this.solActuel = sol;
+  }
+
+  /** Enchaîne des poses en boucle, `duree` secondes de l'une à la suivante. À appeler à chaque image. */
+  enchainer(t, poses, duree = 1) {
+    const n = poses.length;
+    const x = (((t / duree) % n) + n) % n;
+    const i = Math.floor(x);
+    const f = (x - i) ** 2 * (3 - 2 * (x - i));
+    const parts = {};
+    for (const nom of poses) parts[nom] = 0;
+    parts[poses[i]] += 1 - f;
+    parts[poses[(i + 1) % n]] += f;
+    this.melanger(parts);
   }
 
   /** Vitesse naturelle du geste en cours, en m/s : de quoi faire avancer le personnage, ou défiler le décor, sans glisser. */
@@ -384,6 +441,8 @@ export class Personnage {
    * sol : décalage vertical à appliquer ; assise : hauteur du siège qui convient à ce geste.
    */
   contact(clip) {
+    // Quelqu'un qui flotte n'a pas de sol : son bassin reste à l'origine.
+    if (clip.userData.flottant) return { sol: 0, assise: 0 };
     this.contacts ??= new Map();
     if (this.contacts.has(clip.name)) return this.contacts.get(clip.name);
     const essai = new THREE.AnimationMixer(this.objet);
@@ -448,7 +507,7 @@ export class Personnage {
       const force = g.action.getEffectiveWeight();
       if (vise && force > 0.01) for (const [c, v] of Object.entries(vise)) poses.push([c, v, force]);
     }
-    this.enCours = (this.enCours || []).filter((g) => g === this.geste || g.action.getEffectiveWeight() > 0.01);
+    if (!this.parts) this.enCours = (this.enCours || []).filter((g) => g === this.geste || g.action.getEffectiveWeight() > 0.01);
     const prises = Object.entries(this.prises);
     if (!poses.length && !prises.length) return;
     this.sq.racine.updateWorldMatrix(true, true);
@@ -462,6 +521,43 @@ export class Personnage {
   /** Attache un accessoire à un os : lea.tenir(tasse, 'hand_r'). */
   tenir(objet, os = 'hand_r') {
     this.os.get(os).add(objet);
+    return objet;
+  }
+
+  /** Pose un chapeau, un turban, une couronne : l'objet suit la tête, son origine au milieu du crâne à hauteur du front. ajuste : demi-largeur et demi-profondeur prévues par l'objet. */
+  /** Attache pour de bon un objet à la tête : une partie du corps que la peau ne dessine pas. pos : dans les axes du corps au repos ; lacet : angle autour de la verticale. */
+  greffer(objet, pos, lacet = 0) {
+    const { p: o, q } = this.sq.pose.get('Head');
+    const inverse = q.clone().invert();
+    objet.position
+      .set(...pos)
+      .sub(o)
+      .applyQuaternion(inverse);
+    objet.quaternion.copy(inverse).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), lacet));
+    objet.traverse((m) => m.geometry && (m.geometry.userData.partage = true));
+    this.os.get('Head').add(objet);
+    this.greffes.push(objet);
+    return objet;
+  }
+  coiffer(objet, { ajuste = [0.082, 0.102], hauteur = 0.045 } = {}) {
+    const p = this.neutre;
+    const y0 = this.sq.joints.eye_l.y + hauteur * this.sq.echelle;
+    let [lx, a, b] = [0, Infinity, -Infinity];
+    for (let i = 0; i < p.length; i += 3)
+      if (Math.abs(p[i + 1] - y0) < 0.012 && Math.abs(p[i]) < 0.14) {
+        lx = Math.max(lx, Math.abs(p[i]));
+        a = Math.min(a, p[i + 2]);
+        b = Math.max(b, p[i + 2]);
+      }
+    const { p: o, q } = this.sq.pose.get('Head');
+    const inverse = q.clone().invert();
+    objet.position
+      .set(0, y0, (a + b) / 2)
+      .sub(o)
+      .applyQuaternion(inverse);
+    objet.quaternion.copy(inverse);
+    objet.scale.set(lx / ajuste[0], (lx / ajuste[0] + (b - a) / 2 / ajuste[1]) / 2, (b - a) / 2 / ajuste[1]);
+    this.os.get('Head').add(objet);
     return objet;
   }
 
@@ -561,6 +657,11 @@ export class Personnage {
         if (!m.userData.partage) m.material.dispose();
       }
     this.mailles.clear();
+    for (const g of this.greffes) {
+      g.removeFromParent();
+      if (!g.userData.commune) g.traverse((o) => o.geometry?.dispose());
+    }
+    this.greffes = [];
     this.points = null;
     this.contacts = null;
   }

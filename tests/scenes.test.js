@@ -27,7 +27,7 @@ for (const f of fichiers)
     const plans = scene.plans.map((p) => p.id);
     assert.ok(plans.length > 0);
     assert.equal(new Set(plans).size, plans.length, 'deux plans portent le même nom');
-    if (scene.rangs) assert.deepEqual(scene.rangs.flat().sort(), [...plans].sort(), 'rangs doit placer chaque plan une fois');
+    if (scene.rangs) assert.deepEqual(scene.rangs.flat(), plans, 'rangs doit placer chaque plan une fois, dans l’ordre des plans');
     if (f.startsWith('essai')) assert.equal(scene.horsRecit, true, 'une scène d’essai doit être marquée horsRecit');
     for (const p of scene.plans) {
       assert.ok(p.format > 0.3 && p.format < 3.5, `${p.id} : format ${p.format}`);

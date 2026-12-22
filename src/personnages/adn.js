@@ -426,7 +426,9 @@ export function verifierAdn(adn, corps = null) {
   if (!adn.cheveux || !(adn.cheveux.coupe in COUPES)) p.push(`Coupe inconnue. Choix : ${Object.keys(COUPES).join(', ')}.`);
   for (const [place, t] of Object.entries(adn.tenue || {}))
     if (PIECES[place] && t && !(t.piece in PIECES[place])) p.push(`« ${t.piece} » n’existe pas pour ${place}. Choix : ${Object.keys(PIECES[place]).join(', ')}.`);
-  if (!adn.tenue?.haut || !(adn.tenue.bas || PIECES.haut[adn.tenue.haut.piece]?.entier)) p.push('La tenue doit comporter un haut et un bas.');
+  // Torse nu, un homme reste présentable ; sinon il faut un haut et un bas, ou une pièce qui couvre tout.
+  const { haut, bas } = adn.tenue || {};
+  if (!(PIECES.haut[haut?.piece]?.entier || (bas && (haut || adn.genre >= 0.5)))) p.push('La tenue doit comporter un haut et un bas.');
   if (corps) for (const t of Object.keys(adn.traits || {})) if (!corps.traits.table[t]) p.push(`Trait inconnu : ${t}.`);
   return p;
 }

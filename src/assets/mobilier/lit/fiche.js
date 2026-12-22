@@ -24,5 +24,12 @@ export default {
   keywords: ['bed', 'double bed', 'bedroom', 'sleep', 'night', 'pillow', 'blanket', 'duvet', 'mattress', 'wake up', 'furniture', 'indoor', 'hotel'],
   dimensions: { l: 1.5, h: 1.05, p: 2.1 },
   vue: { az: 0.72, el: 0.46 },
+  params: {
+    bois: { defaut: '#a8633a', role: 'Couleur des montants' },
+    clair: { defaut: '#cf8f4c', role: 'Couleur des panneaux' },
+    couverture: { defaut: ['#2f6f9c', '#3a80ab', '#27608c', '#4a92b6', '#2a5b93'], role: 'Tons de la couverture, du principal aux voisins' },
+    etoiles: { defaut: true, role: 'Semis d’étoiles jaunes sur la couverture' },
+    corps: { defaut: null, role: 'Relief d’une personne couchée : { x, large, haut, fin } ; fin = position des pieds le long du lit' },
+  },
   ancres: { couchage: [0, 0.56, 0.1], oreiller: [0.33, 0.62, -0.7], bord: [0.75, 0.52, 0.2] },
 };

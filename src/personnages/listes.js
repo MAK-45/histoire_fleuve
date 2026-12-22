@@ -88,6 +88,9 @@ export const PIECES = {
     veste: { titre: 'Veste de toile', genre: 'f', panneaux: { tissu: 'Veste', chemise: 'Chemise' } },
     costume: { titre: 'Costume cravate', genre: 'h', panneaux: { tissu: 'Costume', chemise: 'Chemise et cravate' } },
     salopette: { titre: 'Salopette de travail', genre: 'h', panneaux: { tissu: 'Salopette', tshirt: 'T-shirt' }, entier: true },
+    corsage: { titre: 'Corsage à col montant', genre: 'f' },
+    chemiseNuit: { titre: 'Chemise de nuit', genre: 'hf', entier: true },
+    tunique: { titre: 'Linge : fourreau', genre: 'f', entier: true },
   },
   bas: {
     jean: { titre: 'Jean droit', genre: 'hf' },
@@ -96,6 +99,8 @@ export const PIECES = {
     pantalon: { titre: 'Pantalon droit', genre: 'hf' },
     legging: { titre: 'Collant de sport', genre: 'f' },
     jupe: { titre: 'Jupe', genre: 'f' },
+    jupeLongue: { titre: 'Jupe longue', genre: 'f' },
+    calecon: { titre: 'Linge : caleçon', genre: 'h' },
   },
   chaussures: {
     baskets: { titre: 'Baskets', genre: 'hf' },

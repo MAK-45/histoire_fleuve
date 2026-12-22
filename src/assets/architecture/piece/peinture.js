@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import { bruit } from '../../../moteur/bruit.js';
+import { ton as nuance } from '../../../moteur/couleurs.js';
 import { boite, mix, placer } from '../../../moteur/geo.js';
 
 /** Pièce peinte : murs brossés large, plus sombres vers les coins ; plancher peint lame par lame. */
-export default function piecePeinture(k, { largeur: L, profondeur: P, hauteur: H, murs, plafond, mur, soubassement, bois, ouverture }) {
+export default function piecePeinture(k, { largeur: L, profondeur: P, hauteur: H, murs, plafond, mur, soubassement, bois, ouverture, nuances }) {
   const A = k.alea;
-  const teinte = (couleur, dl, ds = 0, dh = 0) => new THREE.Color(couleur).offsetHSL(dh, ds, dl);
+  // Des écarts francs font vibrer un mur clair, mais tombent au noir sur une couleur sombre.
+  const teinte = nuances === 'douces' ? nuance : (couleur, dl, ds = 0, dh = 0) => new THREE.Color(couleur).offsetHSL(dh, ds, dl);
 
   // Plancher : lames de 14 cm, chacune dans son bois, peintes dans leur longueur.
   k.fond(placer(boite(L, 0.06, P, 0.01, { coin: 1 }), [0, -0.034, 0]), bois, { force: 0.5 });

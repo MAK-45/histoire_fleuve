@@ -9,8 +9,13 @@ const prives = import.meta.glob('../../livre/textes.json', { import: 'default' }
 /** Style de tout le livre (voir src/styles/). */
 export const STYLE = 'peinture';
 
-/** Chapitres dans l'ordre : { titre, scenes: ['ch01-s01', ...] }. Vide tant que les pages ne sont pas arrivées. */
-export const CHAPITRES = [];
+/** Chapitres dans l'ordre : { titre, scenes: ['ch01-s01', ...] }. */
+export const CHAPITRES = [
+  {
+    titre: 'Chapitre 1',
+    scenes: ['ch01-s01', 'ch01-s02', 'ch01-s03', 'ch01-s04', 'ch01-s05', 'ch01-s06', 'ch01-s07', 'ch01-s08', 'ch01-s09', 'ch01-s10', 'ch01-s11', 'ch01-s12', 'ch01-s13'],
+  },
+];
 
 /** Scènes d'essai, hors récit : elles servent à juger le style. */
 export const ESSAIS = ['essai-matin'];

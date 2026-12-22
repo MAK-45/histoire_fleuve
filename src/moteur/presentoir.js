@@ -45,6 +45,7 @@ export function creerPresentoir(style, objet, { focale = 26, socle = true, marge
       .add(zone.centre);
     camera.lookAt(zone.centre);
     camera.near = Math.max(0.02, (d / zoom) * 0.1);
+    camera.far = Math.max(60, (d / zoom) * 3);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
   }

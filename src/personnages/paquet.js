@@ -3,6 +3,7 @@
  * Fabriqué par scripts/corps/, chargé une seule fois, à la première demande.
  */
 import * as THREE from 'three';
+import { ajouterCouture } from './couture.js';
 
 const adresse = (nom) => new URL(`corps/${nom}`, globalThis.document?.baseURI ?? import.meta.url).href;
 
@@ -143,7 +144,8 @@ export function chargerPaquet() {
         Object.defineProperty(garderobe[famille], nom, { enumerable: true, get: () => (piece ??= { nom, famille, ...preparerPiece(d) }) });
       }
     }
-    return { corps: preparerCorps(c), garderobe, gestes: preparerGestes(a), images };
+    const corps = preparerCorps(c);
+    return { corps, garderobe: ajouterCouture(garderobe, corps), gestes: preparerGestes(a), images };
   });
   promesse.catch(() => (promesse = null));
   return promesse;

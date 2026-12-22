@@ -15,6 +15,7 @@ export default {
     mur: { defaut: '#7fa39b', role: 'Couleur des murs' },
     soubassement: { defaut: '#5d7f7c', role: 'Couleur du bas des murs' },
     bois: { defaut: '#b98350', role: 'Couleur du plancher' },
+    nuances: { defaut: 'franches', role: 'franches : pour des murs clairs ; douces : pour des couleurs sombres, qui sinon tourneraient au noir' },
     ouverture: { defaut: null, role: 'Trou pour une fenêtre ou une porte : { mur, a, y, l, h } ; a = position du centre le long du mur, y = hauteur du bas' },
   },
 };
