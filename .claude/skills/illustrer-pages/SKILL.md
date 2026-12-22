@@ -44,7 +44,7 @@ Les mots d'ici :
 3. Voir le niveau attendu : `npm run capture -- --scene ch01-s07 --plan trieste,nordique --sortie captures/niveau.png`, puis ouvrir l'image avec l'outil Read. Les nouvelles images doivent le valoir.
 4. Dire à l'auteur, en une phrase, quelles pages on a reçues et que le travail commence.
 
-Commandes lourdes (`capture`, `rouleau`, `affiches`, `verifier`, `controle`) : deux à la fois au plus, et `timeout: 600000` à l'outil Bash. Ne pas couper leur sortie avec `| head` ou `| tail` : on y perdrait l'échec.
+Commandes lourdes (`capture`, `rouleau`, `affiches`, `verifier`, `controle`) : deux à la fois au plus, et `timeout: 600000` à l'outil Bash. Ne pas couper leur sortie avec `| head` ou `| tail` : on y perdrait l'échec. Durées normales : 10 à 30 secondes pour une scène à photographier ou à cadrer, 15 secondes pour `verifier`, 3 minutes pour `controle`.
 
 ## 2. Lire les pages
 

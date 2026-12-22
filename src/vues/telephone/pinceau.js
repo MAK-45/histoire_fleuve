@@ -30,6 +30,18 @@ function poser(g, poils, { x, y, l, e, angle, part, depart, fin }) {
 }
 
 /**
+ * Le milieu d'un rang, sur une toile large de w et haute de h, et d'où à où il couvre sans frange : { g, d, y(x) }.
+ * Un rang sur deux se peint de droite à gauche.
+ */
+function milieu({ v, sens, pente, gauche, droite }, { w, h, part, depart, fin }) {
+  const [x0, x1] = [gauche * w, droite * w];
+  const l = x1 - x0;
+  const [a, b] = [depart, Math.min(l, part * (l + fin)) - fin];
+  const penche = Math.tan(pente);
+  return sens > 0 ? { g: x0 + a, d: x0 + b, y: (x) => v * h + penche * (x - x0) } : { g: x1 - b, d: x1 - a, y: (x) => v * h + penche * (x1 - x) };
+}
+
+/**
  * Des rangs de coups, du haut vers le bas, dont les bouts restent irréguliers.
  * bords(v) : pour une hauteur v de 0 à 1, où commence et finit la peinture ([gauche, droite], de 0 à 1), ou null si la toile reste nue.
  */
@@ -50,6 +62,8 @@ export class Toile {
   /** partDe(v) : ce qui est déjà peint du rang à la hauteur v, de 0 à 1. */
   dessiner(g, w, h, partDe = () => 1) {
     const e = (h / this.nombre) * 1.55;
+    const [depart, fin] = [w * 0.05, w * 0.11];
+    let avant = null;
     for (const rang of this.rangs) {
       const part = partDe(rang.v);
       if (part <= 0) continue;
@@ -59,8 +73,22 @@ export class Toile {
         g.translate(x0 + x1, 0);
         g.scale(-1, 1);
       }
-      poser(g, rang.poils, { x: x0, y: rang.v * h, l: x1 - x0, e, angle: rang.pente, part, depart: w * 0.05, fin: w * 0.11 });
+      poser(g, rang.poils, { x: x0, y: rang.v * h, l: x1 - x0, e, angle: rang.pente, part, depart, fin });
       g.restore();
+      // Deux rangs voisins ne penchent pas pareil : entre eux, la toile nue paraîtrait en longue fente, jusque sur un visage.
+      const ici = { rang, ...milieu(rang, { w, h, part, depart, fin }) };
+      if (avant && rang.v - avant.rang.v < 1.5 / this.nombre) {
+        const [g0, d0] = [Math.max(avant.g, ici.g), Math.min(avant.d, ici.d)];
+        if (d0 > g0) {
+          g.beginPath();
+          g.moveTo(g0, avant.y(g0));
+          g.lineTo(d0, avant.y(d0));
+          g.lineTo(d0, ici.y(d0));
+          g.lineTo(g0, ici.y(g0));
+          g.fill();
+        }
+      }
+      avant = ici;
     }
   }
 }

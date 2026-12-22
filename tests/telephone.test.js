@@ -44,7 +44,8 @@ test('séparer le récit des paroles garde chaque mot à sa place', () => {
     m.map((x) => x.parole),
     [false, true, false, true, false],
   );
-  assert.equal(m.map((x) => (x.parole ? `« ${x.texte} »` : x.texte)).join(' '), texte.replace('», dit', '» , dit'));
+  assert.equal(m.map((x) => x.texte).join(' '), texte);
+  assert.ok(m[3].texte.endsWith('»,'), 'la virgule reste avec la parole : aucune ligne ne commence par elle');
 });
 
 /** Un contexte de dessin qui note ce qu'on lui demande. */
@@ -66,6 +67,47 @@ test('une toile se repeint à l’identique, rang après rang, et réserver un c
   const rangs = (bords) => new Toile('essai', { rangs: 10, bords }).rangs;
   const [pleine, trouee] = [rangs(() => [0, 1]), rangs((v) => (v < 0.3 ? null : [0, 1]))];
   assert.deepEqual(trouee, pleine.slice(3));
+});
+
+/** Un contexte de dessin qui retient ses formes, pour demander ensuite si un point est peint. */
+const peinture = () => {
+  let m = [1, 0, 0, 1, 0, 0];
+  let trace = [];
+  const [pile, formes] = [[], []];
+  const suivre = ([a, b, c, d, e, f]) =>
+    (m = [m[0] * a + m[2] * b, m[1] * a + m[3] * b, m[0] * c + m[2] * d, m[1] * c + m[3] * d, m[0] * e + m[2] * f + m[4], m[1] * e + m[3] * f + m[5]]);
+  const point = (x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+  /** De quel côté de chaque arête tombe le point : toujours le même, il est dedans. */
+  const dedans = (f, x, y) => {
+    const cotes = f.map(([ax, ay], i) => {
+      const [bx, by] = f[(i + 1) % f.length];
+      return (bx - ax) * (y - ay) - (by - ay) * (x - ax);
+    });
+    return cotes.every((c) => c >= 0) || cotes.every((c) => c <= 0);
+  };
+  return {
+    save: () => pile.push(m),
+    restore: () => (m = pile.pop()),
+    translate: (x, y) => suivre([1, 0, 0, 1, x, y]),
+    scale: (x, y) => suivre([x, 0, 0, y, 0, 0]),
+    rotate: (t) => suivre([Math.cos(t), Math.sin(t), -Math.sin(t), Math.cos(t), 0, 0]),
+    fillRect: (x, y, l, e) => formes.push([point(x, y), point(x + l, y), point(x + l, y + e), point(x, y + e)]),
+    beginPath: () => (trace = []),
+    moveTo: (x, y) => trace.push(point(x, y)),
+    lineTo: (x, y) => trace.push(point(x, y)),
+    fill: () => formes.push(trace),
+    peint: (x, y) => formes.some((f) => dedans(f, x, y)),
+  };
+};
+
+test('entre deux coups de pinceau, aucune fente de toile nue ne traverse l’image', () => {
+  const [w, h] = [360, 720];
+  for (const graine of ['ch01-s03/souffle', 'ch01-s05/terreur', 'ch01-s04/broche', 'ch01-s07/asiatique', ...Array.from({ length: 8 }, (_, i) => `essai-${i}`)]) {
+    const g = peinture();
+    new Toile(graine, { rangs: 32 }).dessiner(g, w, h);
+    for (const x of [0.2, 0.35, 0.5, 0.65, 0.8])
+      for (let y = h * 0.03; y < h * 0.97; y += 0.4) assert.ok(g.peint(x * w, y), `${graine} : toile nue à ${Math.round(x * 100)} % de la largeur, ${y.toFixed(0)} px`);
+  }
 });
 
 /** Des images qui notent leur vie ; chacune met quelques instants à s'installer. */

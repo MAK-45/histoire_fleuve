@@ -11,20 +11,20 @@ const paragraphe = (texte) =>
       .flatMap((mot, i) => [i ? ' ' : null, h('span', {}, mot)]),
   );
 
-/** Sépare le récit des paroles : « … » devient une parole, sans ses guillemets. Aucun mot ne change ni ne se déplace. */
+/** Sépare le récit des paroles, guillemets compris. La ponctuation qui suit le guillemet reste avec la parole. Aucun mot ne change ni ne se déplace. */
 export const paroles = (texte) =>
   texte
-    .split(/(«[^»]*»)/)
+    .split(/(«[^»]*»[,.;:!?…]*)/)
     .map((t) => t.trim())
     .filter(Boolean)
-    .map((t) => (t.startsWith('«') ? { parole: true, texte: t.slice(1, -1).trim() } : { parole: false, texte: t }));
+    .map((t) => ({ parole: t.startsWith('«'), texte: t }));
 
 /** Les paragraphes d'un plan. detacher : ce qui est dit a son paragraphe, plus grand, à l'encre rouge. */
 export function paragraphes(plan, detacher) {
   const textes = [plan.texte].flat().filter(Boolean);
   if (!detacher) return textes.map(paragraphe);
   return textes.flatMap(paroles).map((m) => {
-    const p = paragraphe(m.parole ? `« ${m.texte} »` : m.texte);
+    const p = paragraphe(m.texte);
     p.classList.toggle('tel-dite', m.parole);
     return p;
   });
