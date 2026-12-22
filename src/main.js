@@ -1,159 +1,221 @@
-import characters from "./characters.json";
+// Point d'entrée : adresses, changement de vue, pause, avancement de la lecture.
+//
+//   #/                    couverture
+//   #/p007, #/p007-12     une page, une case
+//   #/cinema/p007-12      une case en plein écran
+//   #/assets              bibliothèque ; #/assets/pluie : fiche d'un asset
+
 import "./style.css";
-import * as T from "three";
-import { factories, animate } from "./assets.js";
-import catalog from "./catalog.json";
-import pages from "./pages.json";
-import demo from "./demo.js";
-const $ = (s) => document.querySelector(s);
-const book = pages.length ? pages : demo;
-let index = 0,
-  paused = matchMedia("(prefers-reduced-motion: reduce)").matches,
-  time = 0;
-const canvas = $("canvas");
-const scene = new T.Scene();
-scene.background = new T.Color(0x484572);
-const camera = new T.OrthographicCamera(0, 480, 0, -180, 1, 200);
-camera.position.z = 100;
-const renderer = canvas.getContext("webgl2")
-  ? new T.WebGLRenderer({ canvas })
-  : null;
-renderer?.setSize(480, 180, false);
-if (!renderer) {
-  canvas.replaceWith(
-    "Illustration indisponible. Activez WebGL 2 pour la voir.",
-  );
-  $("#pause").hidden = true;
-}
-const models = new Map();
-function render(ids, t) {
-  if (!renderer) return;
-  scene.clear();
-  for (const ref of ids) {
-    const { id, variant } = typeof ref === "string" ? { id: ref } : ref;
-    const key = JSON.stringify(ref);
-    if (!models.has(key)) models.set(key, factories[id](variant));
-    const mesh = models.get(key);
-    animate(id, mesh, t);
-    scene.add(mesh);
-  }
-  renderer.render(scene, camera);
-}
-const timer = new T.Timer();
-timer.connect(document);
-function frame(now) {
-  timer.update(now);
-  time += Math.min(0.08, timer.getDelta());
-  render(book[index].assets, time);
-}
-function playback() {
-  $("#pause").textContent = paused ? "▶  Animer" : "Ⅱ  Pause";
-  renderer?.setAnimationLoop(paused || $("#reader").hidden ? null : frame);
-}
-function show(i) {
-  if (!book[i]) return;
-  index = i;
-  const page = book[i];
-  $("#label").textContent = pages.length ? page.chapter : "Hors récit · Démo";
-  $("#title").textContent = page.title;
-  $("#prose").textContent = page.text;
-  canvas.setAttribute("aria-label", page.alt);
-  $("#counter").textContent = [i + 1, book.length]
-    .map((n) => String(n).padStart(2, "0"))
-    .join(" / ");
-  $("#prev").disabled = !i;
-  $("#next").disabled = i === book.length - 1;
-  render(page.assets, time);
-}
-const normalize = (s) =>
-  s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
-const previews = new Map();
-function search() {
-  const grid = $("#grid");
-  grid.replaceChildren();
-  for (const item of catalog) {
-    if (
-      !normalize($("input").value)
-        .split(/\s+/)
-        .every((word) =>
-          normalize(Object.values(item).join(" ")).includes(word),
-        )
-    )
-      continue;
-    const card = document.createElement("figure");
-    if (renderer) {
-      if (!previews.has(item.id)) {
-        if (item.character || item.id === "van") {
-          camera.zoom = 4;
-          camera.position.set(item.character ? 43 : -8, -45, 100);
-          camera.updateProjectionMatrix();
-        }
-        render([item.id], 0);
-        previews.set(item.id, canvas.toDataURL());
-        camera.zoom = 1;
-        camera.position.set(0, 0, 100);
-        camera.updateProjectionMatrix();
-      }
-      const img = new Image();
-      img.alt = item.name;
-      img.src = previews.get(item.id);
-      card.append(img);
-      if (item.character) {
-        for (const variant of Object.keys(
-          characters[item.character].variants,
-        )) {
-          const btn = document.createElement("button");
-          btn.textContent = variant;
-          btn.onclick = () => {
-            camera.zoom = 4;
-            camera.position.set(43, -45, 100);
-            camera.updateProjectionMatrix();
-            render([{ id: item.id, variant }], 0);
-            img.src = canvas.toDataURL();
-            camera.zoom = 1;
-            camera.position.set(0, 0, 100);
-            camera.updateProjectionMatrix();
-          };
-          card.append(btn);
-        }
-      }
-    }
-    const caption = document.createElement("figcaption");
-    const name = document.createElement("strong"),
-      meta = document.createElement("small");
-    name.textContent = item.name;
-    meta.textContent = item.type + " · " + item.id;
-    caption.append(meta, name, item.tags.join(" · "));
-    card.append(caption);
-    grid.append(card);
-  }
-  if (!grid.children.length) grid.textContent = "Aucun asset trouvé.";
-}
-function tab(library) {
-  $("#reader").hidden = library;
-  $("#shelf").hidden = !library;
-  $("#read").setAttribute("aria-pressed", !library);
-  $("#library").setAttribute("aria-pressed", library);
-  playback();
-  if (library) search();
-  else show(index);
-}
-$("#library").onclick = () => tab(true);
-$("#read").onclick = () => tab(false);
-$("input").oninput = search;
-$("#pause").onclick = () => {
-  paused = !paused;
-  playback();
-};
-$("#next").onclick = () => show(index + 1);
-$("#prev").onclick = () => show(index - 1);
-$("#expand").onclick = () =>
-  document.fullscreenElement
-    ? document.exitFullscreen()
-    : document.documentElement.requestFullscreen();
-document.addEventListener("keydown", (e) => {
-  if ($("#reader").hidden) return;
-  if (e.key === "ArrowRight") show(index + 1);
-  if (e.key === "ArrowLeft") show(index - 1);
+import { preparerPlan } from "./livre/atelier.js";
+import { creerFiche, dresserBibliotheque, nomAsset } from "./livre/bibliotheque.js";
+import { creerCinema } from "./livre/cinema.js";
+import { dresserCouverture } from "./livre/couverture.js";
+import { el, picto } from "./livre/dom.js";
+import { lirePage, pageDe, pages, rangPage, signet, titre } from "./livre/livre.js";
+import { dresserPlanche } from "./livre/planche.js";
+import { Projecteur } from "./livre/projecteur.js";
+
+const racine = document.documentElement;
+const contenu = document.querySelector("main");
+const mouvementReduit = matchMedia("(prefers-reduced-motion: reduce)");
+const projecteur = new Projecteur();
+racine.classList.toggle("sans-3d", !projecteur.studio);
+const cinema = creerCinema(projecteur);
+const fiche = creerFiche(projecteur, {
+  surMot(mot) {
+    fiche.fermer();
+    vue.chercher(mot);
+    history.replaceState(null, "", "#/assets");
+  },
 });
-tab(false);
+
+// ——— Barre du haut ———
+const versHistoire = document.querySelector("#vers-histoire");
+const versAssets = document.querySelector("#vers-assets");
+const pause = document.querySelector("#pause");
+function accorderPause() {
+  const arret = projecteur.enPause || projecteur.immobile;
+  pause.setAttribute("aria-pressed", String(arret));
+  pause.replaceChildren(picto(arret ? "lecture" : "pause"), el("span", {}, arret ? "Animer" : "Figer"));
+  racine.classList.toggle("fige", arret);
+}
+pause.addEventListener("click", () => {
+  if (projecteur.immobile) projecteur.immobile = projecteur.enPause = false;
+  else projecteur.enPause = !projecteur.enPause;
+  projecteur.rafraichir();
+  accorderPause();
+});
+const suivreReglage = () => {
+  projecteur.immobile = mouvementReduit.matches;
+  projecteur.rafraichir();
+  accorderPause();
+};
+mouvementReduit.addEventListener("change", suivreReglage);
+suivreReglage();
+
+// ——— La tige : avancement dans le livre ———
+const tige = document.querySelector("#tige");
+tige.append(
+  ...pages.map((p, i) =>
+    el(
+      "a",
+      { href: `#/${p.id}`, "aria-label": `Page ${p.numero}`, style: `--place:${i / pages.length}` },
+      String(p.numero),
+    ),
+  ),
+);
+let attente = 0;
+function mesurer() {
+  attente = 0;
+  if (!vue?.page) return;
+  const parcours = racine.scrollHeight - innerHeight;
+  const x = parcours > 0 ? Math.min(1, scrollY / parcours) : 1;
+  tige.style.setProperty("--lu", (vue.page.rang + x) / pages.length);
+}
+addEventListener("scroll", () => (attente ||= requestAnimationFrame(mesurer)), { passive: true });
+addEventListener("resize", () => (attente ||= requestAnimationFrame(mesurer)), { passive: true });
+
+// La case qui traverse le milieu de l'écran devient le signet
+const lecteur = new IntersectionObserver(
+  (l) => {
+    for (const e of l)
+      if (e.isIntersecting) {
+        signet.poser(e.target.id);
+        versHistoire.href = `#/${e.target.id}`;
+      }
+  },
+  { rootMargin: "-35% 0px -60% 0px" },
+);
+
+// ——— Vues ———
+let vue = null;
+let numero = 0;
+let parLien = false;
+const positions = new Map();
+let adresse = "";
+
+async function afficher(nom, dresser, sens = 0) {
+  if (vue?.nom === nom) return true;
+  const n = ++numero;
+  const suivante = await dresser();
+  if (n !== numero) return false;
+  const poser = () => {
+    lecteur.disconnect();
+    vue?.detruire();
+    contenu.replaceChildren(suivante.element);
+    racine.dataset.vue = nom.split(":")[0];
+    vue = Object.assign(suivante, { nom });
+    tige.classList.remove("prise");
+    for (const a of tige.children) a.toggleAttribute("aria-current", a.hash === `#/${suivante.page?.id}`);
+    scrollTo(0, 0);
+    mesurer();
+  };
+  if (vue && document.startViewTransition && !mouvementReduit.matches) {
+    // La tige balaie l'écran et tourne la page
+    racine.dataset.sens = sens;
+    tige.classList.toggle("prise", sens > 0);
+    const passage = document.startViewTransition(poser);
+    // Deux pages tournées coup sur coup : la première transition s'interrompt, sans gravité
+    passage.ready.catch(() => {});
+    await passage.updateCallbackDone;
+    if (vue !== suivante) return false;
+  } else poser();
+  vue.allumer();
+  suivante.cases?.forEach((figure) => lecteur.observe(figure));
+  return true;
+}
+
+const ouvrirPage = (id) =>
+  afficher(
+    `page:${id}`,
+    async () => {
+      const page = await lirePage(id);
+      const planche = dresserPlanche(page, projecteur);
+      // Prépare la page suivante pendant la lecture de celle-ci
+      const suivante = pages[page.rang + 1];
+      if (suivante) lirePage(suivante.id).then((s) => s.plans.forEach((p, i) => preparerPlan(p, () => 1e5 + i)));
+      return { ...planche, page };
+    },
+    vue?.page ? rangPage(id) - vue.page.rang : 0,
+  );
+const ouvrirAssets = () => afficher("assets", () => dresserBibliotheque(projecteur));
+const ouvrirCouverture = () =>
+  afficher("couverture", async () => {
+    const reprise = signet.lire();
+    lirePage(reprise ? pageDe(reprise) : pages[0].id).then((p) =>
+      p.plans.forEach((plan, i) => preparerPlan(plan, () => 1e5 + i)),
+    );
+    return dresserCouverture(projecteur, reprise);
+  });
+
+function viser(id, doux) {
+  const figure = vue.cases?.get(id);
+  if (!figure) return;
+  figure.scrollIntoView({ block: "center", behavior: doux && !mouvementReduit.matches ? "smooth" : "instant" });
+  figure.classList.remove("visee");
+  void figure.offsetWidth; // relance l'animation du cadre
+  figure.classList.add("visee");
+}
+
+async function router() {
+  positions.set(adresse, scrollY);
+  adresse = location.hash;
+  const [a = "", b = ""] = adresse.replace(/^#\/?/, "").split("/");
+  const retour = !parLien;
+  parLien = false;
+  const connue = (id) => rangPage(pageDe(id)) >= 0;
+
+  if (a === "cinema" && connue(b)) {
+    fiche.fermer();
+    if (!vue) await ouvrirPage(pageDe(b));
+    document.title = `Case ${b}, ${titre}`;
+    return cinema.montrer(b);
+  }
+  if (a === "assets") {
+    cinema.fermer();
+    await ouvrirAssets();
+    versAssets.setAttribute("aria-current", "page");
+    versHistoire.removeAttribute("aria-current");
+    if (b && fiche.montrer(b)) document.title = `${nomAsset(b)}, bibliothèque d’assets`;
+    else {
+      fiche.fermer();
+      document.title = `Bibliothèque d’assets, ${titre}`;
+      if (retour && positions.has(adresse)) scrollTo(0, positions.get(adresse));
+    }
+    return;
+  }
+  cinema.fermer();
+  fiche.fermer();
+  versAssets.removeAttribute("aria-current");
+  versHistoire.toggleAttribute("aria-current", connue(a));
+  if (connue(a)) {
+    const deja = vue?.nom === `page:${pageDe(a)}`;
+    if (!(await ouvrirPage(pageDe(a)))) return;
+    document.title = `Page ${vue.page.numero}, ${titre}`;
+    if (a.includes("-")) viser(a, deja);
+    else if (retour && positions.has(adresse)) scrollTo(0, positions.get(adresse));
+    else if (!deja) document.querySelector("#folio").focus({ preventScroll: true });
+    return;
+  }
+  document.title = titre;
+  await ouvrirCouverture();
+}
+
+addEventListener("click", (e) => (parLien = Boolean(e.target.closest?.("a[href^='#']"))), { capture: true });
+addEventListener("hashchange", router);
+history.scrollRestoration = "manual";
+
+// Flèches : page suivante, page précédente
+addEventListener("keydown", (e) => {
+  if (!vue?.page || e.altKey || e.ctrlKey || e.metaKey || document.querySelector("dialog[open]")) return;
+  const sens = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  const page = sens && pages[vue.page.rang + sens];
+  if (!page) return;
+  parLien = true;
+  location.hash = `#/${page.id}`;
+});
+
+const debut = signet.lire();
+versHistoire.href = `#/${debut ?? pages[0].id}`;
+document.querySelector("#titre").textContent = titre;
+router();
