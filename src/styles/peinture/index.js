@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { KitPeinture, materiaux, palette } from './kit.js';
+import { etager } from '../../moteur/alea.js';
 import { V } from '../../moteur/geo.js';
 import { projecteur } from '../../moteur/lumiere.js';
 
@@ -24,7 +25,9 @@ export default {
   atouts: ['Le plus « livre illustré », le plus singulier', 'L’image peut se peindre sous les yeux du lecteur', 'Ambiances et souvenirs très forts, flou volontaire'],
   limites: ['Petits détails et textes difficiles à lire', 'Très gros plans moins précis'],
   fond: ['#f3ead8', '#dccdb2'],
-  cadence: 12,
+  // La peinture tient en place : seuls bougent la caméra, les personnages et les effets, sans saccade ni scintillement.
+  cadence: 60,
+  remanence: 0.045,
   tonalite: THREE.NoToneMapping,
   exposition: 1,
   kit: (cible, graine) => new KitPeinture(cible, graine),
@@ -50,6 +53,7 @@ export default {
     const tons = ['#cdb07a', '#d6bb86', '#c4a56e', '#dcc796', '#bfa67d'];
     const large = Math.min(0.24, 0.12 + rayon * 0.06);
     const rangs = Math.ceil((z * 2) / (large * 0.55));
+    let nb = 0;
     for (let j = 0; j < rangs; j++) {
       const zz = ((j + 0.5) / rangs) * 2 - 1;
       const demi = x * Math.sqrt(Math.max(0, 1 - zz * zz)) + 0.02;
@@ -58,11 +62,13 @@ export default {
         const l = A.entre(0.3, 0.7) * Math.max(0.5, rayon * 0.6);
         const pente = A.entre(-0.12, 0.12);
         const pts = [];
+        // Chaque touche a sa hauteur, sur 12 mm : celles qui se couvrent gardent leur ordre quand la caméra tourne.
+        const y = -0.012 * etager(nb++);
         for (let i = 0; i <= 5; i++) {
           const u = i / 5 - 0.5;
-          pts.push(V(px + (u + 0.5) * l, 0, zz * z + u * l * pente + Math.sin(u * 3) * 0.02 + A.entre(-0.004, 0.004)));
+          pts.push(V(px + (u + 0.5) * l, y, zz * z + u * l * pente + Math.sin(u * 3) * 0.02 + A.entre(-0.004, 0.004)));
         }
-        k.coup(pts, [0, 1, 0], large * A.entre(0.85, 1.3), A.choix(tons), { poils: 8, leve: A.entre(0.0004, 0.0024), valeur: -0.12, varie: 0.55 });
+        k.coup(pts, [0, 1, 0], large * A.entre(0.85, 1.3), A.choix(tons), { poils: 8, leve: 0.0006, valeur: -0.12, varie: 0.55 });
         px += l * A.entre(0.62, 0.92);
       }
     }

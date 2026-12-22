@@ -32,7 +32,7 @@ export default function piecePeinture(k, { largeur: L, profondeur: P, hauteur: H
       [0, 1, 0],
       0.011,
       teinte(bois, -0.24, 0.05),
-      { poils: 2, leve: 0.004, varie: 0.4 },
+      { poils: 2, leve: 0.009, varie: 0.4 },
     );
     // Abouts de lames et veines claires.
     for (let j = 0; j < 3; j++) {
@@ -47,7 +47,7 @@ export default function piecePeinture(k, { largeur: L, profondeur: P, hauteur: H
           [0, 1, 0],
           0.01,
           teinte(bois, -0.22),
-          { poils: 2, leve: 0.004 },
+          { poils: 2, leve: 0.009 },
         );
       else
         k.coup(
@@ -128,23 +128,23 @@ export default function piecePeinture(k, { largeur: L, profondeur: P, hauteur: H
           k.coup(pts, cotes[nom].n, A.entre(0.07, 0.15), ton(a, y).offsetHSL(0, 0, A.entre(-0.012, 0.022)), { poils: 7, leve: A.entre(0.002, 0.005), varie: 0.4 });
         }
       }
-      // Cimaise et plinthe.
-      const moulure = (y, l, couleur) =>
+      // Cimaise et plinthe : les filets passent franchement devant la grande touche qu'ils soulignent.
+      const moulure = (y, l, couleur, leve) =>
         k.coup(
           Array.from({ length: 7 }, (_, i) => place(mix(a0, a1, i / 6), y, new THREE.Vector3())),
           cotes[nom].n,
           l,
           couleur,
-          { poils: 4, leve: 0.012, varie: 0.5, franc: 0.8 },
+          { poils: 4, leve, varie: 0.5, franc: 0.8 },
         );
       if (y0 < 0.92 && y1 > 0.92) {
-        moulure(0.935, 0.06, teinte(mur, 0.16));
-        moulure(0.9, 0.022, teinte(soubassement, -0.12));
+        moulure(0.935, 0.06, teinte(mur, 0.16), 0.022);
+        moulure(0.9, 0.022, teinte(soubassement, -0.12), 0.01);
       }
       if (y0 === 0) {
-        moulure(0.055, 0.11, teinte(mur, 0.12));
-        moulure(0.118, 0.018, teinte(mur, 0.24));
-        moulure(0.006, 0.02, teinte(bois, -0.26));
+        moulure(0.055, 0.11, teinte(mur, 0.12), 0.01);
+        moulure(0.118, 0.018, teinte(mur, 0.24), 0.022);
+        moulure(0.006, 0.02, teinte(bois, -0.26), 0.022);
       }
     }
   }

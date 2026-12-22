@@ -98,6 +98,8 @@ async function controler(rubrique, ecran) {
     await page.waitForTimeout(700);
     const large = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (large > 0) maux.push(`${nom} : la page déborde de ${large} px en largeur`);
+    const perdu = (await page.locator('main').innerText()).match(/^.*\b(null|undefined|NaN|\[object \w+\])\b.*$/m);
+    if (perdu) maux.push(`${nom} : texte de programme visible, « ${perdu[0].slice(0, 80)} »`);
     const plein = await page
       .locator(attendre.includes('canvas') ? attendre : `${attendre} canvas`)
       .first()

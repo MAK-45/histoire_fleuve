@@ -369,7 +369,7 @@ export class Nappe {
     }
     if (!nv) return null;
     const col = new Float32Array(nv * 3);
-    const info = new Float32Array(nv * 3);
+    const info = new Float32Array(nv * 2);
     let index = new Uint32Array(ni);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nv * 3), 3));
@@ -384,22 +384,20 @@ export class Nappe {
         index[j++] = y + d;
         index[j++] = z + d;
       }
-      const valeur = c.valeur;
-      const amplitude = Math.min(0.0012, c.leve * 0.3);
+      const hasard = 0.5 + (c.hasard - 0.5) * this.eclat;
       for (let i = c.v0; i < c.v1; i++) {
         const k = (i + d) * 3;
         const t = this.ton[i];
         col[k] = couleur.r * t;
         col[k + 1] = couleur.g * t;
         col[k + 2] = couleur.b * t;
-        info[k] = 0.5 + (c.hasard - 0.5) * this.eclat;
-        info[k + 1] = valeur;
-        info[k + 2] = amplitude;
+        info[(i + d) * 2] = hasard;
+        info[(i + d) * 2 + 1] = c.valeur;
       }
     }
     if (j < ni) index = index.slice(0, j);
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    g.setAttribute('aCoup', new THREE.BufferAttribute(info, 3));
+    g.setAttribute('aCoup', new THREE.BufferAttribute(info, 2));
     if (this.os) {
       const os = new Uint16Array(nv * 4);
       const pds = new Float32Array(nv * 4);

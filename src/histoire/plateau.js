@@ -124,9 +124,12 @@ export class Plateau {
    * Cadre le plan. de, vers : place de la caméra et point visé ; focale en millimètres
    * (24 : grand angle, 35 : reportage, 50 : œil, 85 : portrait, 135 : détail) ; roulis en radians ;
    * derive : [x, y, z] parcourus aller et retour en `periode` secondes ; vise : même chose pour le point visé.
+   * pres : rien n'est vu à moins de cette distance, en mètres (par défaut, un dixième de la distance au sujet).
    */
   cadrer(prise) {
     Object.assign(this.prise, prise, { de: V(prise.de), vers: V(prise.vers) });
+    // Plus le plan proche est loin, plus la profondeur est précise : deux touches voisines gardent leur ordre.
+    this.camera.near = prise.pres ?? Math.min(0.3, Math.max(0.05, this.prise.de.distanceTo(this.prise.vers) * 0.1));
     this.placer(0);
     return this;
   }

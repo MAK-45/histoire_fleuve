@@ -19,7 +19,7 @@ Livre illustré interactif : chaque scène du livre devient une planche de BD do
 - Une scène NSFW devient une scène SFW qui garde l'enjeu et l'émotion (ellipse, hors-champ, visage, décor, objet).
 - Un personnage récurrent garde son ADN pour toujours (`src/histoire/personnages.js`). Il change par une `evolution` datée ; on ne retouche jamais une scène déjà parue.
 - Le dépôt est **public** : ne jamais pousser les pages du livre ni de nouveaux passages de son texte sans accord explicite. Les pages reçues vont dans `livre/`, ignoré par Git ; les légendes dans `livre/textes.json`, rattachées aux plans par `chargerScene`.
-- Style retenu ou en attente : voir l'en-tête de `docs/style.md`. Pas de scène du livre avant la validation du style par l'auteur.
+- Style retenu par l'auteur : Peinture (`docs/style.md`). La peinture tient en place, sans frémissement ni scintillement.
 
 ## Où est quoi
 

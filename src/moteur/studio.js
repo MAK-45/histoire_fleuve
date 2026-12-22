@@ -1,4 +1,8 @@
 import * as THREE from 'three';
+import { etager } from './alea.js';
+
+/** Largeur, en pixels, sous laquelle une vue est calculée plus finement que l'écran : ses traits fins ne scintillent pas. */
+const LARGEUR_FINE = 2200;
 
 /** Taille du rendu en cours, partagée par les shaders dont les traits se mesurent en pixels. */
 export const ecran = {
@@ -24,6 +28,10 @@ export class Studio {
     this.hauteur = 0;
     this.dprMax = dprMax;
     this.qualite = 1;
+    this.allure = 1;
+    this.numero = 0;
+    /** Image complète, fond compris, avant son fondu dans la vue. */
+    this.brouillon = document.createElement('canvas').getContext('2d');
     this.vues = new Set();
     this.environnements = new Map();
     this.temps = 0;
@@ -55,8 +63,15 @@ export class Studio {
     this.tourne = false;
   }
 
-  get dpr() {
-    return Math.min(globalThis.devicePixelRatio || 1, this.dprMax) * this.qualite;
+  /** Pixels calculés par pixel de page, pour une vue de cette largeur. */
+  finesse(largeur) {
+    return Math.min(this.dprMax, Math.max(densite(), LARGEUR_FINE / largeur)) * this.qualite;
+  }
+
+  /** Les styles saccadés (pâte à modeler) avancent par paliers ; les autres suivent le temps réel. */
+  instant(vue) {
+    const cadence = vue.style?.cadence || 60;
+    return cadence < 30 ? Math.floor(this.temps * cadence) / cadence : this.temps;
   }
 
   /** Éclairage d'ambiance précalculé à partir d'une petite scène (styles à matériaux réalistes). */
@@ -73,11 +88,13 @@ export class Studio {
 
   /**
    * Ajoute une vue. maj(t, dt) est appelée avant chaque image si la vue est animée.
+   * cadence : images par seconde au plus, pour alléger une page qui montre plusieurs scènes.
    * @param {{toile: HTMLCanvasElement, scene?: THREE.Scene, camera?: THREE.Camera, style?: object,
-   *          maj?: Function, animee?: boolean}} options
+   *          maj?: Function, animee?: boolean, cadence?: number}} options
    */
   ajouter(options) {
-    const vue = { animee: true, visible: !this.observateur, sale: true, tic: -1, maj: null, ...options };
+    // phase : les vues ne sont pas toutes redessinées au même instant, le travail se répartit.
+    const vue = { animee: true, visible: !this.observateur, sale: true, tic: -1, maj: null, phase: etager(this.numero++), ...options };
     vue.ctx = vue.toile.getContext('2d');
     vue.toile.__vue = vue;
     this.vues.add(vue);
@@ -100,8 +117,7 @@ export class Studio {
 
   /** Dessine une vue tout de suite, même hors de l'écran : elle a déjà son image quand on y arrive. */
   montrer(vue) {
-    const cadence = vue.style?.cadence || 60;
-    const t = cadence < 60 ? Math.floor(this.temps * cadence) / cadence : this.temps;
+    const t = this.instant(vue);
     vue.maj?.(t, 0);
     vue.t = t;
     vue.neuve = true;
@@ -126,50 +142,71 @@ export class Studio {
     for (const vue of [...attente.slice(depart), ...attente.slice(0, depart)]) {
       if (!vue.visible || vue.suspendue || !vue.scene || !vue.camera) continue;
       if (dessine && performance.now() - debut > 14) break;
-      // Cadence par style : la pâte à modeler avance par saccades de 12 images par seconde.
-      const cadence = vue.style?.cadence || 60;
-      const tic = Math.floor(this.temps * cadence);
+      const cadence = Math.min((vue.cadence || 60) * this.allure, vue.style?.cadence || 60);
+      const tic = Math.floor(this.temps * cadence + vue.phase);
       const avance = vue.animee && !this.pause && tic !== vue.tic;
       if (!avance && !vue.sale) continue;
       vue.neuve = vue.sale;
-      const t = cadence < 60 ? tic / cadence : this.temps;
-      vue.maj?.(t, avance ? Math.max(0, t - (vue.t ?? t)) : 0);
+      const t = this.instant(vue);
+      const ecoule = avance ? Math.max(0, t - (vue.t ?? t)) : 0;
+      vue.maj?.(t, ecoule);
       vue.t = t;
       vue.tic = tic;
       vue.sale = false;
-      this.dessiner(vue, t);
+      this.dessiner(vue, t, ecoule);
       dessine++;
       this.tour = attente.indexOf(vue) + 1;
     }
-    // Téléphone ou GPU modeste : on baisse la définition plutôt que la fluidité.
+    // Appareil modeste : on passe d'abord à moitié moins d'images par seconde, puis on baisse la définition.
     if (dessine && !this.pause) {
       const cout = Math.max(dt * 1000, performance.now() - debut);
       this.lent = cout > 45 ? this.lent + 1 : Math.max(0, this.lent - 0.5);
-      if (this.lent > 30 && this.qualite > 0.5) {
-        this.qualite = Math.max(0.5, this.qualite - 0.2);
+      const plancher = 0.5 * Math.min(1, densite() / this.dprMax);
+      if (this.lent > 30 && this.allure === 1) {
+        this.allure = 0.5;
+        this.lent = 0;
+      } else if (this.lent > 30 && this.qualite > plancher) {
+        this.qualite = Math.max(plancher, this.qualite * 0.8);
         this.lent = 0;
         for (const vue of this.vues) vue.sale = true;
       }
     }
   }
 
-  /** Rend une vue dans son canvas. */
-  dessiner(vue, t = this.temps) {
+  /** Rend une vue dans son canvas. ecoule : secondes depuis son image précédente. */
+  dessiner(vue, t = this.temps, ecoule = 0) {
     const { toile } = vue;
     const cw = toile.clientWidth;
     const ch = toile.clientHeight;
     if (!cw || !ch) return;
-    const w = Math.max(2, Math.round(cw * this.dpr));
-    const h = Math.max(2, Math.round(ch * this.dpr));
+    const finesse = this.finesse(cw);
+    const w = Math.max(2, Math.round(cw * finesse));
+    const h = Math.max(2, Math.round(ch * finesse));
+    let nette = vue.neuve;
     if (toile.width !== w || toile.height !== h) {
       toile.width = w;
       toile.height = h;
+      nette = true;
     }
-    this.rendre(vue.scene, vue.camera, vue.style, w, h, this.dpr, t, vue.neuve);
+    this.rendre(vue.scene, vue.camera, vue.style, w, h, finesse, t, vue.neuve);
     vue.neuve = false;
-    if (!vue.scene.background) peindreFond(vue.ctx, w, h, vue.scene.userData.fond || vue.style?.fond);
-    vue.ctx.drawImage(this.rendu.domElement, 0, this.hauteur - h, w, h, 0, 0, w, h);
-    vue.apres?.(vue.ctx, w, h, t);
+    const fond = vue.scene.userData.fond || vue.style?.fond;
+    // Chaque image se fond dans la précédente en quelques centièmes de seconde : un détail plus fin qu'un pixel
+    // ne clignote plus quand la caméra glisse. Une vue qui vient de changer s'affiche d'un coup.
+    const { remanence } = vue.style || {};
+    const part = nette || !remanence || !ecoule || !(fond || vue.scene.background) ? 1 : 1 - Math.exp(-ecoule / remanence);
+    const g = part < 1 ? this.brouillon : vue.ctx;
+    if (part < 1 && (g.canvas.width < w || g.canvas.height < h)) {
+      g.canvas.width = Math.max(w, g.canvas.width);
+      g.canvas.height = Math.max(h, g.canvas.height);
+    }
+    if (!vue.scene.background) peindreFond(g, w, h, fond);
+    g.drawImage(this.rendu.domElement, 0, this.hauteur - h, w, h, 0, 0, w, h);
+    if (part < 1) {
+      vue.ctx.globalAlpha = part;
+      vue.ctx.drawImage(g.canvas, 0, 0, w, h, 0, 0, w, h);
+      vue.ctx.globalAlpha = 1;
+    }
   }
 
   /** neuve : l'objet a changé sans que le temps avance, il faut donc recalculer ses ombres. */
@@ -232,6 +269,8 @@ export function peindreFond(ctx, w, h, fond) {
   } else ctx.fillStyle = fond;
   ctx.fillRect(0, 0, w, h);
 }
+
+const densite = () => globalThis.devicePixelRatio || 1;
 
 let commun = null;
 /** Studio partagé par toute la page. */

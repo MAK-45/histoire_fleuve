@@ -1,6 +1,6 @@
 # Le style du livre
 
-**État : « Peinture » pressenti par l'auteur, à confirmer.** Tant qu'il n'est pas confirmé, on ne tourne que des scènes d'essai (`horsRecit: true`).
+**État : « Peinture » retenu par l'auteur le 22 décembre 2026.** Les scènes du livre peuvent être tournées.
 
 ## Ce qu'on voit
 
@@ -9,7 +9,7 @@ Une gouache dans laquelle on entre. Chaque chose est peinte en volume : une sous
 - Un coup de brosse a une seule valeur de lumière. C'est ce qui fait « peint » : pas de dégradé lisse, pas de reflet brillant.
 - L'ombre est une couleur (violet, bleu), jamais du noir. L'ambiance de la scène la choisit.
 - Les bords débordent un peu, la sous-couche se devine entre les touches.
-- L'image bouge à 12 images par seconde, comme un dessin animé à la main.
+- **La peinture tient en place.** L'auteur ne veut ni frémissement ni scintillement. Seuls bougent la caméra, les personnages et les effets du récit (pluie, vapeur, décor qui défile), et leur mouvement est fluide.
 - Le ciel, le lointain, la pluie et la vapeur gardent leur couleur quelle que soit la lumière (`valeur: CIEL`).
 
 ## Taille des touches

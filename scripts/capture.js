@@ -7,9 +7,10 @@
  *   npm run capture -- --perso lomira-482,sato-101 --cadre visage --expression sourire
  *   npm run capture -- --scene essai-matin                    (tous les plans)
  *   npm run capture -- --scene essai-matin --plan ensemble --t 0,1,2,3
+ *   npm run capture -- --asset lit --scintille                (en rouge, ce qui clignote quand la caméra bouge)
  *
  * --asset a,b  --perso graine|id,…  --scene id  --plan p,p  --style s,s|tous  --angles n  --az r  --el r  --zoom z
- * --age n,n  --geste g,g  --expression e,e  --cadre visage|buste|pied  --t secondes,…  --taille 900x600  --colonnes n  --sortie f.png
+ * --age n,n  --geste g,g  --expression e,e  --cadre visage|buste|pied  --t secondes,…  --taille 900x600  --colonnes n  --sortie f.png  --scintille
  */
 import { createServer } from 'vite';
 import { writeFile, mkdir } from 'node:fs/promises';
@@ -74,12 +75,16 @@ try {
     .split('x')
     .map(Number);
   const colonnes = Number(args.colonnes || (angles > 1 ? angles : args.scene ? 2 : 3));
-  const { image, infos } = await page.evaluate((o) => window.banc.planche(o), { demandes, colonnes, w, h });
+  const { image, infos } = await page.evaluate((o) => window.banc.planche(o), { demandes, colonnes, w, h, scintille: !!args.scintille });
   const sortie = resolve(String(args.sortie || 'captures/planche.png'));
   await mkdir(dirname(sortie), { recursive: true });
   await writeFile(sortie, Buffer.from(image.split(',')[1], 'base64'));
-  for (const i of infos) console.log(`${i.titre} (${i.triangles} triangles)`);
+  for (const i of infos) console.log(`${i.titre} (${i.triangles} triangles)${i.tremble === undefined ? '' : ` : ${i.tremble} pixels tremblent, ${i.clignote} clignotent`}`);
   console.log(`Image : ${sortie}`);
+  if (infos.some((i) => i.tremble)) {
+    console.error('Des pixels changent alors que rien ne bouge : la peinture doit tenir en place (docs/style.md).');
+    code = 1;
+  }
   if (erreurs.size) {
     console.error(`\nMessages du navigateur :\n${[...erreurs].join('\n')}`);
     code = 1;

@@ -21,11 +21,7 @@ export async function monter(zone, { etat, suite, encore }) {
         'header.ouverture',
         {},
         h('h1', {}, 'Le style Peinture, en scène'),
-        h(
-          'p',
-          {},
-          'Une scène d’essai, hors du livre, pour juger si les personnages et les objets vont ensemble. Touche une case pour l’ouvrir en plein cadre. Le récit prendra sa place quand le style sera choisi.',
-        ),
+        h('p', {}, 'Le style du livre est choisi. Cette scène d’essai, hors du récit, laissera sa place aux premières pages. Touche une case pour l’ouvrir en plein cadre.'),
       ),
     );
   for (const c of chapitres) {
@@ -125,20 +121,22 @@ export async function monter(zone, { etat, suite, encore }) {
     await k.plan.tourner(p);
     if (fini || !k.voulue) return p.liberer();
     k.plateau = p;
-    k.vue = filmer(k, k.toile);
+    // Plusieurs cases bougent ensemble : 30 images par seconde chacune suffisent.
+    k.vue = filmer(k, k.toile, 30);
     k.vue.suspendue = !!grand;
     st.montrer(k.vue);
     k.figure.dataset.prete = '';
     return p;
   }
 
-  function filmer(k, toile) {
+  function filmer(k, toile, cadence = 60) {
     const p = k.plateau;
     return st.ajouter({
       toile,
       scene: p.scene,
       camera: p.camera,
       style,
+      cadence,
       maj: (t, dt) => {
         p.camera.aspect = toile.clientWidth / Math.max(1, toile.clientHeight);
         const f = dt > 0 ? Math.min(1, dt * 5) : 1;

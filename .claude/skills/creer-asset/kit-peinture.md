@@ -21,6 +21,15 @@ Options de `couvrir` utiles :
 - `inverser: true` si la surface est éclairée à l'envers. `boucle: true` si `u` fait le tour de la forme.
 - `valeur` : éclaircit ou assombrit ; `CIEL` (exporté par `kit.js`) pour ce que la lumière ne touche pas : ciel, lointain, flamme, écran allumé.
 
+## Profondeur des touches
+
+Deux touches qui se couvrent à la même distance de la caméra clignotent dès qu'elle bouge. `couvrir`, `bloc`, `barre`, `tige` et `rond` s'en gardent. Pour des `coup` posés à la main :
+
+- un filet ou une étoile passe franchement devant ce qu'il décore : `leve` de 9 mm ou plus sur un meuble, un sol, un mur ;
+- une série de grandes touches (ciel, eau, flaque) s'étale en profondeur avec `etager(rang)` de `src/moteur/alea.js`, voir `lointain`.
+
+Contrôler avec `npm run capture -- --asset <id> --scintille`.
+
 Hasard : `k.alea.entre(a, b)`, `k.alea.choix(liste)`, `k.alea.chance(p)`. Jamais `Math.random`.
 
 Une surface peinte avec `couvrir` seule est trouée entre les touches : poser d'abord un `fond` un peu plus petit (`placer(boite(…))`, `tube`, `ellipsoide`, `coussin`, `tournage`, `grille`, de `src/moteur/geo.js`).

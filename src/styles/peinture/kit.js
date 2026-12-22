@@ -6,7 +6,6 @@
  */
 import * as THREE from 'three';
 import { Etabli } from '../../moteur/etabli.js';
-import { ecran } from '../../moteur/studio.js';
 import { borne, boite, courbe, ellipsoide, mix, placer, poutre, reperes, teinter, tube, V } from '../../moteur/geo.js';
 import { bruit } from '../../moteur/bruit.js';
 import { peser } from '../../moteur/peau.js';
@@ -27,7 +26,6 @@ function materiau({ coup, decoupe = null }) {
     uniforms: {
       ...THREE.UniformsUtils.merge([THREE.UniformsLib.lights, THREE.UniformsLib.fog]),
       ...palette,
-      uTemps: ecran.uTemps,
       ...(decoupe && { uDecoupe: { value: decoupe } }),
     },
     vertexShader: /* glsl */ `
@@ -36,10 +34,9 @@ function materiau({ coup, decoupe = null }) {
       #include <skinning_pars_vertex>
       #include <shadowmap_pars_vertex>
       #include <fog_pars_vertex>
-      uniform float uTemps;
       varying vec3 vN;
       #ifdef COUP
-        attribute vec3 aCoup; // hasard du coup, valeur ajoutée, amplitude du frémissement
+        attribute vec2 aCoup; // hasard du coup, valeur ajoutée
         varying vec2 vCoup;
       #endif
       #ifdef DECOUPE
@@ -56,10 +53,7 @@ function materiau({ coup, decoupe = null }) {
         #include <defaultnormal_vertex>
         #include <begin_vertex>
         #ifdef COUP
-          vCoup = aCoup.xy;
-          // La touche frémit très légèrement, comme repeinte six fois par seconde.
-          float pas = floor(uTemps * 6.0);
-          transformed += objectNormal * aCoup.z * sin(aCoup.x * 91.0 + pas * 2.4);
+          vCoup = aCoup;
         #endif
         #include <skinning_vertex>
         #include <project_vertex>
@@ -459,7 +453,7 @@ function touches(coups) {
           nor.push(t.moyenne.x, t.moyenne.y, t.moyenne.z);
           c.copy(t.teinte).multiplyScalar(ton * (1 - 0.07 * x));
           col.push(c.r, c.g, c.b);
-          info.push(t.hasard, t.valeur, Math.min(0.0012, t.leve * 0.3));
+          info.push(t.hasard, t.valeur);
           if (t.attache) os.push(t.attache);
         }
         if (s > 0) {
@@ -473,7 +467,7 @@ function touches(coups) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  g.setAttribute('aCoup', new THREE.Float32BufferAttribute(info, 3));
+  g.setAttribute('aCoup', new THREE.Float32BufferAttribute(info, 2));
   g.setIndex(index);
   if (os.length) {
     let i = 0;

@@ -17,6 +17,7 @@ npm run capture -- --scene <id> --plan <p> --t 0,1,2,3   # un mouvement
 npm run capture -- --scene <id> --plan <p> --taille 390x700  # cadrage d'un téléphone
 npm run capture -- --asset <id> --angles 4
 npm run capture -- --perso <id ou graine> --cadre visage
+npm run capture -- --scene <id> --scintille           # aussi avec --asset : en rouge, ce qui clignote
 ```
 
 La capture utilise un rendu logiciel : elle est plus lente et un peu moins fine que la page chez le lecteur.
@@ -35,7 +36,7 @@ La capture utilise un rendu logiciel : elle est plus lente et un peu moins fine 
 
 **Le cadre.** Sujet bien placé, rien de coupé au mauvais endroit, pas de bord de décor visible, y compris au format téléphone.
 
-**Le mouvement.** La boucle se raccorde sans saut. Rien ne tremble. Avec « Pause » ou les animations réduites, l'image fixe reste belle.
+**Le mouvement.** La boucle se raccorde sans saut. La peinture tient en place : `--scintille` annonce 0 pixel qui tremble, et aucune plaque rouge. Avec « Pause » ou les animations réduites, l'image fixe reste belle.
 
 **SFW.** Rien de sexuel ni de complaisant.
 

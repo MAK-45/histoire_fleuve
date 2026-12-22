@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { etager } from '../../../moteur/alea.js';
 import { bruit } from '../../../moteur/bruit.js';
 import { mix } from '../../../moteur/geo.js';
 import { CIEL } from '../../../styles/peinture/kit.js';
@@ -51,9 +52,13 @@ export default function lointainPeinture(k, { largeur: L, hauteur: H, horizon, t
     return [Math.sin(a) * (R - z), y, -Math.cos(a) * (R - z) + R];
   };
   const face = (x) => (R ? [-Math.sin(x / R), 0, Math.cos(x / R)] : [0, 0, 1]);
-  const trait = (x, y, l, pente, large, couleur, z, o = {}) => {
+  // Chaque plan est une tranche de 14 mm, et chaque touche y a sa propre profondeur : deux touches à la même distance
+  // passeraient l'une devant l'autre au moindre mouvement de la caméra.
+  let nb = 0;
+  const trait = (x, y, l, pente, large, couleur, plan, o = {}) => {
+    const z = plan * 0.014 + 0.0125 * etager(nb++);
     const pts = [-0.5, 0, 0.5].map((s) => place(x + s * l, y + s * l * pente + (s ? 0 : (o.bombe ?? 0)), z));
-    k.coup(pts, face(x), large, couleur, { poils: 6, leve: 0.001, valeur: CIEL, varie: 0.6, ...o });
+    k.coup(pts, face(x), large, couleur, { poils: 6, leve: 0, valeur: CIEL, varie: 0.6, ...o });
   };
   const yh = H * horizon;
   const crete = (x, k1, h) => yh + h * H * (0.62 + 0.75 * bruit((x / L) * 3.2 + k1, k1 * 3));
@@ -61,7 +66,7 @@ export default function lointainPeinture(k, { largeur: L, hauteur: H, horizon, t
   // Première couche, très large : aucun vide entre les touches.
   for (let y = 0; y < H + 0.1 * e; y += 0.2 * e)
     for (let i = 0; i < 6; i++)
-      trait(((i + 0.5) / 6 - 0.5) * L, y, (L / 6) * 1.3, 0, 0.34 * e, y > yh ? c.ciel[i % c.ciel.length] : (eau ? c.eau : c.proche)[i % 3], -0.02, { franc: 1, varie: 0.2 });
+      trait(((i + 0.5) / 6 - 0.5) * L, y, (L / 6) * 1.3, 0, 0.34 * e, y > yh ? c.ciel[i % c.ciel.length] : (eau ? c.eau : c.proche)[i % 3], 0, { franc: 1, varie: 0.2 });
   // Ciel.
   const pas = 0.16 * e;
   for (let y = yh - 0.1 * H; y < H + pas; y += pas * 0.62)
@@ -74,7 +79,7 @@ export default function lointainPeinture(k, { largeur: L, hauteur: H, horizon, t
         A.entre(-0.25, 0.25),
         pas * A.entre(0.85, 1.35),
         A.choix(nuageux && A.chance(0.7) ? c.nuage : c.ciel),
-        A.entre(0, 0.01),
+        1,
         { bombe: 0.03 * e },
       );
     }
@@ -94,14 +99,14 @@ export default function lointainPeinture(k, { largeur: L, hauteur: H, horizon, t
           A.entre(-0.35, 0.35),
           brosse * e * A.entre(0.8, 1.2),
           A.choix(couleurs),
-          0.02 * rang,
+          1 + rang,
         );
     }
   // Ligne d'arbres sur la rive.
   for (let x = -L / 2; x < L / 2; x += 0.055 * e) {
     const h = (0.05 + 0.13 * Math.max(0, bruit((x / L) * 16, 4) + 0.45)) * H * A.entre(0.7, 1.15);
     for (let y = yh; y < yh + h; y += 0.05 * e)
-      trait(x + A.entre(-0.03, 0.03) * e, y, A.entre(0.06, 0.12) * e, A.entre(-0.8, 0.8), A.entre(0.045, 0.075) * e, A.choix(c.arbre), 0.09, { poils: 4 });
+      trait(x + A.entre(-0.03, 0.03) * e, y, A.entre(0.06, 0.12) * e, A.entre(-0.8, 0.8), A.entre(0.045, 0.075) * e, A.choix(c.arbre), 5, { poils: 4 });
   }
   // Eau ou prairie, jusqu'au bas de la toile.
   const sol = eau ? c.eau : c.proche;
@@ -115,7 +120,7 @@ export default function lointainPeinture(k, { largeur: L, hauteur: H, horizon, t
         A.entre(-0.03, 0.03),
         0.07 * e * A.entre(0.7, 1.3),
         reflet ? new THREE.Color(A.choix(c.arbre)).lerp(new THREE.Color(c.eau[0]), mix(0.2, 0.6, (yh - y) / (0.1 * H))) : A.choix(sol),
-        0.11,
+        6,
       );
     }
 }

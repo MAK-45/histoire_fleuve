@@ -6,7 +6,7 @@ import { STYLES } from '../styles/index.js';
 import { ASSETS, construireAsset } from '../assets/registre.js';
 import { classer } from '../assets/recherche.js';
 import { STYLE } from '../histoire/livre.js';
-import { calme, choix, copier, h, memoire, orbite } from './dom.js';
+import { calme, choix, copier, h, orbite } from './dom.js';
 
 const CATEGORIES = {
   mobilier: 'Mobilier',
@@ -23,7 +23,7 @@ const vignettes = new Map();
 
 export function monter(zone, { etat, suite }) {
   const st = studio();
-  const s = (etat.assets ??= { mots: '', categorie: 'toutes', style: memoire.lire('style') || STYLE, ouvert: 'canoe' });
+  const s = (etat.assets ??= { mots: '', categorie: 'toutes', style: STYLE, ouvert: 'canoe' });
   if (ASSETS.has(suite)) s.ouvert = suite;
   const liste = [...ASSETS.values()];
   const categories = [...new Set(liste.map((a) => a.categorie))].sort();

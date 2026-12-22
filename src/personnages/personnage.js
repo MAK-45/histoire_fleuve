@@ -541,10 +541,13 @@ export class Personnage {
         .rotateX(this.vue.tx * 0.35);
       tete.rotateY(this.vue.ty * 0.6).rotateX(this.vue.tx * 0.65);
     }
-    // Petites saccades : un regard parfaitement fixe paraît mort.
-    const k = Math.floor((t + this.graine) / 0.9);
-    const sx = (hasard(k) - 0.5) * 0.05 * this.vivant;
-    const sy = (hasard(k + 50) - 0.5) * 0.11 * this.vivant;
+    // L'œil se repose un peu ailleurs de temps en temps, en glissant : parfaitement fixe, un regard paraît mort.
+    const x = (t + this.graine) / 2.6;
+    const k = Math.floor(x);
+    const glisse = THREE.MathUtils.smoothstep(x - k, 0, 0.06);
+    const pas = (n) => THREE.MathUtils.lerp(hasard(k - 1 + n), hasard(k + n), glisse) - 0.5;
+    const sx = pas(0) * 0.035 * this.vivant;
+    const sy = pas(50) * 0.08 * this.vivant;
     this.vue.y = borne(lacet - this.vue.ty, -0.5, 0.5) + sy;
     this.vue.x = borne(tangage - this.vue.tx, -0.3, 0.3) + sx;
     for (const c of ['l', 'r']) this.os.get(`eye_${c}`).rotation.set(this.vue.x, this.vue.y, 0);

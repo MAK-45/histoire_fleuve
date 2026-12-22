@@ -6,13 +6,14 @@ import { compterPieces } from '../moteur/etabli.js';
 import { STYLES } from '../styles/index.js';
 import { ASSETS, construireAsset } from '../assets/registre.js';
 import { clarte } from '../moteur/couleurs.js';
-import { calme, choix, copier, h, memoire, orbite } from './dom.js';
+import { STYLE } from '../histoire/livre.js';
+import { calme, choix, h, orbite } from './dom.js';
 
 const OBJETS = ['chaise', 'table', 'lit', 'canoe', 'pagaie', 'tasse'];
 
 export function monter(zone, { etat }) {
   const st = studio();
-  const s = (etat.styles ??= { objet: 'chaise', style: memoire.lire('style') || 'peinture', fil: false });
+  const s = (etat.styles ??= { objet: 'chaise', style: STYLE, fil: false });
   const vue = { az: 0.6, el: 0.3, zoom: 1 };
   const cases = new Map();
   let depart = null;
@@ -29,11 +30,11 @@ export function monter(zone, { etat }) {
         type: 'button',
         style: { '--sur': clarte([style.fond].flat().at(-1)) > 0.3 ? '#16201f' : '#ffffff' },
         'aria-pressed': 'false',
-        'aria-label': `${style.nom} : ${style.accroche}`,
+        'aria-label': `${style.nom}${style.id === STYLE ? ', style du livre' : ''} : ${style.accroche}`,
         onclick: () => !main.aBouge() && choisir(style.id),
       },
       toile,
-      h('span', {}, h('strong', {}, style.nom), h('em', {}, style.accroche)),
+      h('span', {}, h('strong', {}, style.nom), h('em', {}, style.id === STYLE ? 'Le style du livre' : style.accroche)),
     );
     grille.append(b);
     cases.set(style.id, { style, bouton: b, toile, vue: null });
@@ -91,16 +92,9 @@ export function monter(zone, { etat }) {
     s.style = id;
     for (const [k, c] of cases) c.bouton.setAttribute('aria-pressed', String(k === id));
     const { style, infos } = cases.get(id);
-    const retenu = memoire.lire('style') === id;
-    const phrase = `Je valide le style ${style.nom}.`;
-    const valider = h('button.principal', { type: 'button', id: 'valider-style' }, retenu ? 'Style retenu' : `Retenir ${style.nom}`);
-    const note = h('p.note', {}, retenu ? 'Écris-le-moi dans la conversation : c’est le signal pour commencer l’histoire.' : '');
-    valider.addEventListener('click', () => {
-      memoire.ecrire('style', id);
-      choisir(id);
-    });
     fiche.replaceChildren(
       h('h2', {}, style.nom),
+      ...(id === STYLE ? [h('p.note', {}, 'C’est le style du livre : personnages, objets et décors sont tous peints ainsi.')] : []),
       h('p', {}, style.modelage),
       h('h3', {}, 'Ce qu’il apporte'),
       h(
@@ -115,14 +109,7 @@ export function monter(zone, { etat }) {
         style.limites.map((x) => h('li', {}, x)),
       ),
       h('p.mesure', {}, `${ASSETS.get(s.objet).nom} : ${infos.pieces} pièces, ${infos.triangles.toLocaleString('fr-FR')} triangles.`),
-      h(
-        'div.actions',
-        {},
-        valider,
-        retenu ? h('button', { type: 'button', onclick: (e) => copier(phrase, e.currentTarget) }, 'Copier la phrase') : null,
-        h('label.coche', {}, h('input', { type: 'checkbox', id: 'fil', checked: s.fil, onchange: (e) => maillage(e.target.checked) }), 'Voir le maillage'),
-      ),
-      note,
+      h('div.actions', {}, h('label.coche', {}, h('input', { type: 'checkbox', id: 'fil', checked: s.fil, onchange: (e) => maillage(e.target.checked) }), 'Voir le maillage')),
     );
   }
 
