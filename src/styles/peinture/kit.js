@@ -11,7 +11,11 @@ import { borne, boite, courbe, ellipsoide, mix, placer, poutre, reperes, teinter
 import { bruit } from '../../moteur/bruit.js';
 import { peser } from '../../moteur/peau.js';
 
-const OMBRE = new THREE.Color('#4a3f78');
+/** Valeur d'une touche qui garde sa couleur quelle que soit la lumière : ciel, lointain, pluie, vapeur. */
+export const CIEL = 10;
+
+/** Couleurs de la lumière et de l'ombre, communes à toute la peinture : la scène les choisit (voir AMBIANCES). */
+export const palette = { uOmbre: { value: new THREE.Color('#4a3f78') }, uLumiere: { value: new THREE.Color('#fff1cf') }, uPenombre: { value: 0.34 } };
 
 function materiau({ coup, decoupe = null }) {
   const m = new THREE.ShaderMaterial({
@@ -21,7 +25,8 @@ function materiau({ coup, decoupe = null }) {
     side: THREE.DoubleSide,
     defines: { ...(coup && { COUP: 1 }), ...(decoupe && { DECOUPE: 1 }) },
     uniforms: {
-      ...THREE.UniformsUtils.merge([THREE.UniformsLib.lights, THREE.UniformsLib.fog, { uOmbre: { value: OMBRE }, uLumiere: { value: new THREE.Color('#fff1cf') } }]),
+      ...THREE.UniformsUtils.merge([THREE.UniformsLib.lights, THREE.UniformsLib.fog]),
+      ...palette,
       uTemps: ecran.uTemps,
       ...(decoupe && { uDecoupe: { value: decoupe } }),
     },
@@ -66,6 +71,7 @@ function materiau({ coup, decoupe = null }) {
     fragmentShader: /* glsl */ `
       uniform vec3 uOmbre;
       uniform vec3 uLumiere;
+      uniform float uPenombre;
       varying vec3 vN;
       #ifdef COUP
         varying vec2 vCoup;
@@ -91,7 +97,11 @@ function materiau({ coup, decoupe = null }) {
         #endif
         float libre = mix(0.0, 1.0, smoothstep(0.2, 0.8, getShadowMask()));
         float t = smoothstep(-0.55, 0.98, jour);
-        t = min(t, mix(0.34 + 0.1 * t, 1.0, libre));
+        t = min(t, mix(uPenombre + 0.1 * t, 1.0, libre));
+        #ifdef COUP
+          // Ciel, pluie, vapeur : leur couleur ne dépend ni de la lampe ni des ombres.
+          if (vCoup.y > 5.0) t = 0.55 + (vCoup.x - 0.5) * 0.3;
+        #endif
         // L'ombre se peint en froid, la lumière en chaud : jamais de noir ni de gris.
         // Les tons foncés prennent moins de voile : un brun reste brun, un bleu nuit reste bleu.
         float corps = smoothstep(0.0, 0.3, dot(base, vec3(0.333)));
@@ -134,7 +144,7 @@ export class KitPeinture extends Etabli {
 
   /**
    * Un coup de brosse. points : ligne d'appui ; normales : une par point, ou une seule.
-   * largeur en mètres ; valeur : éclaircit (+) ou assombrit (-) la touche.
+   * largeur en mètres ; valeur : éclaircit (+) ou assombrit (-) la touche ; CIEL : hors de la lumière et des ombres.
    */
   coup(points, normales, largeur, couleur, { varie = 1, valeur = 0, poils = 5, charge = 1, leve = null, franc = 0 } = {}) {
     const A = this.alea;
@@ -148,7 +158,7 @@ export class KitPeinture extends Etabli {
     const hsl = (couleur.isColor ? couleur : new THREE.Color(couleur)).getHSL({});
     const accent = A.chance(0.07 * varie);
     const teinte = new THREE.Color().setHSL(
-      (hsl.h + A.entre(-0.018, 0.018) * varie + (accent ? A.signe() * 0.038 : 0) + 1) % 1,
+      (hsl.h + A.entre(-0.018, 0.018) * varie + (accent ? A.signe() * 0.02 : 0) + 1) % 1,
       borne(hsl.s * (1 + A.entre(-0.14, 0.14) * varie)),
       borne(hsl.l * (1 + A.entre(-0.11, 0.11) * varie)),
     );
@@ -159,9 +169,10 @@ export class KitPeinture extends Etabli {
 
   /**
    * Couvre une surface paramétrée de touches. fn(u, v, p) écrit un point ; les coups suivent u.
-   * largeur : brosse en mètres ; longueur : longueur moyenne d'un coup ; deborde : dépassement aux bords.
+   * largeur : brosse en mètres ; longueur : longueur moyenne d'un coup ; deborde : dépassement aux bords ;
+   * charge : épaisseur de peinture (1 = meuble, 0.3 = petit objet vu de près) ; pas : finesse des courbes, en mètres.
    */
-  couvrir(fn, couleur, { largeur = 0.04, longueur = 0.3, serre = 0.68, deborde = 0.012, penche = 0.25, inverser = false, varie = 1, u0 = 0, u1 = 1, v0 = 0, v1 = 1, valeur = 0, poils = 5, couleurPar = null, boucle = false } = {}) {
+  couvrir(fn, couleur, { largeur = 0.04, longueur = 0.3, serre = 0.68, deborde = 0.012, penche = 0.25, inverser = false, varie = 1, u0 = 0, u1 = 1, v0 = 0, v1 = 1, valeur = 0, poils = 5, charge = 1, pas = 0.05, couleurPar = null, boucle = false } = {}) {
     const A = this.alea;
     const lire = (u, v) => {
       const p = V();
@@ -191,7 +202,7 @@ export class KitPeinture extends Etabli {
         const a = boucle ? (i / n) + A.entre(-0.1, 0.1) / n : mix(-d, 1 + d, i / n) + (i ? A.entre(-0.18, 0.05) / n : A.entre(-0.5, 0.5) * d);
         const b = boucle ? ((i + 1.15) / n) + A.entre(-0.1, 0.1) / n : mix(-d, 1 + d, (i + 1) / n) + (i < n - 1 ? A.entre(0, 0.2) / n : A.entre(-0.5, 0.5) * d);
         const dv = (A.entre(-0.5, 0.5) * penche * (v1 - v0)) / rangs;
-        const K = Math.max(2, Math.min(7, Math.ceil((L * (b - a)) / 0.05)));
+        const K = Math.max(2, Math.min(pas < 0.05 ? 16 : 7, Math.ceil((L * (b - a)) / pas)));
         const pts = [];
         const nors = [];
         for (let k = 0; k <= K; k++) {
@@ -201,7 +212,7 @@ export class KitPeinture extends Etabli {
           nors.push(normale(boucle ? u : borne(u, u0 + 0.005, u1 - 0.005), borne(vv, v0 + 0.005, v1 - 0.005)));
         }
         const c = couleurPar ? couleurPar(mix(a, b, 0.5), (v - v0) / (v1 - v0)) : couleur;
-        this.coup(pts, nors, largeur * A.entre(0.85, 1.2), c, { varie, valeur, poils });
+        this.coup(pts, nors, largeur * A.entre(0.85, 1.2), c, { varie, valeur, poils, charge });
       }
     }
     return this;

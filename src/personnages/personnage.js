@@ -28,13 +28,13 @@ const hasard = (i) => {
 };
 
 export class Personnage {
-  constructor(paquet, adn, { style = 'peinture' } = {}) {
+  constructor(paquet, adn, { style = 'peinture', neutre = null } = {}) {
     this.paquet = paquet;
     this.adn = adn;
     this.style = style;
     this.objet = new THREE.Group();
     this.objet.name = adn.nom || 'personnage';
-    this.neutre = modeler(paquet.corps, adn);
+    this.neutre = neutre ?? modeler(paquet.corps, adn);
     this.sq = creerSquelette(paquet.corps, this.neutre);
     this.os = this.sq.os;
     this.objet.add(this.sq.racine);
@@ -80,6 +80,46 @@ export class Personnage {
     this.visage.maj(0);
     this.tenue = tenue;
     return this;
+  }
+
+  /**
+   * Doublure pour un autre plan : elle partage volumes et matières avec l'original, mais joue et réagit de son côté.
+   * Une dizaine de millisecondes au lieu d'une demi-seconde.
+   */
+  doubler() {
+    const d = new Personnage(this.paquet, this.adn, { style: this.style, neutre: this.neutre });
+    const { visage } = this;
+    const { actuel } = visage;
+    // Les formes que le visage déplace sont copiées au repos ; tout le reste est commun.
+    visage.actuel = {};
+    visage.appliquer();
+    const copies = new Map();
+    const copie = (g) => {
+      if (!copies.has(g)) {
+        const c = new THREE.BufferGeometry();
+        for (const [nom, a] of Object.entries(g.attributes)) c.setAttribute(nom, nom === 'position' || nom === 'normal' ? a.clone() : a);
+        c.setIndex(g.index);
+        c.userData = g.userData;
+        copies.set(g, c);
+      }
+      return copies.get(g);
+    };
+    const geo = copie(visage.geo);
+    const pieces = visage.pieces.map((p) => ({ ...p, geometries: p.geometries.map(copie) }));
+    const mobiles = visage.mobiles.map((m) => ({ ...m, geo: copie(m.geo) }));
+    visage.actuel = actuel;
+    visage.appliquer();
+    for (const [nom, l] of this.mailles)
+      for (const m of l) {
+        const c = d.ajouter(nom, copies.get(m.geometry) ?? m.geometry, m.material, { ombre: m.castShadow, recoit: m.receiveShadow, ordre: m.renderOrder, partage: true });
+        c.userData.commune = !copies.has(m.geometry);
+      }
+    d.visage = new Visage(this.paquet.corps, this.neutre, geo, pieces, mobiles);
+    d.visage.exprimer(this.adn.expression || 'neutre');
+    d.visage.maj(0);
+    d.tenue = this.tenue;
+    d.contacts = this.contacts;
+    return d;
   }
 
   /** Chevelure ajustée au crâne, dégagée du visage et rentrée sous le chapeau ; null pour un crâne ras ou nu. */
@@ -258,7 +298,7 @@ export class Personnage {
   /** 0 = sec, 1 = trempé (pluie, chute à l'eau). */
   mouiller(v) {
     for (const u of this.uniformesTissus || []) u.uMouille.value = v;
-    for (const m of this.mailles.get('peau') || []) m.material.userData.uniformes.uMouille.value = v * 0.8;
+    for (const l of this.mailles.values()) for (const m of l) if (m.material.userData.uniformes?.uMouille) m.material.userData.uniformes.uMouille.value = v * 0.8;
   }
 
   exprimer(expression, intensite) {
@@ -500,7 +540,7 @@ export class Personnage {
     for (const l of this.mailles.values())
       for (const m of l) {
         m.removeFromParent();
-        m.geometry.dispose();
+        if (!m.userData.commune) m.geometry.dispose();
         if (!m.userData.partage) m.material.dispose();
       }
     this.mailles.clear();

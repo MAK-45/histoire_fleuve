@@ -168,7 +168,7 @@ export class Studio {
     ecran.uTaille.value.set(w, h);
     ecran.uDpr.value = dpr;
     ecran.uTemps.value = t;
-    style?.avantImage?.(t);
+    style?.avantImage?.(t, scene);
     // Plusieurs plans d'une même scène partagent la carte d'ombres de l'instant.
     const ombres = neuve || scene.userData.ombres !== t;
     scene.userData.ombres = t;

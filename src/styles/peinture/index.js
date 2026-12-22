@@ -1,7 +1,20 @@
 import * as THREE from 'three';
-import { KitPeinture, materiaux } from './kit.js';
+import { KitPeinture, materiaux, palette } from './kit.js';
 import { V } from '../../moteur/geo.js';
 import { projecteur } from '../../moteur/lumiere.js';
+
+/**
+ * Ambiances : la couleur du jour et celle de l'ombre changent tout le tableau.
+ * penombre : clarté gardée dans une ombre portée (0 à 0.55).
+ */
+export const AMBIANCES = {
+  jour: { lumiere: '#fff1cf', ombre: '#4a3f78', penombre: 0.34 },
+  pluie: { lumiere: '#e6eef2', ombre: '#3d4a78', penombre: 0.36 },
+  matin: { lumiere: '#ffe3b8', ombre: '#51507f', penombre: 0.36 },
+  soir: { lumiere: '#ffc98a', ombre: '#4b2f6e', penombre: 0.3 },
+  nuit: { lumiere: '#b9cdf5', ombre: '#1f2656', penombre: 0.22 },
+  lampe: { lumiere: '#ffcf8f', ombre: '#3c2456', penombre: 0.22 },
+};
 
 export default {
   id: 'peinture',
@@ -17,8 +30,18 @@ export default {
   exposition: 1,
   kit: (cible, graine) => new KitPeinture(cible, graine),
   materiaux,
-  eclairer(scene, { rayon = 1.6, vers = [0, 0.4, 0], depuis = [1.8, 2.9, 2.2] } = {}) {
-    return projecteur(scene, { depuis, vers, rayon, intensite: 1, carte: 1024, flou: 4, biaisNormal: 0.02, biais: -0.002 });
+  ambiances: AMBIANCES,
+  /** Avant chaque image : la palette de la scène (scene.userData.ambiance, nom ou réglages). */
+  avantImage(t, scene) {
+    const choix = scene?.userData.ambiance;
+    const a = typeof choix === 'string' ? AMBIANCES[choix] : { ...AMBIANCES.jour, ...choix };
+    if (!a) throw new Error(`Ambiance inconnue : ${choix}. Choix : ${Object.keys(AMBIANCES).join(', ')}`);
+    palette.uLumiere.value.set(a.lumiere);
+    palette.uOmbre.value.set(a.ombre);
+    palette.uPenombre.value = a.penombre;
+  },
+  eclairer(scene, { rayon = 1.6, vers = [0, 0.4, 0], depuis = [1.8, 2.9, 2.2], carte = 1024, flou = 4 } = {}) {
+    return projecteur(scene, { depuis, vers, rayon, intensite: 1, carte, flou, biaisNormal: 0.02, biais: -0.002 });
   },
   /** Le sol est une flaque de peinture posée à grands coups, aux bords inachevés. */
   socle(rayon, { x = rayon, z = rayon } = {}) {

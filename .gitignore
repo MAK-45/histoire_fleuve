@@ -17,3 +17,4 @@ Thumbs.db
 
 # Captures de contrôle
 captures/
+__pycache__/

@@ -30,12 +30,13 @@ const doigts = (index, majeur, annulaire, auriculaire, pouce = [0, 8, -6]) => {
   }
   return r;
 };
-/** Main au repos, main ouverte, poing, prise d'un manche. */
+/** Main au repos, main ouverte, poing, prise d'un manche, main arrondie autour d'une tasse. */
 export const MAINS = {
   detendue: sym(doigts(12, 17, 22, 27)),
   ouverte: sym(doigts(2, 2, 3, 5, [0, -10, 0])),
   poing: sym(doigts(62, 66, 68, 70, [0, 35, -20])),
   prise: sym(doigts(48, 52, 55, 58, [0, 26, -14])),
+  tasse: sym(doigts(24, 26, 28, 31, [0, 12, -10])),
   pointe: { ...sym(doigts(62, 66, 68, 70, [0, 35, -20])), index_01_r: [0, 0, 4], index_02_r: [0, 0, 6], index_03_r: [0, 0, 4], index_01_l: [0, 0, -4], index_02_l: [0, 0, -6], index_03_l: [0, 0, -4] },
 };
 
@@ -161,6 +162,18 @@ export const POSES = {
       l: { sur: 'cuisseG', axes: 'root', ecart: [-0.01, 0.018, 0.02], doigts: [-0.3, -0.1, 0.95], paume: [0, -1, -0.05], coude: [0.9, -0.3, -0.5] },
       r: { sur: 'cuisseD', axes: 'root', ecart: [0.01, 0.018, 0.02], doigts: [0.3, -0.1, 0.95], paume: [0, -1, -0.05], coude: [-0.9, -0.3, -0.5] },
     },
+  },
+  attable: {
+    titre: 'Attablé, mains arrondies',
+    bassin: [0, 0.5, 0],
+    pelvis: [-2],
+    spine_01: [7],
+    spine_02: [6],
+    spine_03: [4],
+    neck_01: [2],
+    Head: [-8],
+    ...sym({ thigh_l: [-82, 8, 2], calf_l: [84, 0, 0], foot_l: [2, 0, 0], clavicle_l: [0, -6, 0], upperarm_l: [-46, 0, -64], lowerarm_l: [0, -66, 0] }),
+    mains: 'tasse',
   },
   assisSol: {
     titre: 'Assis par terre, en tailleur',

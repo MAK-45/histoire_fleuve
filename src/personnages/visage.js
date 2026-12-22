@@ -9,7 +9,7 @@ const deux = (nom, v) => ({ [nom.replace('*', 'G')]: v, [nom.replace('*', 'D')]:
 
 /** Expressions prêtes à l'emploi ; chaque valeur est l'intensité d'un muscle (0 à 1). */
 export const EXPRESSIONS = {
-  neutre: {},
+  neutre: { ...deux('sourcil*.haut', 0.16), ...deux('sourcil*.interne', 0.18), 'bouche.sourire': 0.1 },
   sourire: { 'bouche.sourire': 0.8, ...deux('oeil*.plisse', 0.22), ...deux('sourcil*.haut', 0.15), ...deux('sourcil*.interne', 0.25), ...deux('nez.leve*', 0.12) },
   rire: { 'bouche.rictus': 0.85, 'bouche.sourire': 0.4, 'bouche.ouverte': 0.16, ...deux('oeil*.plisse', 0.5), ...deux('sourcil*.haut', 0.35), ...deux('sourcil*.interne', 0.35) },
   tristesse: { 'bouche.triste': 0.75, ...deux('sourcil*.interne', 1), ...deux('paupiere*.fermee', 0.2), 'bouche.eversion': 0.25 },
@@ -22,6 +22,7 @@ export const EXPRESSIONS = {
   douleur: { ...deux('paupiere*.fermee', 0.75), ...deux('sourcil*.bas', 0.5), ...deux('sourcil*.interne', 0.8), 'bouche.elevee': 0.45, 'bouche.triste': 0.35, 'nez.fronce': 0.5 },
   fatigue: { ...deux('paupiere*.fermee', 0.42), ...deux('sourcil*.interne', 0.45), 'bouche.triste': 0.28 },
   concentration: { ...deux('sourcil*.bas', 0.5), ...deux('oeil*.plisse', 0.18), 'bouche.eversion': 0.2 },
+  reverie: { ...deux('sourcil*.interne', 0.5), ...deux('sourcil*.haut', 0.22), ...deux('paupiere*.fermee', 0.14), 'bouche.sourire': 0.12 },
   sommeil: { ...deux('paupiere*.fermee', 1), ...deux('sourcil*.interne', 0.2), 'bouche.parle': 0.12 },
 };
 
@@ -43,7 +44,7 @@ export function zoneVisage(corps) {
 export class Visage {
   /**
    * pieces : [{ piece, geometries }] fixées au visage (sourcils, cils, dents, langue).
-   * mobiles : [{ maj(p, n) }] autres éléments à replacer quand la peau bouge (touches de peinture).
+   * mobiles : [{ geo, maj(geo, p, n) }] autres éléments à replacer quand la peau bouge (touches de peinture).
    */
   constructor(corps, neutre, geoCorps, pieces, mobiles = []) {
     this.corps = corps;
@@ -171,6 +172,6 @@ export class Visage {
       const l = Math.hypot(...v) || 1;
       for (let c = 0; c < 3; c++) this.nu[s + c] = v[c] / l;
     }
-    for (const m of this.mobiles) m.maj(p, this.nu);
+    for (const m of this.mobiles) m.maj(m.geo, p, this.nu);
   }
 }

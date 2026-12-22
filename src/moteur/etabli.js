@@ -68,6 +68,24 @@ export class Etabli {
     return geo;
   }
 
+  /**
+   * Sous-ensemble indépendant, que l'on pourra bouger seul (goutte, rideau, volute).
+   * fn reçoit un établi neuf du même style ; ombre : faux si la pièce ne doit rien assombrir (paysage, pluie).
+   */
+  groupe(nom, fn, { pos = [0, 0, 0], ombre = true } = {}) {
+    const g = new THREE.Group();
+    g.name = nom;
+    const k = new this.constructor(g, `${this.graine}/${nom}`);
+    fn(k);
+    k.fin();
+    g.applyMatrix4(this.matrice.clone().multiply(new THREE.Matrix4().makeTranslation(...pos)));
+    if (!ombre) g.traverse((o) => (o.castShadow = false));
+    this.cible.add(g);
+    this.cible.userData.pieces = (this.cible.userData.pieces || 0) + (g.userData.pieces || 0);
+    g.userData.pieces = 0;
+    return g;
+  }
+
   /** Assemble. Avec un squelette, les pièces posées dans suivre() plient aux articulations. */
   fin(squelette = null) {
     for (const { geos, materiau, ombre, recoit, ordre } of this.lots.values()) {

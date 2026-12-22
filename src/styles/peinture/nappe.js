@@ -169,9 +169,9 @@ export class Nappe {
   /**
    * Couvre une zone jusqu'à ce qu'il ne reste plus de vide.
    * triangles : lesquels peindre ; largeur, longueur : (pos) => mètres ; champ : direction des coups ;
-   * serre : plus il est petit, plus les touches se chevauchent ; reprises : part de coups ajoutés par-dessus.
+   * reprises : part de coups ajoutés par-dessus, avec une brosse plus fine.
    */
-  couvrir({ triangles, largeur, longueur, champ, serre = 0.42, reprises = 0, leve = () => 0.002, deviation = 0.16, poils = 5, arret = null, virage = 0.7, couche = 0, infos = {} }) {
+  couvrir({ triangles, largeur, longueur, champ, reprises = 0, leve = () => 0.002, deviation = 0.16, poils = 5, arret = null, virage = 0.7, couche = 0, infos = {} }) {
     const { surface: S, alea: A } = this;
     const { tri, p, normale, aire } = S;
     const pts = [];
@@ -191,7 +191,7 @@ export class Nappe {
         q.z = p[x + 2] * q.a + p[y + 2] * q.b + p[z + 2] * q.c;
         pts.push(q);
       }
-      rayon = Math.max(rayon, w * serre);
+      rayon = Math.max(rayon, w * 0.5);
     }
     for (let i = pts.length - 1; i > 0; i--) {
       const j = Math.floor(A() * (i + 1));
@@ -204,21 +204,42 @@ export class Nappe {
       if (!cases.has(k)) cases.set(k, []);
       cases.get(k).push(q);
     }
-    const marquer = (pos, r) => {
-      const [x, y, z] = S.lire(p, 3, pos);
-      const m = pos.t * 3;
-      const [i, j, l] = [Math.floor(x / rayon), Math.floor(y / rayon), Math.floor(z / rayon)];
-      for (let a = -1; a <= 1; a++)
-        for (let b = -1; b <= 1; b++)
-          for (let c = -1; c <= 1; c++) {
-            const liste = cases.get(cle(i + a, j + b, l + c));
-            if (!liste) continue;
-            for (const q of liste) {
-              if (q.couvert || (q.x - x) ** 2 + (q.y - y) ** 2 + (q.z - z) ** 2 > r * r) continue;
-              const k = q.t * 3;
-              if (normale[k] * normale[m] + normale[k + 1] * normale[m + 1] + normale[k + 2] * normale[m + 2] > 0.35) q.couvert = true;
+    /** Ne compte comme couvert que ce qui se trouve vraiment sous un poil : bords usés, coutures et replis restent à peindre. */
+    const [A3, B3, C3] = [new Float64Array(3), new Float64Array(3), new Float64Array(3)];
+    const lireV = (i, o) => {
+      const [k, x, y, z] = [i * 3, this.coin[i * 3] * 3, this.coin[i * 3 + 1] * 3, this.coin[i * 3 + 2] * 3];
+      const [a, b, c] = [this.poids[k], this.poids[k + 1], this.poids[k + 2]];
+      for (let e = 0; e < 3; e++) o[e] = p[x + e] * a + p[y + e] * b + p[z + e] * c;
+    };
+    const marquer = (coup) => {
+      const epais = coup.largeur * 0.35;
+      for (let i = coup.i0; i < coup.i1; i += 3) {
+        lireV(this.index[i], A3);
+        lireV(this.index[i + 1], B3);
+        lireV(this.index[i + 2], C3);
+        const [ux, uy, uz, vx, vy, vz] = [B3[0] - A3[0], B3[1] - A3[1], B3[2] - A3[2], C3[0] - A3[0], C3[1] - A3[1], C3[2] - A3[2]];
+        const [nx, ny, nz] = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+        const l2 = nx * nx + ny * ny + nz * nz;
+        if (l2 < 1e-18) continue;
+        const l = Math.sqrt(l2);
+        const [i0, i1, j0, j1, k0, k1] = [0, 1, 2].flatMap((e) => [Math.floor((Math.min(A3[e], B3[e], C3[e]) - epais) / rayon), Math.floor((Math.max(A3[e], B3[e], C3[e]) + epais) / rayon)]);
+        for (let gx = i0; gx <= i1; gx++)
+          for (let gy = j0; gy <= j1; gy++)
+            for (let gz = k0; gz <= k1; gz++) {
+              const liste = cases.get(cle(gx, gy, gz));
+              if (!liste) continue;
+              for (const q of liste) {
+                if (q.couvert) continue;
+                const [wx, wy, wz] = [q.x - A3[0], q.y - A3[1], q.z - A3[2]];
+                if (Math.abs(wx * nx + wy * ny + wz * nz) / l > epais) continue;
+                const g = ((uy * wz - uz * wy) * nx + (uz * wx - ux * wz) * ny + (ux * wy - uy * wx) * nz) / l2;
+                const b = ((wy * vz - wz * vy) * nx + (wz * vx - wx * vz) * ny + (wx * vy - wy * vx) * nz) / l2;
+                if (g < -0.04 || b < -0.04 || g + b > 1.04) continue;
+                const k = q.t * 3;
+                if (Math.abs(normale[k] * nx + normale[k + 1] * ny + normale[k + 2] * nz) / l > 0.4) q.couvert = true;
+              }
             }
-          }
+      }
     };
     const poser = (q, k) => {
       const w = largeur(q) * A.entre(0.82, 1.2) * k;
@@ -241,15 +262,7 @@ export class Nappe {
       const r = poser(q, 1);
       if (!r) continue;
       n++;
-      const w = r.coup.largeur;
-      for (const o of r.noeuds) {
-        marquer(o.pos, w * serre);
-        // Entre deux nœuds éloignés, un point de plus.
-        const m = copier(o.pos);
-        const pas = Math.min(r.L / r.noeuds.length, w) / 2;
-        S.marcher(m, [...o.d], pas);
-        marquer(m, w * serre);
-      }
+      marquer(r.coup);
     }
     for (let i = 0; i < n * reprises && pts.length; i++) poser(pts[Math.floor(A() * pts.length)], 0.62);
     return this;
