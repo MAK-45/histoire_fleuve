@@ -9,7 +9,7 @@ import { etager } from '../moteur/alea.js';
 import { hasard } from '../moteur/mouvement.js';
 import { creerAdn, retoucher } from '../personnages/adn.js';
 import { Foule, modelerFoule } from '../personnages/foule.js';
-import { materiaux } from '../styles/peinture/kit.js';
+import { sansFin } from '../styles/peinture/kit.js';
 import { positionRepere } from '../personnages/contacts.js';
 import { convoquer } from './personnages.js';
 
@@ -149,6 +149,7 @@ export function dresserTiges(p, { portee = 38, pres = 6.5, decal = [0, 0, 0], sa
   const m = new THREE.Matrix4();
   const semer = (geo, materiau, places) => {
     const mesh = new THREE.InstancedMesh(geo, materiau, places.length);
+    mesh.name = 'tiges';
     places.forEach((q, i) => mesh.setMatrixAt(i, m.makeTranslation(...q)));
     mesh.frustumCulled = false;
     p.scene.add(mesh);
@@ -169,7 +170,7 @@ export function dresserTiges(p, { portee = 38, pres = 6.5, decal = [0, 0, 0], sa
       ),
     );
   });
-  // Au-delà des tronçons peints, et pour les tiges lointaines, un simple filet.
+  // Au-delà des tronçons peints, et pour les tiges lointaines, un simple filet qui s'arrête au bord de l'image.
   const g = new THREE.CylinderGeometry(0.0155, 0.0155, 160, 5, 1, true).toNonIndexed();
   const n = g.attributes.position.count;
   const c = new THREE.Color('#c62325');
@@ -189,7 +190,7 @@ export function dresserTiges(p, { portee = 38, pres = 6.5, decal = [0, 0, 0], sa
   );
   semer(
     g,
-    materiaux().coup,
+    sansFin(),
     [...loin, ...proches].map(([x, z]) => [x, 0, z]),
   );
   if (defile) p.action((t) => groupes.forEach((o) => (o.position.y = defile(t) % L)));

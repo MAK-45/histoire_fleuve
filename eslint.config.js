@@ -12,6 +12,13 @@ export default [
         'error',
         { object: 'Math', property: 'random', message: 'Le livre doit se redessiner à l’identique : utiliser creerAlea(graine) de src/moteur/alea.js.' },
       ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'CallExpression[callee.property.name="sort"] > ArrowFunctionExpression[params.length=0]',
+          message: 'Un tri au hasard change d’un navigateur à l’autre, et même d’une fois à l’autre : utiliser melanger(liste) de creerAlea(graine).',
+        },
+      ],
       'prefer-const': ['error', { destructuring: 'all' }],
       eqeqeq: ['error', 'always', { null: 'ignore' }],
     },

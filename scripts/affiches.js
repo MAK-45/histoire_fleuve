@@ -35,6 +35,7 @@ try {
     [0, 1].map(async () => {
       const page = await navigateur.newPage();
       page.on('pageerror', (e) => maux.add(String(e.stack || e).slice(0, 800)));
+      page.on('console', (m) => m.type() === 'error' && !/GPU stall|ERR_FAILED/.test(m.text()) && maux.add(m.text().slice(0, 800)));
       await page.goto(`${serveur.resolvedUrls.local[0]}banc.html`);
       await page.waitForSelector('html[data-pret="oui"]', { timeout: 60000, state: 'attached' });
       return page;

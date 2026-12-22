@@ -49,9 +49,10 @@ Ces rendus sont lourds : deux à la fois, jamais plus.
 ## Conventions qui surprennent
 
 - Mètres, Y vers le haut, tout objet regarde vers +Z, origine au sol.
-- Jamais `Math.random` : `creerAlea(graine)`. Le livre doit se redessiner à l'identique.
+- Jamais `Math.random` ni tri au hasard : `creerAlea(graine)`, et son `melanger(liste)`. Le livre doit se redessiner à l'identique, dans tous les navigateurs.
 - Un seul contexte WebGL pour toute la page (`studio()`), copié dans des canvas 2D. Ne jamais créer de `WebGLRenderer`, ni recopier son image hors du studio : Firefox, sur téléphone, mettrait dans une case l'image d'une autre.
 - Aucune géométrie créée à chaque image : on anime des positions, des rotations, des instances.
+- Pas de facette géante qui passe sous la caméra (tige sans fin, sol d'une seule pièce) : certains téléphones la font clignoter. `capture`, `rouleau` et `affiches` la refusent ; remèdes au début de `src/moteur/demesure.js`.
 - Un nouvel asset se découvre tout seul (`import.meta.glob`) : rien à déclarer.
 - Le texte affiché passe par `h()` de `src/vues/dom.js`, donc par `textContent`.
 - Un crochet reformate chaque fichier écrit (Prettier) : relire avant une modification exacte.

@@ -21,7 +21,7 @@ export const palette = {
   uDiffus: { value: 0 },
 };
 
-function materiau({ coup, decoupe = null, voute = false }) {
+function materiau({ coup, decoupe = null, voute = false, sansFin = false }) {
   const m = new THREE.ShaderMaterial({
     lights: true,
     fog: !voute,
@@ -29,7 +29,7 @@ function materiau({ coup, decoupe = null, voute = false }) {
     depthWrite: !voute,
     vertexColors: true,
     side: THREE.DoubleSide,
-    defines: { ...(coup && { COUP: 1 }), ...(decoupe && { DECOUPE: 1 }) },
+    defines: { ...(coup && { COUP: 1 }), ...(decoupe && { DECOUPE: 1 }), ...(sansFin && { SANS_FIN: 1 }) },
     uniforms: {
       ...THREE.UniformsUtils.merge([THREE.UniformsLib.lights, THREE.UniformsLib.fog]),
       ...palette,
@@ -49,6 +49,13 @@ function materiau({ coup, decoupe = null, voute = false }) {
       #ifdef DECOUPE
         varying vec2 vDecoupe;
       #endif
+      #ifdef SANS_FIN
+        // Ne garde de la tige que les hauteurs y où a + b * y est positif : le bon côté d'un bord de l'image.
+        void borner(inout vec2 garde, float a, float b) {
+          if (b < 0.0) garde.y = min(garde.y, a / max(-b, 1e-6));
+          else garde.x = max(garde.x, -a / max(b, 1e-6));
+        }
+      #endif
       void main() {
         #ifdef DECOUPE
           vDecoupe = uv;
@@ -62,8 +69,27 @@ function materiau({ coup, decoupe = null, voute = false }) {
         #ifdef COUP
           vCoup = aCoup;
         #endif
+        #ifdef SANS_FIN
+          mat4 vue = projectionMatrix * modelViewMatrix;
+          #ifdef USE_INSTANCING
+            vue *= instanceMatrix;
+          #endif
+          vec4 o = vue[3];
+          vec4 d = vue[1];
+          vec2 garde = vec2(-1e4, 1e4);
+          // Les quatre bords, un tiers plus loin que l'image, puis le plan le plus proche de l'œil.
+          borner(garde, 1.3 * o.w + o.x, 1.3 * d.w + d.x);
+          borner(garde, 1.3 * o.w - o.x, 1.3 * d.w - d.x);
+          borner(garde, 1.3 * o.w + o.y, 1.3 * d.w + d.y);
+          borner(garde, 1.3 * o.w - o.y, 1.3 * d.w - d.y);
+          borner(garde, o.w + o.z, d.w + d.z);
+          transformed.y = clamp(transformed.y, garde.x, max(garde.x, garde.y));
+        #endif
         #include <skinning_vertex>
         #include <project_vertex>
+        #ifdef SANS_FIN
+          if (garde.y <= garde.x) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); // hors de l'image
+        #endif
         #include <worldpos_vertex>
         #include <shadowmap_vertex>
         #include <fog_vertex>
@@ -128,6 +154,12 @@ function materiau({ coup, decoupe = null, voute = false }) {
 let mats;
 /** coup : touches ; fond : sous-couche ; voute : touches d'un fond sans fin, toujours derrière tout le reste. */
 export const materiaux = () => (mats ??= { coup: materiau({ coup: true }), fond: materiau({ coup: false }), voute: materiau({ coup: true, voute: true }) });
+let longue;
+/**
+ * Touches d'une tige dressée le long de y et bien plus haute que l'image : le tracé s'arrête juste au-delà du bord.
+ * Sans cela, ses bouts passeraient derrière la caméra, ce que certains téléphones dessinent mal (voir moteur/demesure.js).
+ */
+export const sansFin = () => (longue ??= materiau({ coup: true, sansFin: true }));
 const decoupes = new Map();
 /** Sous-couche dont une image découpe le bord (pointes d'une chevelure). */
 export function fondDecoupe(texture) {
@@ -235,7 +267,7 @@ export class KitPeinture extends Etabli {
     let H = 0;
     for (let i = 0; i < 12; i++) H += lire(0.5 * (u0 + u1), mix(v0, v1, i / 12)).distanceTo(lire(0.5 * (u0 + u1), mix(v0, v1, (i + 1) / 12)));
     const rangs = Math.max(1, Math.round(H / (largeur * serre)));
-    const ordre = Array.from({ length: rangs }, (_, i) => i).sort(() => A() - 0.5);
+    const ordre = A.melanger(Array.from({ length: rangs }, (_, i) => i));
     for (const r of ordre) {
       const v = mix(v0, v1, (r + 0.5) / rangs);
       let L = 0;
@@ -416,6 +448,21 @@ function touches(coups) {
   const q = V();
   const nn = V();
   const c = new THREE.Color();
+  /** Une bande de peinture entre deux rangs de deux sommets. */
+  const relier = (a, b) => {
+    index.push(a, a + 1, b, a + 1, b + 1, b);
+    return b;
+  };
+  /** Un rang de plus entre deux rangs déjà posés. */
+  const intercaler = (a, b, f) => {
+    const n = pos.length / 3;
+    for (const k of [0, 1]) {
+      for (const l of [pos, nor, col]) for (let i = 0; i < 3; i++) l.push(mix(l[(a + k) * 3 + i], l[(b + k) * 3 + i], f));
+      info.push(info[a * 2], info[a * 2 + 1]);
+      if (os.length) os.push(os[a]);
+    }
+    return n;
+  };
   for (const t of coups) {
     const K = t.pts.length - 1;
     const F = t.poils;
@@ -449,12 +496,16 @@ function touches(coups) {
       const ton = 1 + 0.2 * bruit(t.graine + 7, f * 2.3) - 0.05 * centre;
       const releve = t.leve * (1 + 0.6 * bruit(t.graine + 3, f * 1.9));
       const S = Math.max(1, Math.round(K * (fin - debut)));
-      const base = pos.length / 3;
+      // Un trait très long et très fin (joint, arête) se pose en morceaux d'un mètre : voir moteur/demesure.js.
+      const pas = (L * (fin - debut)) / S;
+      const M = pas > 1.5 && pas > (60 * t.largeur) / F ? Math.ceil(pas) : 1;
+      let avant = 0;
       for (let s = 0; s <= S; s++) {
         const x = mix(debut, fin, s / S);
         lire(x);
         // La brosse s'écrase au milieu du geste.
         const w = (t.largeur / 2) * (0.82 + 0.26 * Math.sin(x * Math.PI));
+        const ici = pos.length / 3;
         for (const e of [x0 - 0.03, x1 + 0.03]) {
           const p = q
             .clone()
@@ -468,9 +519,11 @@ function touches(coups) {
           if (t.attache) os.push(t.attache);
         }
         if (s > 0) {
-          const a = base + s * 2;
-          index.push(a - 2, a - 1, a, a - 1, a + 1, a);
+          let a = avant;
+          for (let m = 1; m < M; m++) a = relier(a, intercaler(avant, ici, m / M));
+          relier(a, ici);
         }
+        avant = ici;
       }
     }
   }

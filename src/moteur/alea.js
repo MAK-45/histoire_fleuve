@@ -25,6 +25,7 @@ function hacher(texte) {
  *   chance: (p: number) => boolean,
  *   signe: () => 1 | -1,
  *   autour: (centre: number, ecart: number) => number,
+ *   melanger: <T>(liste: T[]) => T[],
  *   sous: (nom: string) => any,
  * }}
  */
@@ -53,6 +54,30 @@ export function creerAlea(graine) {
   r.signe = () => (r() < 0.5 ? -1 : 1);
   // Moyenne de trois tirages : valeurs groupées autour du centre, sans extrêmes francs.
   r.autour = (centre, ecart) => centre + ((r() + r() + r()) / 1.5 - 1) * ecart;
+  // Mélange reproductible. Un tri au hasard, sort(() => r() - 0.5), ne l'est pas : son ordre change d'un navigateur à l'autre,
+  // et dans Chrome d'une fois à l'autre. Les tirages suivent ceux du tri de Chrome 159, dont sont nées les premières scènes.
+  r.melanger = (liste) => {
+    const m = [...liste];
+    const avant = () => r() < 0.5;
+    let i = 1;
+    if (m.length > 15) {
+      // Une longue liste garde son début, à l'endroit ou à l'envers, tant que les tirages vont dans le même sens.
+      const inverse = avant();
+      for (i = 2; i < m.length && avant() === inverse;) i++;
+      if (inverse) m.unshift(...m.splice(0, i).reverse());
+    }
+    // Chaque suivant s'insère à une place tirée par dichotomie.
+    for (; i < m.length; i++) {
+      let [a, b] = [0, i];
+      while (a < b) {
+        const c = (a + b) >> 1;
+        if (avant()) b = c;
+        else a = c + 1;
+      }
+      m.splice(a, 0, ...m.splice(i, 1));
+    }
+    return m;
+  };
   // Flux indépendant : relancer « cheveux » ne change pas « visage ».
   r.sous = (nom) => creerAlea(`${cle}/${nom}`);
   return r;

@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { studio } from './moteur/studio.js';
 import { creerPresentoir } from './moteur/presentoir.js';
 import { compterTriangles } from './moteur/geo.js';
+import { demesures } from './moteur/demesure.js';
 import { STYLES } from './styles/index.js';
 import { ASSETS, construireAsset } from './assets/registre.js';
 import { creerAdn, decrire, retoucher } from './personnages/adn.js';
@@ -21,6 +22,12 @@ import './vues/telephone/telephone.css';
 
 const st = studio();
 const scenes = [...CHAPITRES.flatMap((c) => c.scenes), ...ESSAIS];
+
+/** Une forme que certains téléphones dessinent mal est une erreur pour l'outil qui photographie. */
+function surveiller(lieu, scene, camera) {
+  for (const { nom, fois } of demesures(scene, camera))
+    console.error(`${lieu} : « ${nom} » déborde de ${Math.round(fois)} fois l’image et clignoterait sur certains téléphones. Remèdes : début de src/moteur/demesure.js.`);
+}
 
 async function asset({ asset: id, style: s, az, el = null, zoom = 1, w, h }) {
   const style = STYLES[s];
@@ -149,6 +156,7 @@ async function peindreDebout({ scene, plan, prise }, l, h, nette) {
   const style = STYLES[STYLE];
   const p = await tourner(plan, { scene, style, prise });
   ouvrirVers(p.camera, prise, l, h);
+  surveiller(`${scene} / ${plan.id}, au téléphone`, p.scene, p.camera);
   const sujet = { scene: p.scene, camera: p.camera, style, w: l, h };
   const c = nette ? document.createElement('canvas') : st.photographier({ ...sujet, t: 0 });
   if (nette) {
@@ -236,6 +244,7 @@ window.banc = {
       if (scintille) Object.assign(v, scintillement(v, d.t));
       else {
         v.jouer(d.t, 0);
+        if (d.scene) surveiller(v.titre, v.scene, v.camera);
         v.image = st.photographier({ ...v, t: d.t });
       }
       v.ranger?.();

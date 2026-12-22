@@ -30,6 +30,6 @@ Deux touches qui se couvrent à la même distance de la caméra clignotent dès 
 
 Contrôler avec `npm run capture -- --asset <id> --scintille`.
 
-Hasard : `k.alea.entre(a, b)`, `k.alea.choix(liste)`, `k.alea.chance(p)`. Jamais `Math.random`.
+Hasard : `k.alea.entre(a, b)`, `k.alea.choix(liste)`, `k.alea.melanger(liste)`, `k.alea.chance(p)`. Jamais `Math.random`, ni un tri au hasard : l'asset ne serait pas peint pareil dans Firefox et dans Chrome.
 
 Une surface peinte avec `couvrir` seule est trouée entre les touches : poser d'abord un `fond` un peu plus petit (`placer(boite(…))`, `tube`, `ellipsoide`, `coussin`, `tournage`, `grille`, de `src/moteur/geo.js`).

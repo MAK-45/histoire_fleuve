@@ -1,10 +1,14 @@
 import { hasard } from '../../../moteur/mouvement.js';
-import { grille } from '../../../moteur/geo.js';
+import { grille, mailler } from '../../../moteur/geo.js';
 
 /** Eau peinte : de longues touches couchées, un ton par lame ; les reflets passent par-dessus, plus fins et plus courts. */
 export default function eauPeinture(k, { largeur: L, profondeur: P, couleurs, reflets, courant, brosse: b }) {
+  // En carreaux de trois mètres : une seule facette sous la caméra se dessine mal sur certains téléphones (voir moteur/demesure.js).
   k.fond(
-    grille(2, 2, (u, v, p) => p.set((u - 0.5) * L, -0.03 * b, (0.5 - v) * P)),
+    mailler(
+      grille(2, 2, (u, v, p) => p.set((u - 0.5) * L, -0.03 * b, (0.5 - v) * P)),
+      3,
+    ),
     couleurs.at(-1),
     { force: 0.9, voile: 0.05 },
   );

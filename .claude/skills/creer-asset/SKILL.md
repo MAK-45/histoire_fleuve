@@ -43,7 +43,7 @@ Un effet ou un objet clair se présente sur un fond sombre : `fond: ['#6d8290', 
 
 `peinture.js`, dans le même dossier : `export default function lampePeinture(k, params) { … }`. Le vocabulaire du kit est dans [kit-peinture.md](kit-peinture.md) ; les tailles de touches dans `docs/style.md`. Modèles à relire : `mobilier/table` (objet simple), `embarcation/canoe` (coque), `cuisine/tasse` (petit objet), `architecture/fenetre` (pièces mobiles), `meteo/pluie` (effet).
 
-Pièges fréquents : normales à l'envers (l'objet paraît noir ou creux : `inverser: true`), touches trop larges pour la forme, faces invisibles peintes pour rien (`cachees`), objet qui flotte (l'origine est au sol).
+Pièges fréquents : normales à l'envers (l'objet paraît noir ou creux : `inverser: true`), touches trop larges pour la forme, faces invisibles peintes pour rien (`cachees`), objet qui flotte (l'origine est au sol), grand sol ou grande étendue d'eau d'une seule pièce (`k.fond(mailler(geo, 3), …)`, sinon il clignote sur certains téléphones).
 
 ## 5. Contrôler
 
