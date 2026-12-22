@@ -15,12 +15,18 @@ const etat = {};
 let demonter = null;
 let tour = 0;
 
+let enPause = false;
 function mettreEnPause(oui) {
-  studio().pause = oui;
+  enPause = oui;
   boutonPause.setAttribute('aria-pressed', String(oui));
   boutonPause.textContent = oui ? 'Animer' : 'Pause';
+  try {
+    studio().pause = oui;
+  } catch {
+    /* L'appareil refuse la 3D : rien ne bouge, l'histoire se lit en texte. */
+  }
 }
-boutonPause.addEventListener('click', () => mettreEnPause(!studio().pause));
+boutonPause.addEventListener('click', () => mettreEnPause(!enPause));
 
 async function aller() {
   const [nom, ...suite] = decodeURIComponent(location.hash.slice(1)).split('/');

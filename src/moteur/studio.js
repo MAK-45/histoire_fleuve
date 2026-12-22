@@ -62,6 +62,14 @@ export class Studio {
     this.boucle = this.boucle.bind(this);
     this.precedent = 0;
     this.tourne = false;
+    this.rendu.domElement.addEventListener('webglcontextrestored', () => {
+      for (const vue of this.vues) vue.sale = true;
+    });
+  }
+
+  /** Un téléphone en veille reprend parfois la carte graphique : les vues gardent alors leur image, et se redessinent au retour. */
+  get perdu() {
+    return this.rendu.getContext().isContextLost();
   }
 
   /** Pixels calculés par pixel de page, pour une vue de cette largeur. */
@@ -118,6 +126,7 @@ export class Studio {
 
   /** Dessine une vue tout de suite, même hors de l'écran : elle a déjà son image quand on y arrive. */
   montrer(vue) {
+    if (this.perdu) return;
     const t = this.instant(vue);
     vue.maj?.(t, 0);
     vue.t = t;
@@ -131,6 +140,7 @@ export class Studio {
       return;
     }
     requestAnimationFrame(this.boucle);
+    if (this.perdu) return;
     const s = ms / 1000;
     const dt = Math.min(0.1, Math.max(0, s - this.precedent));
     this.precedent = s;
@@ -193,6 +203,7 @@ export class Studio {
       nette = true;
     }
     this.rendre(vue.scene, vue.camera, vue.style, w, h, finesse, t, vue.neuve);
+    if (this.perdu) return;
     vue.neuve = false;
     const fond = vue.scene.userData.fond || vue.style?.fond;
     // Chaque image se fond dans la précédente en quelques centièmes de seconde : un détail plus fin qu'un pixel
@@ -276,5 +287,11 @@ export function peindreFond(ctx, w, h, fond) {
 const densite = () => globalThis.devicePixelRatio || 1;
 
 let commun = null;
-/** Studio partagé par toute la page. */
-export const studio = () => (commun ??= new Studio());
+/** Studio partagé par toute la page. Lève une erreur si l'appareil refuse la 3D. */
+export function studio() {
+  try {
+    return (commun ??= new Studio());
+  } catch (e) {
+    throw new Error('cet appareil n’affiche pas la 3D', { cause: e });
+  }
+}

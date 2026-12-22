@@ -6,8 +6,18 @@ import { suivreChargement } from '../personnages/paquet.js';
 import { CHAPITRES, chargerScene, ESSAIS, STYLE } from '../histoire/livre.js';
 import { calme, h, soigner } from './dom.js';
 
+/** Le studio, ou rien si l'appareil refuse la 3D : l'histoire doit rester lisible. */
+function studioOuRien() {
+  try {
+    return studio();
+  } catch (e) {
+    console.warn(e);
+    return null;
+  }
+}
+
 export async function monter(zone, { etat, suite, encore }) {
-  const st = studio();
+  const st = studioOuRien();
   const style = STYLES[STYLE];
   const s = (etat.histoire ??= { ouverte: null });
   const cases = [];
@@ -24,6 +34,7 @@ export async function monter(zone, { etat, suite, encore }) {
         h('p', {}, 'Le style du livre est choisi. Cette scène d’essai, hors du récit, laissera sa place aux premières pages. Touche une case pour l’ouvrir en plein cadre.'),
       ),
     );
+  if (!st) zone.append(h('p.ouverture', {}, 'Cet appareil n’affiche pas la 3D. Voici l’histoire en texte, avec la description de chaque case.'));
   for (const c of chapitres) {
     if (c.titre) zone.append(h('header.ouverture', {}, h('h1', {}, c.titre)));
     for (const id of c.scenes) {
@@ -32,13 +43,14 @@ export async function monter(zone, { etat, suite, encore }) {
       zone.append(planche(id, scene));
     }
   }
+  if (!st) return null;
 
   function planche(id, scene) {
     const parId = new Map(scene.plans.map((p) => [p.id, p]));
     const rangs = scene.rangs || scene.plans.map((p) => [p.id]);
     return h(
       'article.planche',
-      { id: `scene-${id}`, 'aria-label': scene.titre },
+      { id: `scene-${id}`, 'aria-label': scene.titre, 'data-texte': !st },
       scene.titre ? h('h2', {}, scene.titre) : null,
       rangs.map((rang) =>
         h(
@@ -51,6 +63,7 @@ export async function monter(zone, { etat, suite, encore }) {
   }
 
   function unCase(scene, plan) {
+    if (!st) return h('figure.case', {}, h('p.case-decrite', {}, plan.alt), legende(plan));
     const toile = h('canvas', { role: 'img', 'aria-label': plan.alt });
     const attente = h('span.case-attente', { 'aria-hidden': 'true' }, 'Cette case attend son tour…');
     const bouton = h('button.case-image', { type: 'button', 'aria-label': `Ouvrir en plein cadre. ${plan.alt}`, onclick: () => ouvrir(k) }, toile, attente);
