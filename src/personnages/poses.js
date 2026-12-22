@@ -131,8 +131,9 @@ export const POSES = {
     ...DOS_DROIT,
     ...BRAS_BAS,
     upperarm_r: [0, 78, 6],
-    lowerarm_r: [0, 8, 0],
-    hand_r: [0, 0, 0],
+    // L'avant-bras tourne, le pouce vers le haut.
+    lowerarm_r: [0, 8, 0, -50],
+    hand_r: [0, 0, 0, -75],
     mainDroite: 'pointe',
   },
   lire: {

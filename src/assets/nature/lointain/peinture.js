@@ -65,8 +65,11 @@ export default function lointainPeinture(k, { largeur: L, hauteur: H, horizon, t
   let nb = 0;
   const trait = (x, y, l, pente, large, couleur, plan, o = {}) => {
     const z = plan * 0.014 + 0.0125 * etager(nb++);
-    const pts = [-0.5, 0, 0.5].map((s) => place(x + s * l, y + s * l * pente + (s ? 0 : (o.bombe ?? 0)), z));
-    k.coup(pts, face(x), large, couleur, { poils: 6, leve: 0, valeur: CIEL, varie: 0.6, ...o });
+    // Sur une toile courbe, une longue touche suit l'arrondi : droite, elle passerait devant celles qui la couvrent.
+    const n = R ? Math.max(2, 2 * Math.ceil(l * Math.sqrt(8 / R))) : 2;
+    const pas = Array.from({ length: n + 1 }, (_, i) => i / n - 0.5);
+    const pts = pas.map((s) => place(x + s * l, y + s * l * pente + (s ? 0 : (o.bombe ?? 0)), z));
+    k.coup(pts, R ? pas.map((s) => face(x + s * l)) : face(x), large, couleur, { poils: 6, leve: 0, valeur: CIEL, varie: 0.6, ...o });
   };
   const yh = H * horizon;
   const crete = (x, k1, h) => yh + h * H * (0.62 + 0.75 * bruit((x / L) * 3.2 + k1, k1 * 3));

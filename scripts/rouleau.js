@@ -10,10 +10,10 @@
  * --nettete 2 : deux fois plus fin, pour une image à envoyer à l'auteur
  * --essais f.js : des prises à comparer avant d'en écrire une, export default { rien: [{ format, cadre, texte }, …] }
  */
-import { createServer } from 'vite';
+import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
-import { ouvrirNavigateur } from './navigateur.js';
+import { ouvrirBanc, ouvrirNavigateur } from './navigateur.js';
 
 const args = {};
 const scenes = [];
@@ -27,14 +27,13 @@ if (scenes.length !== 1) {
   process.exit(1);
 }
 
-const serveur = await createServer({ server: { port: 0, hmr: false, fs: { strict: false } }, logLevel: 'error' });
-await serveur.listen();
+const serveur = await ouvrirBanc();
 const navigateur = await ouvrirNavigateur();
 const maux = new Set();
 try {
   const page = await navigateur.newPage({ viewport: { width: 1700, height: 1000 }, deviceScaleFactor: Number(args.nettete ?? 1), reducedMotion: 'reduce' });
   page.on('pageerror', (e) => maux.add(String(e.stack || e).slice(0, 800)));
-  page.on('console', (m) => m.type() === 'error' && !/GPU stall|ERR_FAILED/.test(m.text()) && maux.add(m.text().slice(0, 800)));
+  page.on('console', (m) => m.type() === 'error' && !/GPU stall|ERR_FAILED/.test(m.text()) && !/livre\/legendes\//.test(m.location().url) && maux.add(m.text().slice(0, 800)));
   await page.goto(`${serveur.resolvedUrls.local[0]}banc.html`);
   await page.waitForSelector('html[data-pret="oui"]', { timeout: 60000, state: 'attached' }).catch(() => {
     throw new Error(`Le banc ne démarre pas.\n${[...maux].join('\n')}`);
@@ -50,6 +49,8 @@ try {
   await mkdir(dirname(sortie), { recursive: true });
   await page.locator('#planche').screenshot({ path: sortie });
   console.log(`${lignes.join('\n')}\nImage : ${sortie}`);
+  if (!existsSync(`livre/legendes/${scenes[0]}.json`))
+    console.log(`Sans son texte : cette machine n’a pas livre/legendes/${scenes[0]}.json. À écrire avant de cadrer, la place du texte en dépend.`);
 } catch (e) {
   maux.add(e.message);
 } finally {

@@ -12,10 +12,9 @@
  * --asset a,b  --perso graine|id,…  --scene id  --plan p,p  --style s,s|tous  --angles n  --az r  --el r  --zoom z
  * --age n,n  --geste g,g  --expression e,e  --cadre visage|buste|pied  --t secondes,…  --taille 900x600  --colonnes n  --sortie f.png  --scintille
  */
-import { createServer } from 'vite';
 import { writeFile, mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
-import { ouvrirNavigateur } from './navigateur.js';
+import { ouvrirBanc, ouvrirNavigateur } from './navigateur.js';
 
 const args = {};
 for (let i = 2; i < process.argv.length; i++) {
@@ -24,14 +23,17 @@ for (let i = 2; i < process.argv.length; i++) {
 }
 const liste = (v, tous = []) => (!v || v === true || v === 'tous' ? tous : String(v).split(','));
 
-const serveur = await createServer({ server: { port: 0, hmr: false }, logLevel: 'error' });
-await serveur.listen();
+const serveur = await ouvrirBanc();
 const navigateur = await ouvrirNavigateur();
 let code = 0;
 try {
   const page = await navigateur.newPage();
   const erreurs = new Set();
+  const sansTexte = new Set();
   page.on('console', (m) => {
+    // La légende manque sur cette machine : l'image est bonne, seul son texte n'est pas là.
+    const legende = m.location().url.match(/livre\/legendes\/(.+)\.json/);
+    if (legende) return sansTexte.add(legende[1]);
     // Les avis « GPU stall » viennent de la capture elle-même, pas du projet.
     if (['error', 'warning'].includes(m.type()) && !m.text().includes('GPU stall')) erreurs.add(m.text().slice(0, 1500));
   });
@@ -70,6 +72,7 @@ try {
   await writeFile(sortie, Buffer.from(image.split(',')[1], 'base64'));
   for (const i of infos) console.log(`${i.titre} (${i.triangles} triangles)${i.tremble === undefined ? '' : ` : ${i.tremble} pixels tremblent, ${i.clignote} clignotent`}`);
   console.log(`Image : ${sortie}`);
+  if (sansTexte.size) console.log(`Sans légende sur cette machine : ${[...sansTexte].join(', ')}. Normal pour une scène déjà parue ; à écrire pour une scène en travail.`);
   if (infos.some((i) => i.tremble)) {
     console.error('Des pixels changent alors que rien ne bouge : la peinture doit tenir en place (docs/style.md).');
     code = 1;

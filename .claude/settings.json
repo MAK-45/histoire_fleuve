@@ -19,6 +19,9 @@
       "Bash(npm run affiches *)",
       "Bash(npm run fidelite)",
       "Bash(npm run livraison *)",
+      "Bash(npm run fichier *)",
+      "Bash(npm run fichier)",
+      "Bash(npm run parues)",
       "Bash(npm test)"
     ],
     "deny": ["Read(./.env)", "Read(./.env.*)", "Edit(./public/corps/**)", "Edit(./docs/assets.md)", "Edit(./docs/jeu.md)"]

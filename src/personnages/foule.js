@@ -8,6 +8,8 @@
  *   const modeles = await modelerFoule([{ adn, tenue }, …]);
  *   const foule = new Foule(modeles, { maille, qui: (i, j, k) => 3, place: (i, j, k, t, s) => { … } });
  *   scene.add(foule.objet);  foule.maj(camera, t);
+ *
+ * Avec `debout: true`, la même foule se tient sur ses pieds : place() donne alors la hauteur du sol et l'angle du regard.
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -193,6 +195,8 @@ async function modeler({ adn, tenue = adn.tenue, pose = 'dormeur' }) {
   const caches = new Set();
   for (const { piece, cache } of portees) for (const v of piece.caches) if (!cache || cache(corps.sommets, v)) caches.add(v);
   perso.jouer(pose, { fondu: 0 });
+  // Le corps sera centré entre la tête et les pieds : sa hauteur au sol ne compte pas, et ne se mesure pas sans mailles.
+  perso.geste.sol = perso.solActuel = 0;
   perso.vivant = 0;
   perso.maj(0, 0);
   perso.objet.updateMatrixWorld(true);
@@ -330,10 +334,11 @@ export class Foule {
   /**
    * maille : pas de la grille [x, y, z] ; qui(i, j, k) : numéro du modèle de cette case, -1 si elle est vide ;
    * place(i, j, k, t, s) : écrit dans s la position et l'angle autour de x ; portee : distance au-delà de laquelle tout se perd ;
-   * paliers : distances où l'on passe à une finesse plus légère ; serre : part du champ gardée hors cadre, en radians.
+   * paliers : distances où l'on passe à une finesse plus légère ; marge : mètres gardés autour du cadre ;
+   * debout : les gens se tiennent sur leurs pieds, posés à la hauteur donnée, l'angle étant celui de leur regard autour de y.
    */
-  constructor(modeles, { maille, qui, place, portee = 50, paliers = [7, 16, 28], marge = 1.3 }) {
-    Object.assign(this, { modeles, maille, qui, place, portee, paliers, marge });
+  constructor(modeles, { maille, qui, place, portee = 50, paliers = [7, 16, 28], marge = 1.3, debout = false }) {
+    Object.assign(this, { modeles, maille, qui, place, portee, paliers, marge, debout });
     this.objet = new THREE.Group();
     this.objet.name = 'foule';
     this.cases = [];
@@ -382,7 +387,7 @@ export class Foule {
   maj(camera, t) {
     camera.updateMatrixWorld();
     this.reperer(camera);
-    const { cases, paliers, lots, modeles } = this;
+    const { cases, paliers, lots, modeles, debout } = this;
     for (const l of lots.values()) l.n = 0;
     const o = camera.matrixWorld.elements;
     for (let c = 0; c < cases.length; c += 4) {
@@ -399,13 +404,22 @@ export class Foule {
       const [a, b] = [Math.cos(_s[3]), Math.sin(_s[3])];
       const m = lot.mesh.instanceMatrix.array;
       const q = lot.n++ * 16;
-      m[q] = 1;
-      m[q + 5] = a;
-      m[q + 6] = b;
-      m[q + 9] = -b;
-      m[q + 10] = a;
+      if (debout) {
+        m[q] = m[q + 5] = 0;
+        m[q + 1] = 1;
+        m[q + 4] = b;
+        m[q + 6] = a;
+        m[q + 8] = a;
+        m[q + 10] = -b;
+      } else {
+        m[q] = 1;
+        m[q + 5] = a;
+        m[q + 6] = b;
+        m[q + 9] = -b;
+        m[q + 10] = a;
+      }
       m[q + 12] = _s[0];
-      m[q + 13] = _s[1];
+      m[q + 13] = _s[1] + (debout ? modeles[qui].taille / 2 : 0);
       m[q + 14] = _s[2];
       m[q + 15] = 1;
     }

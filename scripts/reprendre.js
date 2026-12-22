@@ -107,6 +107,19 @@ async function lancer() {
     );
   }
 
+  const annoncees = [...lire('docs/bible.md').matchAll(/^\| `(ch\d+-s\w+)` *\|(.*)\|$/gm)].filter(([, id]) => !existsSync(join(RACINE, `src/histoire/scenes/${id}.js`)));
+  liste(
+    'À tourner, d’après la chronologie de docs/bible.md (ses pages ne sont plus sur cette machine ? les redemander à l’auteur)',
+    annoncees.map(
+      ([, id, reste]) =>
+        `${id} : ${reste
+          .split('|')
+          .map((x) => x.trim())
+          .filter(Boolean)
+          .join(' ; ')}`,
+    ),
+  );
+
   liste(
     'La troupe (src/histoire/personnages.js, à reprendre par identifiant)',
     PERSONNAGES.map(({ id, nom, role, tenues, evolutions = [] }) => {

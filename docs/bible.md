@@ -2,7 +2,9 @@
 
 À lire avant d'illustrer, à compléter après chaque lot de pages. On y résume ce que le livre établit, avec la page. On ne recopie pas le texte (dépôt public) et on n'ajoute rien qui n'y soit pas.
 
-**Pages reçues : 7 à 9, le début du chapitre 1.** Elles sont illustrées en entier, de `ch01-s01` à `ch01-s13` : 93 cases, une par phrase ou presque. La page 9 s'arrête en pleine chute ; la suite reprend là.
+**Pages reçues : 7 à 9, le début du chapitre 1.** Elles sont illustrées en entier, de `ch01-s01` à `ch01-s13` : 93 cases, une par phrase ou presque. La page 9 s'arrête en pleine chute ; la suite reprend là, à la page 10. L'auteur les garde telles quelles (22 décembre 2026) : visages, décors et cadrages sont fixés, y compris nos choix.
+
+Une scène prévue mais pas encore tournée a déjà sa ligne dans la chronologie : `npm run reprendre` la rappelle.
 
 ## Personnages
 
@@ -100,5 +102,5 @@ Le livre ne donne que la ville, l'empire et l'année. Notre choix : un quai au s
 
 Ambiguïtés, passages illisibles, contradictions. Rayer quand c'est répondu, avec la réponse.
 
-- À quoi ressemble l'homme de Trieste avant sa mort ? Ces pages ne le disent pas ; le visage actuel est notre proposition.
+- ~~À quoi ressemble l'homme de Trieste avant sa mort ?~~ Les pages 7 à 9 ne le disent pas ; l'auteur garde notre proposition. Si une page le décrit plus loin, lui demander avant de changer quoi que ce soit.
 - Le texte du livre peut-il entrer dans le dépôt, ou le dépôt doit-il devenir privé ? En attendant, il reste dans `livre/`, hors de Git.

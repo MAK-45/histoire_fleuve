@@ -1,6 +1,6 @@
 # Une scène, pas à pas
 
-Un modèle complet, à adapter. Il tourne tel quel ; dans une vraie scène, quelqu'un de la troupe s'appelle par son identifiant, `p.acteur('triestin', …)`. Pour lire une scène du livre : `src/histoire/scenes/ch01-s01.js` (un intérieur, des acteurs qui se touchent) et `src/histoire/scenes/ch01-s08.js` (souvenirs, objets, foule).
+Un modèle complet, à adapter. Dialogue, marche, canoë, veillée, foule, et l'index des plans déjà tournés : [recettes.md](recettes.md). Celui-ci tourne tel quel ; dans une vraie scène, quelqu'un de la troupe s'appelle par son identifiant, `p.acteur('triestin', …)`. Pour lire une scène du livre : `src/histoire/scenes/ch01-s01.js` (un intérieur, des acteurs qui se touchent) et `src/histoire/scenes/ch01-s08.js` (souvenirs, objets, foule).
 
 ```js
 /** Chapitre 1, p. 12. Le départ : ce qui se passe, en une phrase. */
@@ -10,9 +10,9 @@ import { creerAdn } from '../../personnages/adn.js';
 function berge(p, { averse = -1 } = {}) {
   p.ambiance('pluie').fond('#8fa6ad', ['#8fa6ad', 6, 40]); // couleurs de la lumière ; brume : couleur, début, fin en mètres
   p.lumiere({ depuis: [-3, 5, 2], vers: [0, 0.8, 0], rayon: 4 });
-  p.poser('lointain', { pos: [-6, -1.2, -12], largeur: 56, hauteur: 12, horizon: 0.3 }); // assez large pour qu'aucun plan n'en voie le bord
+  p.poser('lointain', { pos: [0, -1.4, -26], largeur: 78, hauteur: 17, horizon: 0.3, courbure: 3 }); // il entoure la scène : aucun plan n'en voit le bord
   p.poser('eau', { pos: [0, 0, 0], largeur: 26, profondeur: 22, courant: 0.3, brosse: 2 });
-  p.poser('canoe', { pos: [0, -0.12, 0], rot: 1.1 });
+  p.poser('canoe', { pos: [0, 0.02, 0], rot: 1.1 }); // plus bas, l'eau passerait dans la coque
   p.poser('pluie', { pos: [0, 0, averse], zone: [10, 5], hauteur: 5 });
 }
 
@@ -32,7 +32,7 @@ export default {
         p.cadrer({ de: [2.6, 1.5, 4.2], vers: [0, 0.7, 0], focale: 32, derive: [0.2, 0, 0] });
         const lea = await p.acteur(creerAdn('passant-3', { genre: 'f', tranche: 'adulte' }), {
           geste: 'assisCanoe',
-          assise: 0.2,
+          assise: 0.32,
           pos: [0, 0, 0],
           rot: 1.1,
           expression: 'tristesse',
@@ -49,15 +49,15 @@ export default {
       alt: 'Son visage fermé, tourné vers la rive ; la pluie tombe derrière elle.',
       async tourner(p) {
         berge(p, { averse: -3 });
-        p.cadrer({ de: [1.5, 1.05, 1.1], vers: [0, 0.92, 0], focale: 75 });
+        p.cadrer({ de: [1.5, 1.2, 1.1], vers: [0, 1.06, 0], focale: 75 });
         const lea = await p.acteur(creerAdn('passant-3', { genre: 'f', tranche: 'adulte' }), {
           geste: 'assisCanoe',
-          assise: 0.2,
+          assise: 0.32,
           pos: [0, 0, 0],
           rot: 1.1,
           expression: 'tristesse',
         });
-        lea.regarder([4, 1.2, 1.6]);
+        lea.regarder([4, 1.35, 1.6]);
       },
     },
   ],
@@ -91,18 +91,18 @@ export default {
 
 ## Pièges connus
 
-| Ce qu'on voit                                        | Ce qu'il faut faire                                                                                     |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Une pièce reste sombre malgré la lumière             | Un mur la barre : l'ôter (`murs: ['fond', 'gauche']`) ou lui retirer son ombre (`castShadow = false`)   |
-| Un visage paraît fâché ou endormi sans raison        | Caméra à hauteur des yeux ; `regarder` un point un peu au-dessus de l'objectif                          |
-| Une émotion ne se lit pas                            | Se rapprocher, ou la jouer aussi avec les mains et la lumière ; une moustache cache la bouche           |
-| La bouche traverse les joues                         | `bouche.ouverte` ne dépasse pas 0,6                                                                     |
-| Une main serre le vide ou traverse l'objet           | Orienter `doigts` et `paume` le long de l'objet, éloigner le `coude` du corps                           |
-| Un objet et le fond se confondent                    | Donner au fond une autre valeur, pas seulement une autre couleur                                        |
-| Le bord de la toile de fond                          | `lointain` plus large et poussé dans l'axe de la caméra ; `courbure` seulement s'il est petit et proche |
-| Une goutte, un grain de sable barre l'image          | Écarter la zone de `pluie` ou de `sable` de l'objectif, plan par plan                                   |
-| Un détail illisible en plan large                    | Un insert au téléobjectif                                                                               |
-| Un fondu de lumière est demandé                      | `ambiance` ne s'anime pas : faire venir ou partir la brume                                              |
-| Une force, un son, une douleur                       | Des traits peints : assets `champ`, `eclat`, `sillage`, `vitesse`, `lueur`                              |
-| L'image saccade ou scintille                         | `cadence: 60`, moins de vitesse, et aucune surface qui en traverse une autre                            |
-| Plus de 1,3 million de triangles (lu sur la capture) | Moins d'objets lointains, `paliers` de la foule plus courts                                             |
+| Ce qu'on voit                                        | Ce qu'il faut faire                                                                                   |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Une pièce reste sombre malgré la lumière             | Un mur la barre : l'ôter (`murs: ['fond', 'gauche']`) ou lui retirer son ombre (`castShadow = false`) |
+| Un visage paraît fâché ou endormi sans raison        | Caméra à hauteur des yeux ; `regarder` un point un peu au-dessus de l'objectif                        |
+| Une émotion ne se lit pas                            | Se rapprocher, ou la jouer aussi avec les mains et la lumière ; une moustache cache la bouche         |
+| La bouche traverse les joues                         | `bouche.ouverte` ne dépasse pas 0,6                                                                   |
+| Une main serre le vide ou traverse l'objet           | Orienter `doigts` et `paume` le long de l'objet, éloigner le `coude` du corps                         |
+| Un objet et le fond se confondent                    | Donner au fond une autre valeur, pas seulement une autre couleur                                      |
+| Le bord de la toile de fond                          | `lointain` avec `courbure: 3`, reculé en z du tiers de sa largeur : il entoure la scène               |
+| Une goutte, un grain de sable barre l'image          | Écarter la zone de `pluie` ou de `sable` de l'objectif, plan par plan                                 |
+| Un détail illisible en plan large                    | Un insert au téléobjectif                                                                             |
+| Un fondu de lumière est demandé                      | `ambiance` ne s'anime pas : faire venir ou partir la brume                                            |
+| Une force, un son, une douleur                       | Des traits peints : assets `champ`, `eclat`, `sillage`, `vitesse`, `lueur`                            |
+| L'image saccade ou scintille                         | `cadence: 60`, moins de vitesse, et aucune surface qui en traverse une autre                          |
+| Plus de 1,3 million de triangles (lu sur la capture) | Moins d'objets lointains, `paliers` de la foule plus courts                                           |

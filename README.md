@@ -26,7 +26,10 @@ Puis ouvrir l'adresse affichée. `npm run build` construit la version à publier
 ## Donner des pages à Claude Code
 
 1. Ouvrir une session sur ce dépôt, **branche `Claude_work_2`**. Les autres branches sont d'anciens essais : Claude n'y trouverait ni le livre, ni ses procédures.
-2. Envoyer les pages dans la conversation (photos, PDF ou texte). Un mot suffit : « Voici la suite ».
+2. Envoyer les pages dans la conversation (photos, PDF ou texte), avec leur numéro visible. Un mot suffit : « Voici la suite ». Si la session s'est ouverte sur une autre branche, coller cette phrase avec les pages :
+
+   > Passe sur la branche Claude_work_2, lis CLAUDE.md et lance la skill illustrer-pages.
+
 3. Claude suit `.claude/skills/illustrer-pages/` : il sait où en est l'histoire, lit les pages, tourne toutes les scènes, les cadre pour le téléphone et met la page à jour.
 4. Relire, puis dire ce qui ne va pas : un visage, un décor, un cadrage. Les scènes déjà parues ne bougent que sur demande.
 
@@ -37,7 +40,7 @@ Le dépôt est public. Les pages reçues, le texte du livre et les images qui le
 | Commande                                         | Effet                                                                                            |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | `npm run reprendre`                              | Dit où en est le livre, et ce qu'il reste à faire                                                |
-| `npm run verifier`                               | Lint, catalogue, tests et construction                                                           |
+| `npm run verifier`                               | Lint, catalogue, scènes parues intactes, tests et construction                                   |
 | `npm run controle`                               | Ouvre la page construite dans un navigateur, sur ordinateur et téléphone, et cherche les erreurs |
 | `npm run asset -- barque`                        | Cherche un asset déjà modelé                                                                     |
 | `npm run casting -- --genre f --ages 30-40 roux` | Cherche des personnages proches d'une description                                                |
@@ -46,6 +49,8 @@ Le dépôt est public. Les pages reçues, le texte du livre et les images qui le
 | `npm run affiches -- ch01-s03`                   | Fabrique les images fixes de la lecture au téléphone, montrées le temps que chacune s'anime      |
 | `npm run fidelite`                               | Compare les légendes au texte du livre, phrase par phrase                                        |
 | `npm run livraison -- fichiers.json`             | Prépare la mise à jour de la page privée : les fichiers à envoyer, ceux à retirer                |
+| `npm run fichier`                                | Met tout le livre dans un seul fichier HTML à télécharger                                        |
+| `npm run parues`                                 | Vérifie qu'aucun changement ne touche une scène déjà parue                                       |
 | `npm run catalogue`                              | Met à jour les index `docs/assets.md` et `docs/jeu.md`                                           |
 
 `controle`, `capture`, `rouleau` et `affiches` demandent Playwright et Chromium : `npm install -g playwright && npx playwright install chromium`.

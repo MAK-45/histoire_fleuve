@@ -12,4 +12,4 @@ paths:
 - Une ancre par endroit où l'on s'assoit, pose, tient ou accroche quelque chose.
 - Le modèle peut renvoyer une fonction `(t, dt)` : elle est appelée à chaque image. Un asset immobile n'en renvoie pas, il est alors partagé entre les plans.
 - Après toute modification : `npm run catalogue`, puis regarder une capture.
-- Modifier un asset déjà utilisé change les scènes parues. Les relire toutes, ou ajouter un paramètre dont le défaut garde l'ancien aspect.
+- Modifier un asset déjà utilisé change les scènes parues. Ajouter plutôt un paramètre dont le défaut garde l'ancien aspect : `npm run parues` refuse le reste.

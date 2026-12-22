@@ -90,6 +90,8 @@ function lancer() {
   const envois = grouper([...envoyer, LISTE], taille);
   const mo = (envoyer.reduce((s, f) => s + taille(f), 0) / 1e6).toFixed(1);
   console.log(`${envoyer.length + 1} fichiers à envoyer (${mo} Mo), ${retirer.length} à retirer ; la page en comptera ${Object.keys(apres).length + 1}.`);
+  const remplaces = envoyer.filter((f) => f in enLigne && /^(livre|affiches)\//.test(f));
+  if (remplaces.length) console.log(`Des scènes déjà en ligne changent : ${remplaces.join(', ')}. À n’envoyer que si c’est voulu.`);
   envois.forEach((l, i) => {
     const dernier = i === envois.length - 1;
     console.log(`\n${envois.length > 1 ? `Envoi ${i + 1} sur ${envois.length}\n` : ''}files\n${JSON.stringify(l.map((f) => ({ as: f, path: join(DIST, f) })))}`);

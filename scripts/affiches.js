@@ -9,9 +9,9 @@
  * Une scène donne un fichier, affiches/<scene>.json, hors de Git, joint à la page par la construction.
  * À refaire pour une scène dont un plan, un cadrage ou un texte a changé ; pour toutes si le style a changé.
  */
-import { createServer } from 'vite';
+import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { ouvrirNavigateur } from './navigateur.js';
+import { ouvrirBanc, ouvrirNavigateur } from './navigateur.js';
 
 const scenes = [];
 let [toutes, plans] = [false, null];
@@ -25,8 +25,7 @@ if (!scenes.length && !toutes) {
   process.exit(1);
 }
 
-const serveur = await createServer({ server: { port: 0, hmr: false }, logLevel: 'error' });
-await serveur.listen();
+const serveur = await ouvrirBanc();
 const navigateur = await ouvrirNavigateur();
 const maux = new Set();
 try {
@@ -42,6 +41,11 @@ try {
     }),
   );
   if (toutes) scenes.push(...(await pages[0].evaluate(() => window.banc.duLivre)));
+  const muettes = scenes.filter((id) => !existsSync(`livre/legendes/${id}.json`));
+  if (muettes.length)
+    throw new Error(
+      `Pas de texte sur cette machine pour ${muettes.join(', ')} : l’affiche dépend de sa longueur. Scène en travail : écrire livre/legendes/<scène>.json. Scène parue : la page privée a déjà son affiche ; s’il faut la refaire, y reprendre d’abord son texte (skill livrer).`,
+    );
   await mkdir('affiches', { recursive: true });
   const reste = [...scenes];
   await Promise.all(

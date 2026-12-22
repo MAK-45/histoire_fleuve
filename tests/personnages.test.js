@@ -83,6 +83,37 @@ test('poses et expressions n’utilisent que des os et des muscles qui existent'
   for (const [nom, e] of Object.entries(EXPRESSIONS)) for (const muscle of Object.keys(e)) assert.ok(corps.expressions.table[muscle], `${nom} : ${muscle}`);
 });
 
+test('les gens ordinaires se tiennent droit, et un pied posé ne glisse pas', () => {
+  const perso = new Personnage(paquet, creerAdn('debout-1', { genre: 'h', tranche: 'adulte' }));
+  perso.vivant = 0;
+  const place = (os) => new THREE.Vector3().setFromMatrixPosition(perso.os.get(os).matrixWorld);
+  /** Le geste, soixante fois par seconde : ce que f mesure à chaque image. */
+  const filmer = (geste, secondes, f) => {
+    perso.jouer(geste, { fondu: 0 });
+    return Array.from({ length: Math.round(secondes * 60) }, (_, k) => {
+      perso.maj(k / 60, k ? 1 / 60 : 0);
+      perso.objet.updateMatrixWorld(true);
+      return f();
+    });
+  };
+  const penche = () => {
+    const d = place('neck_01').sub(place('pelvis'));
+    return THREE.MathUtils.radToDeg(Math.atan2(d.z, d.y));
+  };
+  for (const geste of ['attente', 'discussion', 'interagir', 'marche', 'marcheDigne'])
+    for (const angle of filmer(geste, 1.5, penche)) assert.ok(Math.abs(angle) < 12, `${geste} : buste penché de ${angle.toFixed(0)}°`);
+  for (const geste of ['attente', 'discussion']) {
+    const [debut, ...suite] = filmer(geste, 2, () => place('foot_l'));
+    for (const p of suite) assert.ok(p.distanceTo(debut) < 0.01, `${geste} : le pied glisse`);
+  }
+  // En marchant, la plante du pied d'appui recule à la vitesse annoncée : c'est elle qui fait défiler le décor.
+  const pas = filmer('marche', 3, () => [place('ball_l'), place('ball_r')]);
+  const appui = ([g, d]) => (g.y < d.y ? 0 : 1);
+  const reculs = pas.slice(1).flatMap((p, k) => (appui(p) === appui(pas[k]) ? (pas[k][appui(p)].z - p[appui(p)].z) * 60 : []));
+  const moyenne = reculs.reduce((a, b) => a + b, 0) / reculs.length;
+  assert.ok(Math.abs(moyenne - perso.vitesse) < 0.04, `le pied recule à ${moyenne.toFixed(2)} m/s pour ${perso.vitesse.toFixed(2)}`);
+});
+
 test('ranger une doublure n’efface rien de ce que les autres montrent encore', () => {
   const p = new Personnage(paquet, creerAdn('essai-1'));
   const peau = new THREE.BufferGeometry();

@@ -36,6 +36,8 @@ export function construireAsset(id, style, { graine = 0, ...params } = {}) {
   groupe.name = id;
   const kit = style.kit(groupe, `${id}/${graine}`);
   const defauts = Object.fromEntries(Object.entries(asset.params || {}).map(([k, p]) => [k, p.defaut]));
+  const inconnus = Object.keys(params).filter((k) => !(k in defauts));
+  if (inconnus.length) console.warn(`L’asset ${id} n’a pas de paramètre ${inconnus.join(', ')}. Choix : ${Object.keys(defauts).join(', ') || 'aucun'}.`);
   const animer = modele(kit, { ...defauts, ...params });
   kit.fin();
   if (typeof animer === 'function') groupe.userData.animer = animer;

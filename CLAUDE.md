@@ -6,12 +6,18 @@ Livre illustré interactif : chaque scène du livre devient une planche de BD do
 
 - **Des pages du livre arrivent, ou l'auteur demande la suite : lancer aussitôt la skill `illustrer-pages`.** Elle donne l'état du livre et toutes les étapes, jusqu'à la page mise à jour. Ne pas explorer le dépôt avant.
 - Autre demande : `npm run reprendre` dit où en est le livre, sur quelle branche se placer et ce qui manque.
+- Ça bloque, un message inattendu : `.claude/skills/illustrer-pages/depannage.md`.
 - Branche de travail : `Claude_work_2`, choisie par l'auteur. On y travaille et on y pousse, même si la session en propose une autre. Les autres branches sont d'anciens essais sans rapport. Pas de pull request sans demande.
+- La machine d'une session est effacée quand elle ne sert plus. Pousser après chaque scène, mettre la page privée à jour à chaque page du livre terminée.
+
+## Parler à l'auteur
+
+En français simple, en le tutoyant : phrases courtes, pas de jargon, pas de nom de fichier. Dire ce qui est prêt et où le lire, ce qu'on a choisi, ce qui reste incertain. Pour la page privée, dire « mise à jour », pas « publiée ». Une seule question à la fois, en dernier, et seulement si la réponse change la suite. La lecture se fait sur un téléphone Android (360 points de large), dans Firefox et Chrome.
 
 ## Commandes
 
 - `npm run dev` : page en direct. `npm run build` : construit `dist/`.
-- `npm run verifier` : lint, catalogue, tests, construction. **À faire passer avant chaque commit.**
+- `npm run verifier` : lint, catalogue, scènes parues intactes, tests, construction. **À faire passer avant chaque commit.**
 - `npm run controle` : ouvre la page construite dans un navigateur (ordinateur ; téléphone, comme le voit Firefox) ; à lancer dès qu'une vue ou une scène change.
 - `npm run asset -- <mots>` : cherche un asset existant (français ou anglais).
 - `npm run casting -- --genre f --ages 30-40 roux` : cherche des graines de personnages proches d'une description.
@@ -20,13 +26,15 @@ Livre illustré interactif : chaque scène du livre devient une planche de BD do
 - `npm run affiches -- <id> <id>` : fabrique dans `affiches/` les images fixes du téléphone, pour les scènes dont un plan, un cadrage ou le texte a changé. `--toutes` si le style change.
 - `npm run fidelite` : compare les légendes au texte transcrit ; signale toute phrase oubliée, changée ou déplacée.
 - `npm run livraison -- <liste>` : dit quels fichiers envoyer à la page privée (skill `livrer`).
+- `npm run fichier` : tout le livre en un seul fichier HTML à télécharger (skill `livrer`).
+- `npm run parues` : refuse un changement qui toucherait une scène déjà parue ; `verifier` le lance.
 - `npm run catalogue` : réécrit `docs/assets.md` et `docs/jeu.md` après l'ajout d'un asset, d'un geste ou d'un vêtement.
 
-Ces rendus sont lourds : deux à la fois, jamais plus.
+Ces rendus sont lourds : deux à la fois, jamais plus, avec `timeout: 600000` à l'outil Bash.
 
 ## Règles du livre
 
-- Le texte du livre commande. Ne rien inventer : ni dialogue, ni suite, ni détail qui contredit une page. Une ambiguïté qui change le sens se demande ; une page illisible se signale.
+- Le texte du livre commande. Ne rien inventer : ni dialogue, ni suite, ni détail qui contredit une page. N'utiliser que les pages reçues, même si le livre semble connu. Une ambiguïté qui change le sens se demande ; une page illisible se signale.
 - Illustrer **toutes** les scènes, sans résumer, avec des angles de caméra variés.
 - Une scène NSFW devient une scène SFW qui garde l'enjeu et l'émotion (ellipse, hors-champ, visage, décor, objet).
 - Un personnage récurrent garde son ADN pour toujours (`src/histoire/personnages.js`). Il change par une `evolution` datée ; on ne retouche jamais une scène déjà parue.
@@ -59,4 +67,4 @@ Ces rendus sont lourds : deux à la fois, jamais plus.
 
 ## Skills
 
-`/illustrer-pages` : des pages reçues à la page mise à jour. Elle appelle les autres : `/creer-personnage`, `/creer-asset`, `/verifier-rendu`, `/cadrer-telephone`, `/livrer`.
+`/illustrer-pages` : des pages reçues à la page mise à jour, avec un exemple de scène, des recettes essayées et une fiche de dépannage. Elle appelle les autres : `/creer-personnage`, `/creer-asset`, `/verifier-rendu`, `/cadrer-telephone`, `/livrer`.

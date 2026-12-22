@@ -19,12 +19,27 @@ Demande : $ARGUMENTS
 6. Le regarder de face, de profil et en pied, puis à côté des personnages déjà créés : deux personnes d'une même scène ne doivent pas se confondre.
 7. Noter dans `docs/bible.md` ce que dit le livre (page) et ce que nous avons choisi.
 
+## Un vêtement, un geste ou un accessoire manque
+
+La garde-robe et les coiffures sont fabriquées une fois pour toutes (`public/corps/`, jamais retouché à la main). Dans l'ordre :
+
+1. Un vêtement : la pièce la plus proche de `docs/jeu.md`, dans la couleur du texte. Une cape, un tablier, une ceinture, un sac : un asset (`/creer-asset`), accroché avec `a.tenir(objet, 'spine_03')`. Un chapeau, un casque : un asset et `a.coiffer(objet)`, comme `turban`.
+2. Un geste : une pose proche de `docs/jeu.md`, puis `regarder`, `saisir`, `appuyer` ou `melanger` (voir [exemple-scene.md](../illustrer-pages/exemple-scene.md), « Un acteur »). Encore trop loin du texte ? Copier la pose la plus proche dans `src/personnages/poses.js` sous un nouveau nom, en régler les angles (expliqués en tête du fichier), la regarder de face et de profil avec `npm run capture -- --perso triestin --geste <pose> --angles 4`, puis `npm run catalogue`. Ne jamais changer une pose existante : des scènes parues s'en servent.
+3. L'écart avec le livre se voit encore : le noter dans la bible et le dire à l'auteur en une phrase.
+
 ## Évolution
 
 L'ADN de départ ne change jamais. Ajouter une entrée à `evolutions` :
 
 ```js
-{ depuis: 'ch02-s04', pourquoi: 'elle se coupe les cheveux (p. 31)', changements: { 'cheveux.coupe': 'carre' }, tenues: { hiver: { … } } }
+export const evolutions = [
+  {
+    depuis: 'ch02-s04', // la première scène où on la voit ainsi
+    pourquoi: 'elle se coupe les cheveux (p. 31)',
+    changements: { 'cheveux.coupe': 'carre' },
+    tenues: { hiver: { haut: { piece: 'corsage', couleur: '#5a3f36' }, bas: { piece: 'jupeLongue', couleur: '#33343a' }, chaussures: { piece: 'bottines', couleur: '#241d1b' } } },
+  },
+];
 ```
 
 Elle agit à partir de cette scène et laisse les précédentes intactes. Un vêtement porté une seule fois est une tenue, pas une évolution. Le même visage doit rester reconnaissable : ne pas toucher à `traits` sauf si le livre le dit (blessure, vieillissement). L'âge se change avec `age`.
