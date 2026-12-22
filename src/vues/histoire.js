@@ -2,6 +2,7 @@
 import { studio } from '../moteur/studio.js';
 import { STYLES } from '../styles/index.js';
 import { Plateau } from '../histoire/plateau.js';
+import { suivreChargement } from '../personnages/paquet.js';
 import { CHAPITRES, chargerScene, ESSAIS, STYLE } from '../histoire/livre.js';
 import { calme, h } from './dom.js';
 
@@ -23,7 +24,7 @@ export async function monter(zone, { etat, suite, encore }) {
         h(
           'p',
           {},
-          'Le récit commencera ici. En attendant, voici des scènes d’essai, hors du livre, pour juger si les personnages et les décors vont ensemble. Touche une case pour l’ouvrir en plein cadre.',
+          'Une scène d’essai, hors du livre, pour juger si les personnages et les objets vont ensemble. Touche une case pour l’ouvrir en plein cadre. Le récit prendra sa place quand le style sera choisi.',
         ),
       ),
     );
@@ -55,9 +56,10 @@ export async function monter(zone, { etat, suite, encore }) {
 
   function unCase(scene, plan) {
     const toile = h('canvas', { role: 'img', 'aria-label': plan.alt });
-    const bouton = h('button.case-image', { type: 'button', 'aria-label': `Ouvrir en plein cadre. ${plan.alt}`, onclick: () => ouvrir(k) }, toile);
+    const attente = h('span.case-attente', { 'aria-hidden': 'true' }, 'Cette case attend son tour…');
+    const bouton = h('button.case-image', { type: 'button', 'aria-label': `Ouvrir en plein cadre. ${plan.alt}`, onclick: () => ouvrir(k) }, toile, attente);
     const figure = h('figure.case', { style: { '--format': String(plan.format) }, 'data-etroit': plan.format < 1 }, bouton, legende(plan));
-    const k = { scene, plan, toile, figure, bouton, plateau: null, vue: null, vise: { x: 0, y: 0 } };
+    const k = { scene, plan, toile, figure, bouton, attente, plateau: null, vue: null, vise: { x: 0, y: 0 } };
     suivrePointeur(bouton, k);
     cases.push(k);
     return figure;
@@ -92,6 +94,11 @@ export async function monter(zone, { etat, suite, encore }) {
   // ---------------------------------------------------------------- tournage : un plan à la fois, à l'approche de la case
   const file = [];
   let occupe = false;
+  let enCours = null;
+  // La première case attend les morphologies (une vingtaine de Mo) : on montre qu'elles arrivent.
+  const cesser = suivreChargement((n) => {
+    if (enCours) enCours.attente.textContent = `Les personnages arrivent : ${Math.round(n / 1e6)} Mo reçus`;
+  });
   async function tourner() {
     if (occupe) return;
     occupe = true;
@@ -112,6 +119,8 @@ export async function monter(zone, { etat, suite, encore }) {
   }
 
   async function installer(k) {
+    enCours = k;
+    k.attente.textContent = 'Cette case se peint…';
     const p = new Plateau(style, { format: k.plan.format, scene: k.scene });
     await k.plan.tourner(p);
     if (fini || !k.voulue) return p.liberer();
@@ -275,6 +284,7 @@ export async function monter(zone, { etat, suite, encore }) {
 
   return () => {
     fini = true;
+    cesser();
     approche.disconnect();
     removeEventListener('resize', redimensionner);
     document.getElementById('pause').removeEventListener('click', direPause);
