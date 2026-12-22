@@ -1,1 +1,23 @@
-[]
+{
+  "titre": "Le Monde du Fleuve",
+  "auteur": "Philip José Farmer",
+  "chapitres": [{ "titre": "Chapitre 1", "pages": ["p007", "p008", "p009"] }],
+  "couverture": {
+    "id": "couverture",
+    "plateau": "nef",
+    "format": 1.8,
+    "duree": 24,
+    "boucle": "cycle",
+    "pose": 0,
+    "camera": {
+      "focale": 40,
+      "de": [0.62, 0.15, 2.3],
+      "vers": [0.72, 0.1, 0],
+      "jusqua": { "de": [0.42, -0.1, 2.3], "vers": [0.74, 0.05, 0] },
+      "duree": 24
+    },
+    "ambiance": { "base": "blanc", "vignette": 0.1, "hachures": 0.7 },
+    "jeu": { "foule": false, "tiges": "seule", "poussiere": true },
+    "alt": "Une seule tige rouge traverse le vide de haut en bas."
+  }
+}

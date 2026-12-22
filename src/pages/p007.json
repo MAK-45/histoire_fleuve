@@ -1,0 +1,915 @@
+{
+  "id": "p007",
+  "numero": 7,
+  "bandes": [
+    ["p007-01"],
+    ["p007-02", "p007-03"],
+    ["p007-04", "p007-05"],
+    ["p007-06", "p007-07"],
+    ["p007-08"],
+    ["p007-09", "p007-10"],
+    ["p007-11"],
+    ["p007-12", "p007-13", "p007-14"],
+    ["p007-15"],
+    ["p007-16", "p007-17"],
+    ["p007-18", "p007-19"],
+    ["p007-20", "p007-21"],
+    ["p007-22", "p007-23"],
+    ["p007-24", "p007-25", "p007-26"],
+    ["p007-27", "p007-28"],
+    ["p007-29"]
+  ],
+  "plans": [
+    {
+      "id": "p007-01",
+      "plateau": "chambre",
+      "format": 2.6,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 30,
+        "de": [1.35, 1.65, 2.75],
+        "vers": [-1.05, 1.0, 0],
+        "jusqua": {
+          "de": [0.35, 1.4, 2.05],
+          "vers": [-1.45, 1.05, 0]
+        },
+        "duree": 24
+      },
+      "ambiance": {
+        "base": "nuit"
+      },
+      "jeu": {},
+      "alt": "Une chambre éclairée par une lampe à pétrole. Assise sur le lit, une femme serre contre elle son mari mourant."
+    },
+    {
+      "id": "p007-02",
+      "plateau": "chambre",
+      "format": 1.3,
+      "duree": 7,
+      "boucle": "reprise",
+      "pose": 2.5,
+      "camera": {
+        "focale": 60,
+        "de": [-0.45, 1.42, 1.45],
+        "vers": {
+          "ancre": "heros.tete",
+          "plus": [0.04, 0.14, -0.05]
+        }
+      },
+      "ambiance": {
+        "base": "nuit"
+      },
+      "jeu": {
+        "couple": {
+          "crispation": {
+            "de": 0,
+            "a": 1,
+            "temps": [0.2, 1.0]
+          },
+          "lui": {
+            "expression": "cri",
+            "paupieres": 1.3
+          },
+          "elle": {
+            "expression": "tristesse",
+            "paupieres": 0.9
+          }
+        }
+      },
+      "alt": "Gros plan : le mourant, yeux écarquillés, crie. Sa femme le retient.",
+      "bulle": {
+        "x": 52,
+        "y": 5,
+        "largeur": 44,
+        "pointe": "bas-gauche"
+      }
+    },
+    {
+      "id": "p007-03",
+      "plateau": "chambre",
+      "format": 0.8,
+      "duree": 9,
+      "boucle": "reprise",
+      "pose": 4.5,
+      "camera": {
+        "focale": 28,
+        "de": [-0.35, 1.55, 2.3],
+        "vers": [2.05, 0.85, 0.05]
+      },
+      "ambiance": {
+        "base": "desert",
+        "hachures": 1
+      },
+      "jeu": {
+        "couple": false,
+        "porte": {
+          "de": 0,
+          "a": 0.6,
+          "temps": [0.8, 3.6]
+        },
+        "poussiere": true
+      },
+      "alt": "Une porte s'entrebâille ; une lame de lumière orange coupe le plancher."
+    },
+    {
+      "id": "p007-04",
+      "plateau": "chambre",
+      "format": 1.35,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 22,
+        "de": [1.2, 0.5, 0.1],
+        "vers": [6.5, 3.2, -0.1]
+      },
+      "ambiance": {
+        "base": "desert"
+      },
+      "jeu": {
+        "couple": false,
+        "porte": 1.75,
+        "dromadaire": {
+          "en": [8.0, 0, -1.95],
+          "taille": 2.25
+        },
+        "vent": 0.8
+      },
+      "alt": "Par la porte ouverte, en contre-plongée, un dromadaire noir géant se dresse contre un soleil énorme."
+    },
+    {
+      "id": "p007-05",
+      "plateau": "chambre",
+      "format": 1.0,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 75,
+        "de": [7.0, 1.9, 3.2],
+        "vers": {
+          "ancre": "dromadaire.grelots",
+          "plus": [0.2, -0.1, 0.05]
+        }
+      },
+      "ambiance": {
+        "base": "desert"
+      },
+      "jeu": {
+        "couple": false,
+        "porte": 1.75,
+        "dromadaire": {},
+        "vent": 1
+      },
+      "alt": "Gros plan sur les grelots du harnais, secoués par le vent chargé de sable."
+    },
+    {
+      "id": "p007-06",
+      "plateau": "chambre",
+      "format": 1.0,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 40,
+        "de": [0.0, 1.5, 0.35],
+        "vers": [2.7, 1.6, -0.02]
+      },
+      "ambiance": {
+        "base": "desert"
+      },
+      "jeu": {
+        "couple": false,
+        "porte": 1.9,
+        "mort": {
+          "en": [3.55, -8.25, 0.0],
+          "taille": 11
+        },
+        "lumiere": {
+          "ciel": 3.4,
+          "lampe": 14
+        }
+      },
+      "alt": "Un visage d'ombre, colossal, coiffé d'un turban, bouche tout le passage. Ses yeux d'ambre luisent."
+    },
+    {
+      "id": "p007-07",
+      "plateau": "chambre",
+      "format": 1.35,
+      "duree": 9,
+      "boucle": "reprise",
+      "pose": 6,
+      "camera": {
+        "focale": 22,
+        "de": [-1.0, 0.6, 1.75],
+        "vers": [1.75, 2.05, -0.15]
+      },
+      "ambiance": {
+        "base": "desert"
+      },
+      "jeu": {
+        "couple": false,
+        "porte": 1.9,
+        "mort": {
+          "en": {
+            "de": [3.3, 0, 0],
+            "a": [1.5, 0, 0],
+            "temps": [0, 6.5]
+          },
+          "taille": 3.1,
+          "leve": true
+        },
+        "vent": 0.4
+      },
+      "alt": "La figure au turban est entrée. Un nuage la porte ; elle lève une lame courbe démesurée."
+    },
+    {
+      "id": "p007-08",
+      "plateau": "chambre",
+      "format": 2.6,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 22,
+        "de": [1.0, 1.05, 3.05],
+        "vers": [0.18, 1.42, -0.4],
+        "jusqua": {
+          "de": [0.7, 1.0, 2.75],
+          "vers": [0.25, 1.45, -0.4]
+        },
+        "duree": 22
+      },
+      "ambiance": {
+        "base": "desert",
+        "hachures": 1
+      },
+      "jeu": {
+        "porte": 1.9,
+        "mort": {
+          "en": [1.2, 0, -0.3],
+          "taille": 2.65,
+          "leve": true
+        },
+        "couple": {
+          "crispation": 0.6,
+          "lui": {
+            "expression": "peur",
+            "paupieres": 1.3
+          },
+          "elle": {
+            "expression": "tristesse",
+            "paupieres": 0.2
+          }
+        }
+      },
+      "alt": "La Mort se dresse au pied du lit, portée par son nuage, le cimeterre levé. Le mourant tend un bras vers elle dans l’étreinte de sa femme ; par la porte ouverte, le désert rougeoie."
+    },
+    {
+      "id": "p007-09",
+      "plateau": "nef",
+      "format": 1.5,
+      "duree": 8,
+      "boucle": "reprise",
+      "pose": 3,
+      "teinteFondu": "#050507",
+      "camera": {
+        "focale": 40,
+        "de": [0.3, 0.9, 2.6],
+        "vers": [0.2, 0, 0]
+      },
+      "ambiance": {
+        "base": "noir"
+      },
+      "jeu": {
+        "heros": {
+          "variante": "agonisant-1890",
+          "attitude": "dormeur",
+          "paupieres": 0,
+          "action": "flotte",
+          "roulis": 0
+        },
+        "foule": false,
+        "tiges": false,
+        "coeur": {
+          "rayon": 0.8,
+          "rythme": 46,
+          "force": [0.9, 0.0]
+        },
+        "lumiere": {
+          "ciel": 0.12,
+          "cle": 0.5,
+          "teinte": "#7f88b0",
+          "position": [-3, 5, -2]
+        }
+      },
+      "alt": "Un corps étendu, à peine visible dans le noir. Une dernière onde rouge s'éteint sur son cœur."
+    },
+    {
+      "id": "p007-10",
+      "plateau": "libre",
+      "format": 1.5,
+      "duree": 8,
+      "boucle": "reprise",
+      "pose": 2.9,
+      "raccord": 0.05,
+      "teinteFondu": "#050507",
+      "camera": {
+        "focale": 35,
+        "de": [0, 0, 4],
+        "vers": [0, 0, 0]
+      },
+      "ambiance": {
+        "base": "noir",
+        "vignette": 0.2
+      },
+      "jeu": {
+        "decor": [
+          {
+            "asset": "halo",
+            "options": {
+              "couleur": "#aab4e6",
+              "rayon": 0.5,
+              "force": 0.7
+            },
+            "en": [0, 0, 0],
+            "taille": {
+              "de": 0.17,
+              "a": 0.004,
+              "temps": [0.3, 3.4]
+            }
+          }
+        ]
+      },
+      "alt": "Une dernière étincelle s'amenuise au centre du noir, puis plus rien."
+    },
+    {
+      "id": "p007-11",
+      "plateau": "nef",
+      "format": 3.4,
+      "duree": 7,
+      "boucle": "reprise",
+      "pose": 5,
+      "teinteFondu": "#050507",
+      "camera": {
+        "focale": 165,
+        "de": [0.782, 0.64, 0],
+        "vers": [0.782, 0, 0],
+        "haut": [1, 0, 0],
+        "jusqua": {
+          "focale": 190
+        },
+        "mouvement": "aller"
+      },
+      "ambiance": {
+        "base": "blanc",
+        "jusqua": {
+          "eblouir": 0.12,
+          "vignette": 0.1
+        },
+        "temps": [1.7, 2.6]
+      },
+      "jeu": {
+        "heros": {
+          "action": "ouvre-les-yeux"
+        },
+        "foule": false,
+        "tiges": false
+      },
+      "alt": "Gros plan sur les yeux du héros : les paupières tremblent, puis s'ouvrent en grand dans une lumière blanche."
+    },
+    {
+      "id": "p007-12",
+      "plateau": "nef",
+      "format": 1.05,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 48,
+        "de": [-0.55, 1.45, 1.0],
+        "vers": {
+          "ancre": "heros.coeur",
+          "plus": [0.03, 0, 0]
+        },
+        "haut": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "blanc",
+        "eblouir": 0.1
+      },
+      "jeu": {
+        "heros": {
+          "action": "puissance"
+        },
+        "coeur": {
+          "rayon": 1.0,
+          "rythme": 78
+        },
+        "foule": false,
+        "tiges": false
+      },
+      "alt": "Le torse se cambre, poings serrés ; des ondes rouges partent du cœur à chaque battement."
+    },
+    {
+      "id": "p007-13",
+      "plateau": "nef",
+      "format": 1.9,
+      "duree": 8,
+      "boucle": "reprise",
+      "pose": 1.2,
+      "camera": {
+        "focale": 44,
+        "de": [-0.3, 1.0, -2.0],
+        "vers": [-0.03, 0.02, 0]
+      },
+      "ambiance": {
+        "base": "blanc"
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte",
+          "attitude": "dormeur"
+        },
+        "foule": false,
+        "tiges": false,
+        "douleurs": [
+          {
+            "ancre": "heros.piedD",
+            "rayon": 0.2,
+            "plus": [-0.09, 0.06, 0],
+            "temps": [1.2, 2.4]
+          },
+          {
+            "ancre": "heros.ventre",
+            "rayon": 0.24,
+            "plus": [0.06, 0.08, -0.08],
+            "temps": [2.6, 3.8]
+          },
+          {
+            "ancre": "heros.coeur",
+            "rayon": 0.28,
+            "plus": [0.08, 0.1, 0.04],
+            "temps": [4, 5.4]
+          }
+        ]
+      },
+      "alt": "Le corps flotte ; trois foyers rouges, au pied, au foie et au cœur, s'éteignent l'un après l'autre."
+    },
+    {
+      "id": "p007-14",
+      "plateau": "nef",
+      "format": 0.95,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 100,
+        "de": [0.92, 0.62, 0.66],
+        "vers": {
+          "ancre": "heros.tete",
+          "plus": [0.115, 0.02, 0.045]
+        },
+        "haut": [1, 0.1, 0]
+      },
+      "ambiance": {
+        "base": "blanc"
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte",
+          "attitude": "dormeur",
+          "regard": [0.25, 0]
+        },
+        "tempes": {
+          "rythme": 66
+        },
+        "foule": false,
+        "tiges": false
+      },
+      "alt": "Très gros plan sur la tempe : de fins filets rouges battent au rythme du sang."
+    },
+    {
+      "id": "p007-15",
+      "plateau": "nef",
+      "format": 2.7,
+      "duree": 20,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 45,
+        "de": [-4, 3, 9],
+        "vers": [1.9, -0.5, 0],
+        "jusqua": {
+          "de": [-5.4, 4, 13]
+        },
+        "duree": 24
+      },
+      "ambiance": {
+        "base": "blanc"
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte"
+        },
+        "foule": false,
+        "tiges": false
+      },
+      "alt": "Un homme minuscule, seul, flotte dans une blancheur sans fin."
+    },
+    {
+      "id": "p007-16",
+      "plateau": "nef",
+      "format": 1.25,
+      "duree": 12,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 24,
+        "de": [0.6, 0.3, 0],
+        "vers": [0.9, 5, 0.7],
+        "haut": [1, 0, 0],
+        "vivant": 1.4
+      },
+      "ambiance": {
+        "base": "voile",
+        "flouDes": [0, 0],
+        "eblouir": 0.62
+      },
+      "jeu": {},
+      "alt": "Vision du héros : une lumière vive et diffuse, où des formes floues se devinent à peine."
+    },
+    {
+      "id": "p007-17",
+      "plateau": "nef",
+      "format": 1.5,
+      "duree": 14,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 26,
+        "de": [-0.15, 0.62, 1.25],
+        "vers": [1.1, -0.2, -0.6],
+        "jusqua": {
+          "de": [0.1, 0.5, 1.2]
+        },
+        "duree": 14
+      },
+      "ambiance": {
+        "base": "voile",
+        "eblouir": 0.12
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte",
+          "regard": [-0.4, 0.1]
+        }
+      },
+      "alt": "Par-dessus l'épaule du héros, des masses floues flottent de tous côtés."
+    },
+    {
+      "id": "p007-18",
+      "plateau": "nef",
+      "format": 1.7,
+      "duree": 7,
+      "boucle": "reprise",
+      "pose": 2.5,
+      "camera": {
+        "focale": 32,
+        "de": [-0.6, -1.15, 2.5],
+        "vers": [0.1, 0.12, 0]
+      },
+      "ambiance": {
+        "base": "voile",
+        "eblouir": 0.08
+      },
+      "jeu": {
+        "heros": {
+          "action": "se-redresse"
+        },
+        "foule": {
+          "portee": 16
+        }
+      },
+      "alt": "Vu d'en dessous, le héros tente de s'asseoir et découvre qu'il ne repose sur rien."
+    },
+    {
+      "id": "p007-19",
+      "plateau": "nef",
+      "format": 1.15,
+      "duree": 20,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 36,
+        "de": [-2.1, 1.15, 1.6],
+        "vers": [0.02, 0, 0]
+      },
+      "ambiance": {
+        "base": "voile"
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte",
+          "vitesse": 18
+        },
+        "remous": true,
+        "foule": {
+          "portee": 16
+        }
+      },
+      "alt": "Le corps tourne lentement sur lui-même, entouré de remous épais comme de la mélasse."
+    },
+    {
+      "id": "p007-20",
+      "plateau": "nef",
+      "format": 1.6,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 70,
+        "de": [0.82, 0.5, 0.95],
+        "vers": [0.99, 0.25, 0]
+      },
+      "ambiance": {
+        "base": "voile",
+        "flouDes": [1.1, 1.2]
+      },
+      "jeu": {
+        "heros": {
+          "action": "tend-la-main",
+          "ecart": 0.05,
+          "lutte": 0.15,
+          "geste": "detendue"
+        },
+        "foule": {
+          "portee": 14
+        }
+      },
+      "alt": "Le bout des doigts du héros, tout près d'une tige rouge laquée."
+    },
+    {
+      "id": "p007-21",
+      "plateau": "nef",
+      "format": 0.52,
+      "duree": 16,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 20,
+        "de": [0.62, 0, 1.0],
+        "vers": [1.1, 2.9, 0],
+        "jusqua": {
+          "vers": [1.1, -2.9, 0]
+        },
+        "duree": 18
+      },
+      "ambiance": {
+        "base": "blanc",
+        "brume": [8, 40, 1.1]
+      },
+      "jeu": {
+        "foule": false,
+        "tiges": "seule"
+      },
+      "alt": "La tige rouge file vers le haut puis plonge vers le bas, sans début ni fin.",
+      "pose": 1.5
+    },
+    {
+      "id": "p007-22",
+      "plateau": "nef",
+      "format": 1.55,
+      "duree": 6,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 45,
+        "de": [0.7, 0.5, 1.65],
+        "vers": [0.84, 0.22, 0]
+      },
+      "ambiance": {
+        "base": "voile"
+      },
+      "jeu": {
+        "heros": {
+          "action": "tend-la-main",
+          "ecart": 0.17,
+          "lutte": 0.8,
+          "expression": "effort",
+          "hauteur": 0.44
+        },
+        "force": {
+          "intensite": 1
+        },
+        "foule": {
+          "portee": 14
+        }
+      },
+      "alt": "Il tend la main vers la tige ; des lignes de force bleutées repoussent ses doigts."
+    },
+    {
+      "id": "p007-23",
+      "plateau": "nef",
+      "format": 1.2,
+      "duree": 12,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 45,
+        "de": [0.7, 0.45, -1.6],
+        "vers": [0.83, 0.14, 0]
+      },
+      "ambiance": {
+        "base": "voile"
+      },
+      "jeu": {
+        "heros": {
+          "action": "tend-la-main",
+          "ecart": 0.15,
+          "lutte": 0.1,
+          "roulis": -55,
+          "hauteur": 0.36,
+          "cote": "G"
+        },
+        "mesure": {
+          "longueur": 0.15,
+          "decale": [0, 0.045, 0],
+          "cote": "G"
+        },
+        "force": {
+          "intensite": 0.45,
+          "cote": "G"
+        },
+        "foule": {
+          "portee": 14
+        }
+      },
+      "alt": "Il a pivoté sur le côté : ses doigts restent bloqués à une largeur de main de la tige."
+    },
+    {
+      "id": "p007-24",
+      "plateau": "nef",
+      "format": 0.95,
+      "duree": 6,
+      "boucle": "reprise",
+      "pose": 4,
+      "camera": {
+        "focale": 42,
+        "de": [1.55, 0.75, 0.95],
+        "vers": [0.78, 0.08, 0]
+      },
+      "ambiance": {
+        "base": "voile"
+      },
+      "jeu": {
+        "heros": {
+          "action": "tend-la-main",
+          "ecart": [0.15, 0.13],
+          "lutte": 1.6,
+          "expression": "effort",
+          "roulis": -10,
+          "vitesse": 9
+        },
+        "force": {
+          "intensite": 1.3
+        },
+        "fleches": ["heros"],
+        "foule": {
+          "portee": 14
+        }
+      },
+      "alt": "Muscles tendus, il gagne un centimètre ou deux, et la rotation s'accélère."
+    },
+    {
+      "id": "p007-25",
+      "plateau": "nef",
+      "format": 0.85,
+      "duree": 6,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 70,
+        "de": [0.62, 0.82, 0.75],
+        "vers": {
+          "ancre": "heros.tete",
+          "plus": [0.06, 0.06, 0]
+        },
+        "haut": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "voile"
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte",
+          "expression": "souffle",
+          "paupieres": 1.15
+        },
+        "souffle": {
+          "sens": 1
+        },
+        "foule": {
+          "portee": 12
+        }
+      },
+      "alt": "Bouche grande ouverte, il aspire l'air ; des filets clairs se précipitent vers ses lèvres."
+    },
+    {
+      "id": "p007-26",
+      "plateau": "nef",
+      "format": 1.2,
+      "duree": 12,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 30,
+        "de": [0.9, 1.6, 2.1],
+        "vers": [0.2, 0.1, 0],
+        "vivant": 1
+      },
+      "ambiance": {
+        "base": "voile"
+      },
+      "jeu": {
+        "heros": {
+          "action": "moulinets"
+        },
+        "foule": {
+          "portee": 14
+        }
+      },
+      "alt": "Il agite désespérément les bras sans rien trouver à quoi se raccrocher."
+    },
+    {
+      "id": "p007-27",
+      "plateau": "nef",
+      "format": 1.25,
+      "duree": 24,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 34,
+        "de": [0.35, -1.75, 0.5],
+        "vers": [0.55, 0, 0],
+        "haut": [1, 0, 0],
+        "tour": 48
+      },
+      "ambiance": {
+        "base": "voile"
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte",
+          "roulis": 180,
+          "expression": "peur",
+          "paupieres": 1.2
+        },
+        "foule": {
+          "portee": 16
+        }
+      },
+      "alt": "Son visage est maintenant tourné vers le bas ; l'image bascule lentement, le haut et le bas se confondent."
+    },
+    {
+      "id": "p007-28",
+      "plateau": "nef",
+      "format": 0.95,
+      "duree": 14,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 17,
+        "de": [0.12, 1.45, 0],
+        "vers": [0.12, -10, 0],
+        "haut": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "voile",
+        "carte": true
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte",
+          "regard": [0, 0.1]
+        },
+        "foule": {
+          "portee": 26
+        }
+      },
+      "alt": "Comme une carte à jouer, le haut et le bas de l'image montrent exactement le même spectacle."
+    },
+    {
+      "id": "p007-29",
+      "plateau": "nef",
+      "format": 2.4,
+      "duree": 16,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 40,
+        "de": [-1.5, 1.05, 2.9],
+        "vers": [0.05, 0, 0],
+        "orbite": 16,
+        "duree": 18
+      },
+      "ambiance": {
+        "base": "voile"
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte",
+          "vitesse": 18
+        },
+        "cocon": 1,
+        "foule": {
+          "portee": 20,
+          "vide": 3.3
+        }
+      },
+      "alt": "Le héros flotte dans un cocon d'air à peine visible, seul rempart contre la chute."
+    }
+  ]
+}

@@ -1,0 +1,1436 @@
+{
+  "id": "p008",
+  "numero": 8,
+  "bandes": [
+    ["p008-01", "p008-02", "p008-03"],
+    ["p008-04"],
+    ["p008-05", "p008-06"],
+    ["p008-07"],
+    ["p008-08", "p008-09"],
+    ["p008-10", "p008-11"],
+    ["p008-12", "p008-13", "p008-14"],
+    ["p008-15", "p008-16"],
+    ["p008-17", "p008-18"],
+    ["p008-19", "p008-20"],
+    ["p008-21", "p008-22"],
+    ["p008-23", "p008-24", "p008-25"],
+    ["p008-26", "p008-27"],
+    ["p008-28", "p008-29", "p008-30"],
+    ["p008-31"],
+    ["p008-32", "p008-33", "p008-34"],
+    ["p008-35", "p008-36"],
+    ["p008-37", "p008-38", "p008-39"],
+    ["p008-40"],
+    ["p008-41", "p008-42"],
+    ["p008-43"]
+  ],
+  "plans": [
+    {
+      "id": "p008-01",
+      "plateau": "nef",
+      "format": 1.5,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 30,
+        "de": [0.92, 1.0, 0.95],
+        "vers": [0.3, -1.2, -0.05]
+      },
+      "ambiance": {
+        "base": "leger"
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte",
+          "roulis": -165,
+          "regard": [0, -0.1]
+        },
+        "acteurs": {
+          "dormeuse-pale": {
+            "roulis": 4
+          }
+        },
+        "foule": {
+          "portee": 18,
+          "vide": 1.2
+        }
+      },
+      "alt": "Sous le héros, une dormeuse au teint de porcelaine flotte à l'horizontale."
+    },
+    {
+      "id": "p008-02",
+      "plateau": "nef",
+      "format": 1.05,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 75,
+        "de": [0.72, -0.95, 0.32],
+        "vers": {
+          "ancre": "dormeuse-pale.tete",
+          "plus": [0.06, 0.02, 0]
+        },
+        "haut": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "leger"
+      },
+      "jeu": {
+        "acteurs": {
+          "dormeuse-pale": {
+            "roulis": 8
+          }
+        },
+        "foule": {
+          "portee": 16
+        }
+      },
+      "alt": "Le visage de la dormeuse, entièrement lisse, les yeux clos."
+    },
+    {
+      "id": "p008-03",
+      "plateau": "nef",
+      "format": 1.35,
+      "duree": 9.3,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 60,
+        "de": [0.75, -1.35, 1.45],
+        "vers": [0.52, -1.98, 0]
+      },
+      "ambiance": {
+        "base": "leger"
+      },
+      "jeu": {
+        "acteurs": {
+          "dormeuse-pale": {
+            "roulis": 10,
+            "respire": 2.2
+          }
+        },
+        "souffle": {
+          "acteur": "dormeuse-pale",
+          "sens": -1,
+          "portee": 0.3,
+          "force": 0.5,
+          "rythme": 4.65
+        },
+        "foule": {
+          "portee": 14
+        }
+      },
+      "alt": "Sa poitrine se soulève et retombe doucement ; un souffle léger sort de ses lèvres."
+    },
+    {
+      "id": "p008-04",
+      "plateau": "nef",
+      "format": 3.1,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 50,
+        "de": [-0.02, -0.05, 0.75],
+        "vers": [-0.02, -2, 0.02]
+      },
+      "ambiance": {
+        "base": "leger"
+      },
+      "jeu": {
+        "acteurs": {
+          "dormeuse-pale": {
+            "roulis": 4
+          }
+        },
+        "foule": {
+          "portee": 14
+        }
+      },
+      "alt": "Vue de dessus, elle est étendue au garde-à-vous, parfaitement immobile."
+    },
+    {
+      "id": "p008-05",
+      "plateau": "nef",
+      "format": 1.25,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 38,
+        "de": [-2.0, -1.0, 1.35],
+        "vers": [0, -2, 0]
+      },
+      "ambiance": {
+        "base": "leger"
+      },
+      "jeu": {
+        "acteurs": {
+          "dormeuse-pale": {
+            "roulis": 0,
+            "vitesse": 36
+          }
+        },
+        "fleches": ["dormeuse-pale"],
+        "foule": {
+          "portee": 14,
+          "vide": 2.4
+        }
+      },
+      "alt": "Des flèches de rotation l'entourent : elle tourne lentement sur elle-même."
+    },
+    {
+      "id": "p008-06",
+      "plateau": "nef",
+      "format": 1.25,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 38,
+        "de": [-2.0, 1.0, 1.35],
+        "vers": [0, 0, 0]
+      },
+      "ambiance": {
+        "base": "leger"
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte",
+          "attitude": "dormeur",
+          "vitesse": 36
+        },
+        "fleches": ["heros"],
+        "foule": {
+          "portee": 14,
+          "vide": 2.4
+        }
+      },
+      "alt": "Même cadrage sur le héros : il tourne exactement de la même façon."
+    },
+    {
+      "id": "p008-07",
+      "plateau": "nef",
+      "format": 2.5,
+      "duree": 20,
+      "boucle": "cycle",
+      "pose": 4.2,
+      "camera": {
+        "focale": 20,
+        "de": [0.1, 0, 0],
+        "vers": [0.1, 3, 0],
+        "haut": [1, 0, 0],
+        "panorama": 20,
+        "axe": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "leger"
+      },
+      "jeu": {
+        "foule": {
+          "portee": 22
+        }
+      },
+      "alt": "Emporté par sa rotation, le regard du héros balaie des rangées entières de corps endormis."
+    },
+    {
+      "id": "p008-08",
+      "plateau": "nef",
+      "format": 1.7,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 27,
+        "de": [0.2, 0.95, -2.0],
+        "vers": [0.08, -2.0, -2.0],
+        "haut": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "leger"
+      },
+      "jeu": {
+        "acteurs": {
+          "dormeur-anonyme": {
+            "variante": "femme-1",
+            "cellule": [0, -1, 0],
+            "roulis": -14
+          },
+          "enfant-dormeur": {
+            "cellule": [0, -1, -1],
+            "roulis": 0
+          },
+          "dormeur-anonyme+2": {
+            "id": "dormeur-anonyme",
+            "variante": "homme-2",
+            "cellule": [0, -1, -2],
+            "roulis": 14
+          }
+        },
+        "foule": {
+          "portee": 14,
+          "sans": [
+            [0, 0, -1],
+            [0, 0, -2]
+          ]
+        }
+      },
+      "alt": "Côte à côte dans les rangs : une femme, un enfant, un homme."
+    },
+    {
+      "id": "p008-09",
+      "plateau": "nef",
+      "format": 1.0,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 55,
+        "de": [0.55, 3.35, -1.15],
+        "vers": {
+          "ancre": "dormeur-noir.tete",
+          "plus": [-0.12, 0, 0]
+        },
+        "haut": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "leger"
+      },
+      "jeu": {
+        "acteurs": {
+          "dormeur-noir": {
+            "roulis": 4
+          }
+        },
+        "foule": {
+          "portee": 14
+        }
+      },
+      "alt": "Un homme noir, le crâne lisse, endormi non loin du héros."
+    },
+    {
+      "id": "p008-10",
+      "plateau": "nef",
+      "format": 1.15,
+      "duree": 8,
+      "boucle": "reprise",
+      "pose": 5,
+      "camera": {
+        "focale": 45,
+        "de": [0.1, 1.1, 1.25],
+        "vers": [0.42, 0.06, 0],
+        "haut": [0.75, 0.65, 0]
+      },
+      "ambiance": {
+        "base": "leger"
+      },
+      "jeu": {
+        "heros": {
+          "action": "se-regarde"
+        },
+        "foule": {
+          "portee": 14,
+          "vide": 2.4
+        }
+      },
+      "alt": "Il penche la tête et regarde son propre corps."
+    },
+    {
+      "id": "p008-11",
+      "plateau": "nef",
+      "format": 1.3,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 22,
+        "de": [0.7, 0.32, 0],
+        "vers": [-0.75, -0.12, 0],
+        "vivant": 0.6,
+        "proche": 0.03
+      },
+      "ambiance": {
+        "base": "leger"
+      },
+      "jeu": {
+        "heros": {
+          "action": "se-regarde",
+          "deja": true,
+          "sansTete": true
+        },
+        "foule": {
+          "portee": 16
+        }
+      },
+      "alt": "Vision du héros : son propre corps, lisse, s'étend devant lui."
+    },
+    {
+      "id": "p008-12",
+      "plateau": "nef",
+      "format": 1.5,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 52,
+        "de": [-0.1, 0.95, 1.15],
+        "vers": [0.06, 0.03, 0]
+      },
+      "ambiance": {
+        "base": "leger"
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte",
+          "attitude": "detente",
+          "roulis": 8
+        },
+        "lumiere": {
+          "ciel": 1.5,
+          "cle": 2.2,
+          "position": [5, 2.2, -1.2]
+        },
+        "foule": {
+          "portee": 14
+        }
+      },
+      "alt": "Lumière rasante sur le ventre et les cuisses : les muscles sont saillants comme dans sa jeunesse."
+    },
+    {
+      "id": "p008-13",
+      "plateau": "nef",
+      "format": 1.05,
+      "duree": 7,
+      "boucle": "reprise",
+      "pose": 3,
+      "camera": {
+        "focale": 38,
+        "de": [0.78, 0.03, 0.02],
+        "vers": {
+          "ancre": "heros.mainG",
+          "plus": [0.075, 0, 0]
+        },
+        "haut": [1, 0, 0],
+        "proche": 0.03
+      },
+      "ambiance": {
+        "base": "leger"
+      },
+      "jeu": {
+        "heros": {
+          "action": "leve-la-main",
+          "cote": "G",
+          "sansTete": true,
+          "mue": {
+            "temps": [1.4, 4.6]
+          }
+        },
+        "foule": {
+          "portee": 14
+        }
+      },
+      "alt": "Devant ses yeux, la main noueuse et veinée du vieil homme redevient lisse et jeune."
+    },
+    {
+      "id": "p008-14",
+      "plateau": "nef",
+      "format": 0.62,
+      "duree": 8.5,
+      "boucle": "reprise",
+      "pose": 4,
+      "camera": {
+        "focale": 40,
+        "de": [0, 3.05, 0.55],
+        "vers": [0.0, 0, 0],
+        "haut": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "leger"
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte",
+          "attitude": "flottant",
+          "paupieres": 0.9,
+          "mue": {
+            "temps": [1.6, 6.4],
+            "hauteur": 1
+          }
+        },
+        "foule": {
+          "portee": 14,
+          "vide": 3
+        }
+      },
+      "alt": "Des pieds à la tête, le corps du vieux malade se défait et laisse place à un corps jeune."
+    },
+    {
+      "id": "p008-15",
+      "plateau": "nef",
+      "format": 0.95,
+      "duree": 7.5,
+      "boucle": "reprise",
+      "pose": 2.4,
+      "camera": {
+        "focale": 50,
+        "de": [0.1, 1.35, 0.6],
+        "vers": [0.32, 0, 0.02],
+        "haut": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "leger"
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte",
+          "attitude": "flottant",
+          "cicatrices": [1.2, 6]
+        },
+        "foule": {
+          "portee": 14,
+          "vide": 2.4
+        }
+      },
+      "alt": "Une centaine de cicatrices s'effacent une à une de son corps."
+    },
+    {
+      "id": "p008-16",
+      "plateau": "nef",
+      "format": 2.6,
+      "duree": 26,
+      "boucle": "cycle",
+      "pose": 2.4,
+      "camera": {
+        "focale": 32,
+        "de": [1.55, 0.72, 3.0],
+        "vers": [0.2, -0.1, 0.4],
+        "jusqua": {
+          "de": [1.55, 0.72, -3.4],
+          "vers": [0.2, -0.1, -6.0]
+        },
+        "duree": 26
+      },
+      "ambiance": {
+        "base": "leger"
+      },
+      "jeu": {
+        "acteurs": {
+          "dormeur-nordique": {},
+          "voisin-toscan": {},
+          "voisine-asiatique": {},
+          "dormeuse-pale": {}
+        },
+        "foule": {
+          "portee": 22,
+          "vide": 1.0,
+          "degage": 0
+        }
+      },
+      "alt": "La caméra longe les rangs de dormeurs : aucun vieillard parmi eux."
+    },
+    {
+      "id": "p008-17",
+      "plateau": "nef",
+      "format": 2.35,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 45,
+        "de": [0.7, 2.0, -0.6],
+        "vers": [0.7, 0, -0.6],
+        "haut": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "portrait"
+      },
+      "jeu": {
+        "acteurs": {
+          "dormeur-anonyme": {
+            "variante": "femme-2",
+            "cellule": [0, 0, 0],
+            "decale": [0, 0, 0.52],
+            "roulis": -6
+          },
+          "dormeur-anonyme+2": {
+            "id": "dormeur-anonyme",
+            "variante": "homme-1",
+            "cellule": [0, 0, 0],
+            "decale": [-0.05, 0, -0.02],
+            "roulis": 4
+          },
+          "dormeur-anonyme+3": {
+            "id": "dormeur-anonyme",
+            "variante": "femme-1",
+            "cellule": [0, 0, 0],
+            "decale": [0.03, 0, -0.58],
+            "roulis": -3
+          },
+          "dormeur-anonyme+4": {
+            "id": "dormeur-anonyme",
+            "variante": "homme-2",
+            "cellule": [0, 0, 0],
+            "decale": [-0.02, 0, -1.14],
+            "roulis": 5
+          },
+          "dormeur-noir": {
+            "cellule": [0, 0, 0],
+            "decale": [-0.04, 0, -1.72],
+            "roulis": -4
+          }
+        },
+        "foule": {
+          "portee": 16,
+          "sans": [
+            [0, 0, -1],
+            [0, 0, 1],
+            [0, 1, 0],
+            [0, 1, -1],
+            [0, 1, 1]
+          ]
+        }
+      },
+      "alt": "Cinq visages alignés, sans cheveux ni sourcils : jeunes, et pourtant sans âge."
+    },
+    {
+      "id": "p008-18",
+      "plateau": "libre",
+      "format": 0.8,
+      "duree": 12,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 60,
+        "de": [0.62, 1.42, 2.35],
+        "vers": [0.0, 1.42, 0],
+        "jusqua": {
+          "de": [-0.1, 1.36, 2.2],
+          "vers": [0, 1.44, 0]
+        },
+        "duree": 22
+      },
+      "ambiance": {
+        "base": "sepia"
+      },
+      "jeu": {
+        "acteurs": {
+          "heros": {
+            "variante": "souvenir-1890",
+            "cap": 30,
+            "attitude": "fier",
+            "expression": "resolu",
+            "paupieres": 0.68,
+            "regard": [-0.35, -0.05]
+          }
+        },
+        "lumiere": {
+          "ciel": 1.7,
+          "cle": 1.9,
+          "position": [-3, 4, 3]
+        }
+      },
+      "alt": "Souvenir couleur sépia : le même homme, plus jeune, en redingote, bras croisés et menton haut."
+    },
+    {
+      "id": "p008-19",
+      "plateau": "nef",
+      "format": 0.9,
+      "duree": 8,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 75,
+        "de": [0.7, 1.0, 0.5],
+        "vers": {
+          "ancre": "heros.tete",
+          "plus": [0.0, 0.03, 0]
+        },
+        "haut": [1, 0, 0],
+        "vivant": 1.2
+      },
+      "ambiance": {
+        "base": "leger"
+      },
+      "jeu": {
+        "heros": {
+          "action": "cri-etouffe"
+        },
+        "foule": {
+          "portee": 14,
+          "vide": 2.4
+        }
+      },
+      "alt": "La main à la gorge, les yeux écarquillés : le cri reste étouffé."
+    },
+    {
+      "id": "p008-20",
+      "plateau": "nef",
+      "format": 2.2,
+      "duree": 6,
+      "boucle": "reprise",
+      "pose": 4.4,
+      "camera": {
+        "focale": 24,
+        "de": [0.1, -0.42, 1.45],
+        "vers": [0.36, 0.55, -0.4]
+      },
+      "ambiance": {
+        "base": "leger",
+        "haut": "#8f93a8",
+        "milieu": "#d7d9e2",
+        "bas": "#a9adbd",
+        "vignette": 0.3
+      },
+      "jeu": {
+        "heros": {
+          "action": "stupeur"
+        },
+        "ombre": {
+          "de": [-2.2, 4.6, -4.4],
+          "a": [0.42, 1.0, -0.62],
+          "vers": [0.62, -0.15, 0.6],
+          "temps": [0.3, 5.0],
+          "taille": 0.95
+        },
+        "foule": {
+          "portee": 18,
+          "degage": 0.7
+        },
+        "lumiere": {
+          "ciel": 1.7,
+          "cle": 0.5,
+          "teinte": "#d9dcf0"
+        }
+      },
+      "alt": "Une ombre immense aux serres ouvertes fond sur lui : la terreur."
+    },
+    {
+      "id": "p008-21",
+      "plateau": "nef",
+      "format": 1.15,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 70,
+        "de": [0.78, 1.15, 0.02],
+        "vers": {
+          "ancre": "heros.tete",
+          "plus": [0.05, 0.04, 0]
+        },
+        "haut": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "leger"
+      },
+      "jeu": {
+        "heros": {
+          "action": "stupeur"
+        },
+        "foule": {
+          "portee": 14
+        }
+      },
+      "alt": "Visage figé, bouche entrouverte : il n'en revient pas de vivre."
+    },
+    {
+      "id": "p008-22",
+      "plateau": "nef",
+      "format": 1.45,
+      "duree": 14,
+      "boucle": "cycle",
+      "pose": 5,
+      "camera": {
+        "focale": 52,
+        "de": [-1.9, 2.5, 5.0],
+        "vers": [0.05, 0, 0],
+        "roulis": 30,
+        "jusqua": {
+          "focale": 19,
+          "de": [-0.72, 0.94, 1.88],
+          "roulis": 36
+        },
+        "duree": 14
+      },
+      "ambiance": {
+        "base": "leger"
+      },
+      "jeu": {
+        "heros": {
+          "action": "stupeur"
+        },
+        "foule": {
+          "portee": 26,
+          "degage": 0.75
+        }
+      },
+      "alt": "L'image bascule et l'espace s'étire autour de lui : ses sens sont paralysés."
+    },
+    {
+      "id": "p008-23",
+      "plateau": "nef",
+      "format": 1.35,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 24,
+        "de": [-1.0, 0.95, 2.9],
+        "vers": [0.3, 0.35, -2],
+        "vivant": 0.5
+      },
+      "ambiance": {
+        "base": "leger",
+        "autour": false,
+        "brume": [4, 13, 1.3],
+        "flou": 0.75,
+        "flouDes": [1.3, 0.5]
+      },
+      "jeu": {
+        "vitre": {},
+        "foule": {
+          "portee": 18,
+          "vide": 1.8
+        }
+      },
+      "alt": "Le monde vu à travers une épaisse fenêtre dépolie : rien que des masses floues."
+    },
+    {
+      "id": "p008-24",
+      "plateau": "nef",
+      "format": 0.95,
+      "duree": 5,
+      "boucle": "reprise",
+      "pose": 3,
+      "camera": {
+        "focale": 24,
+        "de": [-1.0, 0.95, 2.9],
+        "vers": [0.3, 0.35, -2],
+        "vivant": 0.5
+      },
+      "ambiance": {
+        "base": "leger",
+        "autour": false,
+        "brume": [4, 13, 1.3],
+        "flou": 0.75,
+        "flouDes": [1.3, 0.5]
+      },
+      "jeu": {
+        "vitre": {
+          "fissure": [1.0, 1.7]
+        },
+        "foule": {
+          "portee": 18,
+          "vide": 1.8
+        }
+      },
+      "alt": "La vitre se fend d'un coup, en étoile."
+    },
+    {
+      "id": "p008-25",
+      "plateau": "nef",
+      "format": 1.35,
+      "duree": 6.5,
+      "boucle": "reprise",
+      "pose": 2.4,
+      "camera": {
+        "focale": 24,
+        "de": [-1.0, 0.95, 2.9],
+        "vers": [0.3, 0.35, -2],
+        "vivant": 0.5
+      },
+      "ambiance": {
+        "base": "leger",
+        "autour": false,
+        "brume": [4, 13, 1.3],
+        "flou": 0.75,
+        "flouDes": [1.3, 0.5],
+        "jusqua": {
+          "flou": 0,
+          "brume": [5, 24, 1.4]
+        },
+        "temps": [1.2, 4.2]
+      },
+      "jeu": {
+        "vitre": {
+          "envol": [0.8, 5.2],
+          "ouverture": [1.0, 4.0]
+        },
+        "foule": {
+          "portee": 18,
+          "vide": 1.8
+        }
+      },
+      "alt": "Les battants s'ouvrent, la vitre vole en éclats et la vue s'éclaircit."
+    },
+    {
+      "id": "p008-26",
+      "plateau": "nef",
+      "format": 2.3,
+      "duree": 9,
+      "boucle": "reprise",
+      "pose": 6,
+      "camera": {
+        "focale": 26,
+        "de": [2.6, 1.0, 6.4],
+        "vers": [-3.2, -0.4, -6],
+        "orbite": 10,
+        "duree": 18
+      },
+      "ambiance": {
+        "base": "leger",
+        "flou": 0.7,
+        "jusqua": {
+          "flou": 0,
+          "haut": "#d9dcdc",
+          "milieu": "#eceeec",
+          "bas": "#cfd3d4",
+          "brume": [6, 30, 1.4]
+        },
+        "temps": [0.4, 3.4]
+      },
+      "jeu": {
+        "foule": {
+          "portee": 40,
+          "vide": 1.4
+        }
+      },
+      "alt": "Les formes se précisent : des rangs de corps et des tiges rouges se dessinent jusqu'au loin."
+    },
+    {
+      "id": "p008-27",
+      "plateau": "nef",
+      "format": 1.5,
+      "duree": 30,
+      "boucle": "cycle",
+      "pose": 2,
+      "camera": {
+        "focale": 24,
+        "de": [-2.1, 1.55, 3.1],
+        "vers": [0.9, -0.35, -1.6],
+        "jusqua": {
+          "de": [-3.4, 2.6, 5.0]
+        },
+        "duree": 30
+      },
+      "ambiance": {
+        "base": "net"
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte",
+          "expression": "peur",
+          "paupieres": 1.1,
+          "roulis": 25
+        },
+        "foule": {
+          "portee": 46,
+          "vide": 1.6
+        }
+      },
+      "alt": "À perte de vue, des milliers de corps flottent en rangs réguliers entre des tiges rouges ; le héros est parmi eux."
+    },
+    {
+      "id": "p008-28",
+      "plateau": "nef",
+      "format": 1.9,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 75,
+        "de": [0, 0.35, 4.8],
+        "vers": [0, 0, 0]
+      },
+      "ambiance": {
+        "base": "net"
+      },
+      "jeu": {
+        "acteurs": {
+          "dormeur-anonyme": {
+            "variante": "homme-2",
+            "cellule": [0, 0, 0]
+          }
+        },
+        "cotes": [
+          {
+            "de": [0.9, 0.0, 0.03],
+            "a": [1.079, 0, 0.03]
+          },
+          {
+            "de": [-1.079, 0.0, 0.03],
+            "a": [-0.9, 0, 0.03]
+          }
+        ],
+        "foule": {
+          "portee": 30,
+          "vide": 5.6
+        }
+      },
+      "alt": "Un dormeur de profil : vingt centimètres séparent sa tête et ses pieds des tiges rouges."
+    },
+    {
+      "id": "p008-29",
+      "plateau": "nef",
+      "format": 0.8,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 33,
+        "de": [0, 0.0, 7.3],
+        "vers": [0, 0, 0]
+      },
+      "ambiance": {
+        "base": "net",
+        "brume": [7.6, 9, 1.2]
+      },
+      "jeu": {
+        "cotes": [
+          {
+            "de": [0.45, -1.8, 0.35],
+            "a": [0.45, -0.2, 0.35],
+            "epaisseur": 0.011
+          },
+          {
+            "de": [0.45, 0.2, 0.35],
+            "a": [0.45, 1.8, 0.35],
+            "epaisseur": 0.011
+          }
+        ],
+        "foule": {
+          "portee": 26,
+          "vide": 6.4
+        }
+      },
+      "alt": "Des corps superposés, séparés de deux mètres exactement."
+    },
+    {
+      "id": "p008-30",
+      "plateau": "nef",
+      "format": 0.55,
+      "duree": 8,
+      "boucle": "reprise",
+      "pose": 3,
+      "camera": {
+        "focale": 17,
+        "de": [0.45, 0.9, 0.95],
+        "vers": [0.8, -6, 1.0],
+        "haut": [1, 0, 0],
+        "jusqua": {
+          "de": [0.45, -1.1, 0.95],
+          "vers": [0.8, -8, 1.0]
+        },
+        "mouvement": "aller",
+        "duree": 8
+      },
+      "ambiance": {
+        "base": "net"
+      },
+      "jeu": {
+        "foule": {
+          "portee": 46,
+          "vide": 1.2
+        }
+      },
+      "alt": "En regardant vers le bas, les tiges se perdent dans un abîme sans fond."
+    },
+    {
+      "id": "p008-31",
+      "plateau": "nef",
+      "format": 2.7,
+      "duree": 26,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 44,
+        "de": [0, 1.0, 8.6],
+        "vers": [0, 1.0, -30],
+        "jusqua": {
+          "de": [0, 1.0, 5.4]
+        },
+        "duree": 26
+      },
+      "ambiance": {
+        "base": "net",
+        "brume": [5, 20, 1.3]
+      },
+      "jeu": {
+        "foule": {
+          "portee": 46,
+          "vide": 1.6
+        }
+      },
+      "alt": "Au bout des allées, tout se fond dans un vide gris : ni terre, ni ciel, ni horizon."
+    },
+    {
+      "id": "p008-32",
+      "plateau": "nef",
+      "format": 0.95,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 75,
+        "de": [0.5, 0.05, 3.6],
+        "vers": {
+          "ancre": "voisin-toscan.tete",
+          "plus": [-0.05, 0, 0]
+        },
+        "haut": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "portrait"
+      },
+      "jeu": {
+        "acteurs": {
+          "voisin-toscan": {
+            "roulis": 0
+          }
+        },
+        "foule": {
+          "portee": 24,
+          "sans": [
+            [0, 0, -1],
+            [0, 0, -2],
+            [0, 0, -3],
+            [0, 1, 0],
+            [0, -1, 0]
+          ]
+        }
+      },
+      "alt": "Le voisin au teint mat, de profil : nez aquilin et menton marqué."
+    },
+    {
+      "id": "p008-33",
+      "plateau": "nef",
+      "format": 0.95,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 75,
+        "de": [0.62, 1.45, -1.35],
+        "vers": {
+          "ancre": "voisine-asiatique.tete",
+          "plus": [-0.03, 0, 0]
+        },
+        "haut": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "portrait"
+      },
+      "jeu": {
+        "acteurs": {
+          "voisine-asiatique": {
+            "roulis": 6
+          }
+        },
+        "foule": {
+          "portee": 24
+        }
+      },
+      "alt": "La voisine asiatique, endormie, de trois quarts."
+    },
+    {
+      "id": "p008-34",
+      "plateau": "nef",
+      "format": 1.1,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 26,
+        "de": [-0.5, 3.4, -3.0],
+        "vers": [0.06, 0.0, -3.0],
+        "haut": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "portrait"
+      },
+      "jeu": {
+        "acteurs": {
+          "dormeur-nordique": {
+            "roulis": 2
+          },
+          "voisine-asiatique": {
+            "roulis": 8
+          }
+        },
+        "foule": {
+          "portee": 24,
+          "sans": [
+            [0, 1, -1],
+            [0, 1, -2]
+          ]
+        }
+      },
+      "alt": "Le Nordique dépasse sa voisine d'une tête et touche presque les tiges."
+    },
+    {
+      "id": "p008-35",
+      "plateau": "nef",
+      "format": 2.2,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 36,
+        "de": [-0.2, 1.15, -1.9],
+        "vers": [0, -0.05, -4]
+      },
+      "ambiance": {
+        "base": "net"
+      },
+      "jeu": {
+        "acteurs": {
+          "dormeur-nordique": {
+            "roulis": -212,
+            "vitesse": 36
+          }
+        },
+        "fleches": ["dormeur-nordique"],
+        "foule": {
+          "portee": 24
+        }
+      },
+      "alt": "Le Nordique tourne lentement sur lui-même ; à chaque tour, quelque chose d'étrange passe dans l'ombre."
+    },
+    {
+      "id": "p008-36",
+      "plateau": "nef",
+      "format": 1.05,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 60,
+        "de": [-0.15, 1.0, -4.95],
+        "vers": {
+          "ancre": "dormeur-nordique.coudeD",
+          "plus": [-0.12, 0, 0]
+        }
+      },
+      "ambiance": {
+        "base": "net"
+      },
+      "jeu": {
+        "acteurs": {
+          "dormeur-nordique": {
+            "roulis": 12
+          }
+        },
+        "foule": {
+          "portee": 20,
+          "vide": 1.4
+        }
+      },
+      "alt": "Gros plan : sous le coude droit, l'avant-bras est rouge vif, comme laqué."
+    },
+    {
+      "id": "p008-37",
+      "plateau": "nef",
+      "format": 1.1,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 85,
+        "de": [0.4, 4.7, -8.9],
+        "vers": {
+          "ancre": "dormeur-sans-visage.tete",
+          "plus": [-0.06, 0, 0]
+        },
+        "haut": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "portrait"
+      },
+      "jeu": {
+        "acteurs": {
+          "dormeur-sans-visage": {
+            "roulis": 10
+          }
+        },
+        "foule": {
+          "portee": 20
+        }
+      },
+      "alt": "Un homme au visage inachevé, lisse comme une statue ébauchée."
+    },
+    {
+      "id": "p008-38",
+      "plateau": "nef",
+      "format": 1.35,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 70,
+        "de": [-1.0, -0.7, -8.4],
+        "vers": [0.12, -1.95, -12],
+        "vivant": 0.4
+      },
+      "ambiance": {
+        "base": "net",
+        "brume": [2.2, 4.2, 1.2]
+      },
+      "jeu": {
+        "acteurs": {
+          "dormeur-squelette": {
+            "roulis": 10
+          }
+        },
+        "foule": {
+          "portee": 20,
+          "vide": 2.2
+        }
+      },
+      "alt": "Dans la brume, un corps transparent laisse deviner un squelette et des organes de verre."
+    },
+    {
+      "id": "p008-39",
+      "plateau": "nef",
+      "format": 0.95,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 50,
+        "de": [0.25, 1.5, 0.55],
+        "vers": [0.5, 0.03, 0],
+        "haut": [1, 0, 0],
+        "vivant": 2
+      },
+      "ambiance": {
+        "base": "portrait"
+      },
+      "jeu": {
+        "heros": {
+          "action": "main-au-coeur",
+          "regard": [0.35, 0]
+        },
+        "coeur": {
+          "rayon": 0.75,
+          "rythme": 150
+        },
+        "foule": {
+          "portee": 20
+        }
+      },
+      "alt": "Son cœur bondit dans sa poitrine : des ondes rouges se bousculent."
+    },
+    {
+      "id": "p008-40",
+      "plateau": "nef",
+      "format": 2.5,
+      "duree": 30,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 19,
+        "de": [0, -1.0, 9.4],
+        "vers": [0, 0.55, -6],
+        "jusqua": {
+          "de": [0, -1.0, 7.4]
+        },
+        "duree": 30
+      },
+      "ambiance": {
+        "base": "net",
+        "haut": "#9aa0a6",
+        "milieu": "#dfe2e2",
+        "bas": "#a9aeb3",
+        "vignette": 0.36,
+        "brume": [7, 26, 1.3]
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte"
+        },
+        "foule": {
+          "portee": 48,
+          "vide": 2.4,
+          "degage": 0.8
+        },
+        "lumiere": {
+          "ciel": 2.3,
+          "cle": 0.6
+        }
+      },
+      "alt": "Le héros, minuscule au centre d'une chambre mortuaire de dimensions colossales."
+    },
+    {
+      "id": "p008-41",
+      "plateau": "nef",
+      "format": 1.2,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 30,
+        "de": [-0.4, 1.0, 3.9],
+        "vers": [1.3, -0.2, -1.4]
+      },
+      "ambiance": {
+        "base": "net",
+        "brume": [4, 16, 1.3]
+      },
+      "jeu": {
+        "foule": {
+          "portee": 30,
+          "vide": 2.2
+        },
+        "irradiation": [
+          [1.1, 0],
+          [1.1, -2],
+          [1.1, -4],
+          [-1.1, -2],
+          [3.3, -2]
+        ]
+      },
+      "alt": "Des anneaux d'énergie rouge irradient des tiges et soutiennent les corps."
+    },
+    {
+      "id": "p008-42",
+      "plateau": "nef",
+      "format": 1.0,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 60,
+        "de": [0.62, 1.5, 0.35],
+        "vers": {
+          "ancre": "heros.tete",
+          "plus": [-0.02, 0, 0]
+        },
+        "haut": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "portrait"
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte",
+          "cherche": true,
+          "paupieres": 1.1
+        },
+        "foule": {
+          "portee": 24
+        }
+      },
+      "alt": "Il cherche du regard, à gauche, à droite : où se trouve cet endroit ?"
+    },
+    {
+      "id": "p008-43",
+      "plateau": "libre",
+      "format": 2.6,
+      "duree": 20,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 28,
+        "de": [-24, 3.1, 4.2],
+        "vers": [-2, 2.7, 1.5],
+        "jusqua": {
+          "de": [-19, 3.4, 5.0],
+          "vers": [2, 2.9, 2.5]
+        },
+        "duree": 40
+      },
+      "ambiance": {
+        "base": "jour",
+        "brume": [60, 160, 1.2]
+      },
+      "jeu": {
+        "decor": [
+          {
+            "asset": "trieste-1890"
+          }
+        ],
+        "lumiere": {
+          "ciel": 1.8,
+          "cle": 1.6,
+          "cleTeinte": "#ffe2b0",
+          "position": [-14, 16, 22],
+          "ombres": true,
+          "portee": 30
+        }
+      },
+      "alt": "Le port de Trieste en 1890 : façades claires, réverbères, voiliers et vapeur à quai, mouettes."
+    }
+  ]
+}

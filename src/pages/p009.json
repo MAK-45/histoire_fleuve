@@ -1,0 +1,1605 @@
+{
+  "id": "p009",
+  "numero": 9,
+  "bandes": [
+    ["p009-01", "p009-02"],
+    ["p009-03", "p009-04"],
+    ["p009-05", "p009-06"],
+    ["p009-07"],
+    ["p009-08", "p009-09"],
+    ["p009-10"],
+    ["p009-11", "p009-12", "p009-13"],
+    ["p009-14", "p009-15"],
+    ["p009-16"],
+    ["p009-17", "p009-18"],
+    ["p009-19", "p009-20"],
+    ["p009-21", "p009-22"],
+    ["p009-23", "p009-24"],
+    ["p009-25", "p009-26"],
+    ["p009-27", "p009-28"],
+    ["p009-29", "p009-30"],
+    ["p009-31", "p009-32", "p009-33"],
+    ["p009-34", "p009-35"],
+    ["p009-36", "p009-37", "p009-38"],
+    ["p009-39", "p009-40"],
+    ["p009-41", "p009-42"],
+    ["p009-43"]
+  ],
+  "plans": [
+    {
+      "id": "p009-01",
+      "plateau": "libre",
+      "format": 1.7,
+      "duree": 14,
+      "boucle": "reprise",
+      "pose": 6,
+      "camera": {
+        "focale": 40,
+        "de": [0.35, 1.05, 1.95],
+        "vers": [0, 0.2, 0],
+        "orbite": 26,
+        "duree": 24
+      },
+      "ambiance": {
+        "base": "soir",
+        "haut": "#2a1a16",
+        "milieu": "#4b2f22",
+        "bas": "#24150f",
+        "brume": [3, 9, 1.2],
+        "flouDes": [0.6, 2.5]
+      },
+      "jeu": {
+        "decor": [
+          {
+            "asset": "livre-anime",
+            "options": {
+              "theme": "paradis-enfer"
+            },
+            "fait": {
+              "deplier": {
+                "de": 0,
+                "a": 1,
+                "temps": [0.5, 3.4]
+              }
+            }
+          },
+          {
+            "asset": "sol",
+            "options": {
+              "dessin": "table",
+              "couleur": "#6b4630",
+              "rayon": 7
+            },
+            "en": [0, -0.05, 0]
+          }
+        ],
+        "lumiere": {
+          "ciel": 1.7,
+          "cle": 2.0,
+          "cleTeinte": "#ffe6c0",
+          "position": [-1.2, 3, 2.6],
+          "ombres": true,
+          "portee": 1.8
+        }
+      },
+      "alt": "Un livre animé se déplie : à gauche un paradis de nuages et d'or, à droite un enfer de flammes, en papier découpé."
+    },
+    {
+      "id": "p009-02",
+      "plateau": "libre",
+      "format": 2.2,
+      "duree": 26,
+      "boucle": "cycle",
+      "pose": 6.5,
+      "camera": {
+        "focale": 45,
+        "de": [-1.75, 0.95, 2.0],
+        "vers": [-1.75, 0.22, 0],
+        "jusqua": {
+          "de": [1.75, 0.95, 2.0],
+          "vers": [1.75, 0.22, 0]
+        },
+        "duree": 26
+      },
+      "ambiance": {
+        "base": "soir",
+        "haut": "#2a1a16",
+        "milieu": "#4b2f22",
+        "bas": "#24150f",
+        "brume": [3, 9, 1.2],
+        "flouDes": [0.6, 2.5]
+      },
+      "jeu": {
+        "decor": [
+          {
+            "asset": "livre-anime",
+            "options": {
+              "theme": "balance",
+              "reliure": "#5a2f2a"
+            },
+            "en": [-1.75, 0, 0],
+            "tourne": [0, 10, 0]
+          },
+          {
+            "asset": "livre-anime",
+            "options": {
+              "theme": "barque",
+              "reliure": "#1f3a4d"
+            },
+            "en": [0, 0, 0],
+            "tourne": [0, -4, 0]
+          },
+          {
+            "asset": "livre-anime",
+            "options": {
+              "theme": "roue",
+              "reliure": "#3d4a2c"
+            },
+            "en": [1.75, 0, 0],
+            "tourne": [0, -12, 0]
+          },
+          {
+            "asset": "sol",
+            "options": {
+              "dessin": "table",
+              "couleur": "#6b4630",
+              "rayon": 7
+            },
+            "en": [0, -0.05, 0]
+          }
+        ],
+        "lumiere": {
+          "ciel": 1.5,
+          "cle": 1.8,
+          "cleTeinte": "#ffe0b0",
+          "position": [-1.6, 3, 1.6],
+          "ombres": true,
+          "portee": 3
+        }
+      },
+      "alt": "D'autres livres animés côte à côte : la balance qui pèse le cœur, la barque du passeur, la roue et les lotus."
+    },
+    {
+      "id": "p009-03",
+      "plateau": "libre",
+      "format": 0.8,
+      "duree": 9,
+      "boucle": "reprise",
+      "pose": 4.6,
+      "teinteFondu": "#fffdf4",
+      "camera": {
+        "focale": 35,
+        "de": [0.5, 1.0, 5.2],
+        "vers": [0, 1.35, 0],
+        "jusqua": {
+          "de": [0.25, 1.1, 4.4],
+          "vers": [0, 1.4, 0]
+        },
+        "mouvement": "aller",
+        "duree": 9
+      },
+      "ambiance": {
+        "base": "noir",
+        "haut": "#0c0d16",
+        "milieu": "#13141f",
+        "bas": "#08080e"
+      },
+      "jeu": {
+        "decor": [
+          {
+            "asset": "porte-bois",
+            "tourne": [0, -90, 0],
+            "fait": {
+              "ouvrir": -1.9
+            }
+          },
+          {
+            "asset": "seuil-de-lumiere",
+            "en": [0, 0, -0.35]
+          },
+          {
+            "asset": "sol",
+            "options": {
+              "couleur": "#3a3c48",
+              "rayon": 9
+            }
+          }
+        ],
+        "acteurs": {
+          "heros": {
+            "variante": "agonisant-1890",
+            "cap": 180,
+            "en": {
+              "de": [0, 0, 2.0],
+              "a": [0, 0, -0.2],
+              "temps": [0, 7]
+            },
+            "action": "marche",
+            "rythme": 0.62,
+            "allure": 0.62
+          }
+        },
+        "lumiere": {
+          "ciel": 0.5,
+          "teinte": "#aab4e0",
+          "cle": 3.2,
+          "cleTeinte": "#fffaf0",
+          "position": [0, 3.4, -6],
+          "ombres": true,
+          "portee": 4
+        }
+      },
+      "alt": "Dans le noir, une porte ouverte sur une lumière éblouissante. Le vieil homme en chemise en franchit le seuil, de dos."
+    },
+    {
+      "id": "p009-04",
+      "plateau": "nef",
+      "format": 1.1,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 55,
+        "de": [0.35, 1.45, 0.75],
+        "vers": [0.53, 0.03, 0],
+        "haut": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "portrait",
+        "haut": "#f1e6d6",
+        "milieu": "#fbf5ea",
+        "bas": "#e6dccd"
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte",
+          "expression": "calme",
+          "regard": [0.1, 0.05]
+        },
+        "souffle": {
+          "sens": -1,
+          "portee": 0.4,
+          "force": 0.7,
+          "rythme": 4.2
+        },
+        "coeur": {
+          "rayon": 0.6,
+          "rythme": 84,
+          "force": 0.55
+        },
+        "foule": {
+          "portee": 24
+        },
+        "lumiere": {
+          "ciel": 2.6,
+          "cle": 1.0,
+          "teinte": "#fff3e2"
+        }
+      },
+      "alt": "Le héros respire, les yeux grands ouverts : il est vivant."
+    },
+    {
+      "id": "p009-05",
+      "plateau": "libre",
+      "format": 1.2,
+      "duree": 12,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 50,
+        "de": [-0.75, 1.5, 2.0],
+        "vers": [0.0, 1.36, 0.15],
+        "jusqua": {
+          "de": [-0.45, 1.45, 1.8],
+          "vers": [0, 1.38, 0.12]
+        },
+        "duree": 20
+      },
+      "ambiance": {
+        "base": "sepia"
+      },
+      "jeu": {
+        "acteurs": {
+          "heros": {
+            "variante": "souvenir-1890",
+            "attitude": "lecture",
+            "expression": "rire",
+            "regard": [0, -0.3],
+            "paupieres": 0.6
+          }
+        },
+        "decor": [
+          {
+            "asset": "livre-anime",
+            "options": {
+              "theme": "paradis-enfer"
+            },
+            "en": [0, 1.135, 0.45],
+            "tourne": [14, 0, 0],
+            "taille": 0.35
+          }
+        ],
+        "lumiere": {
+          "ciel": 1.7,
+          "cle": 1.9,
+          "position": [-3, 4, 3]
+        }
+      },
+      "alt": "Souvenir sépia : le même homme en redingote tient un livre animé du paradis et de l'enfer, et sourit avec ironie."
+    },
+    {
+      "id": "p009-06",
+      "plateau": "nef",
+      "format": 1.15,
+      "duree": 9,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 30,
+        "de": [0.22, 1.75, 0.25],
+        "vers": [0.4, 0.08, 0],
+        "haut": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "portrait"
+      },
+      "jeu": {
+        "heros": {
+          "action": "aveu"
+        },
+        "foule": {
+          "portee": 24
+        }
+      },
+      "alt": "Paumes ouvertes, demi-sourire : il admet son erreur."
+    },
+    {
+      "id": "p009-07",
+      "plateau": "nef",
+      "format": 2.2,
+      "duree": 10,
+      "boucle": "cycle",
+      "bulle": {
+        "x": 50,
+        "y": 7,
+        "largeur": 44,
+        "forme": "absente"
+      },
+      "camera": {
+        "focale": 34,
+        "de": [0.55, 2.3, 0.95],
+        "vers": [0.45, 0, 0.95],
+        "haut": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "portrait"
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte",
+          "expression": "ironie",
+          "regard": [0.55, 0.05]
+        },
+        "foule": {
+          "portee": 24,
+          "sans": [
+            [0, 0, 1],
+            [0, 0, 2],
+            [0, 1, 1],
+            [0, 1, 0]
+          ]
+        }
+      },
+      "alt": "Le héros regarde la place vide à côté de lui : personne n'est là pour lui parler."
+    },
+    {
+      "id": "p009-08",
+      "plateau": "nef",
+      "format": 2.1,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 50,
+        "de": [0.95, 1.7, 1.45],
+        "vers": [0.68, 0.02, -0.82],
+        "haut": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "portrait",
+        "brume": [2.4, 14, 1.1]
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte",
+          "attitude": "dormeur",
+          "paupieres": 1.12,
+          "regard": [0.25, 0.1]
+        },
+        "acteurs": {
+          "voisine-asiatique": {
+            "roulis": -4
+          },
+          "dormeur-nordique": {
+            "roulis": -6
+          }
+        },
+        "foule": {
+          "portee": 30,
+          "degage": 0.5,
+          "sans": [
+            [0, 0, 1],
+            [0, 1, 0],
+            [0, 1, 1],
+            [0, 1, -1]
+          ]
+        }
+      },
+      "alt": "Une rangée de dormeurs aux yeux clos ; au premier plan, lui seul a les yeux ouverts."
+    },
+    {
+      "id": "p009-09",
+      "plateau": "nef",
+      "format": 1.5,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 42,
+        "de": [2.0, 0.95, 1.25],
+        "vers": [0.35, 0.02, 0]
+      },
+      "ambiance": {
+        "base": "net"
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte",
+          "attitude": "dormeur",
+          "roulis": -125,
+          "vitesse": 36,
+          "expression": "souffle",
+          "paupieres": 1.25,
+          "regard": [0.5, 0]
+        },
+        "fleches": ["heros"],
+        "foule": {
+          "portee": 24
+        }
+      },
+      "alt": "Il tourne toujours, un tour toutes les dix secondes ; soudain, son regard accroche quelque chose."
+    },
+    {
+      "id": "p009-10",
+      "plateau": "nef",
+      "format": 2.3,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 92,
+        "de": [0.62, 0.46, -2.7],
+        "vers": [0.3, -0.12, 8]
+      },
+      "ambiance": {
+        "base": "net",
+        "brume": [12.8, 8, 1.1]
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte",
+          "attitude": "dormeur",
+          "roulis": 62,
+          "paupieres": 1.2
+        },
+        "acteurs": {
+          "etre-au-museau": {
+            "roulis": -66
+          }
+        },
+        "foule": {
+          "portee": 34,
+          "degage": 0.7,
+          "sans": [
+            [0, 0, 1],
+            [0, 0, 2],
+            [0, 0, 3],
+            [0, 0, 4]
+          ]
+        }
+      },
+      "alt": "Par-dessus la tête du héros, cinq rangées plus loin, un corps presque humain, au visage étrange."
+    },
+    {
+      "id": "p009-11",
+      "plateau": "nef",
+      "format": 1.0,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 70,
+        "de": [0.12, 0.62, 10.95],
+        "vers": {
+          "ancre": "etre-au-museau.mainG",
+          "plus": [-0.085, 0.0, 0]
+        },
+        "haut": [0, 1, 0]
+      },
+      "ambiance": {
+        "base": "portrait"
+      },
+      "jeu": {
+        "acteurs": {
+          "etre-au-museau": {
+            "roulis": 0,
+            "gestes": ["tendue", "tendue"]
+          }
+        },
+        "foule": {
+          "portee": 24
+        }
+      },
+      "alt": "Gros plan d'une main : trois doigts et un pouce."
+    },
+    {
+      "id": "p009-12",
+      "plateau": "nef",
+      "format": 1.0,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 70,
+        "de": [-1.66, 0.2, 10.03],
+        "vers": [-0.93, 0.02, 10.0]
+      },
+      "ambiance": {
+        "base": "portrait"
+      },
+      "jeu": {
+        "acteurs": {
+          "etre-au-museau": {
+            "roulis": 0
+          }
+        },
+        "foule": {
+          "portee": 24,
+          "degage": 0.6
+        }
+      },
+      "alt": "Gros plan sur la plante des pieds : quatre orteils à chacun."
+    },
+    {
+      "id": "p009-13",
+      "plateau": "nef",
+      "format": 1.0,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 85,
+        "de": [0.92, 0.75, 10.72],
+        "vers": {
+          "ancre": "etre-au-museau.tete",
+          "plus": [0.07, 0.05, 0]
+        },
+        "haut": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "portrait"
+      },
+      "jeu": {
+        "acteurs": {
+          "etre-au-museau": {
+            "roulis": 0
+          }
+        },
+        "foule": {
+          "portee": 24
+        }
+      },
+      "alt": "Son nez et ses lèvres de cuir noir évoquent le museau d'un chien."
+    },
+    {
+      "id": "p009-14",
+      "plateau": "nef",
+      "format": 1.0,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 100,
+        "de": [0.72, 0.22, 11.0],
+        "vers": {
+          "ancre": "etre-au-museau.tete",
+          "plus": [0.095, -0.005, 0.07]
+        },
+        "haut": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "portrait"
+      },
+      "jeu": {
+        "acteurs": {
+          "etre-au-museau": {
+            "roulis": 0
+          }
+        },
+        "foule": {
+          "portee": 24
+        }
+      },
+      "alt": "Son oreille s'enroule en étranges circonvolutions, comme un coquillage."
+    },
+    {
+      "id": "p009-15",
+      "plateau": "nef",
+      "format": 1.7,
+      "duree": 8,
+      "boucle": "reprise",
+      "pose": 2.6,
+      "camera": {
+        "focale": 30,
+        "de": [1.75, 0.7, 1.7],
+        "vers": [0.1, 0.42, -1.0]
+      },
+      "ambiance": {
+        "base": "leger"
+      },
+      "jeu": {
+        "heros": {
+          "action": "main-au-coeur",
+          "expression": "calme",
+          "regard": [-0.3, 0.1]
+        },
+        "coeur": {
+          "rayon": 0.55,
+          "rythme": 92,
+          "force": [0.9, 0.45]
+        },
+        "ombre": {
+          "de": [-0.4, 0.9, -1.7],
+          "a": [-5.4, 3.6, -9.0],
+          "vers": [-7, 4.6, -12],
+          "temps": [0.2, 7.6],
+          "taille": 0.62
+        },
+        "foule": {
+          "portee": 24,
+          "degage": 0.8,
+          "sans": [
+            [0, 0, -1],
+            [0, 1, -1],
+            [-1, 0, -1],
+            [-1, 1, -1],
+            [-1, 1, -2],
+            [-1, 0, -2],
+            [-2, 1, -3],
+            [-2, 1, -2]
+          ]
+        }
+      },
+      "alt": "L'ombre de la terreur s'éloigne ; les ondes du cœur ralentissent sans s'apaiser tout à fait."
+    },
+    {
+      "id": "p009-16",
+      "plateau": "nef",
+      "format": 3.0,
+      "duree": 7,
+      "boucle": "reprise",
+      "pose": 4,
+      "camera": {
+        "focale": 140,
+        "de": [0.782, 0.64, 0],
+        "vers": [0.782, 0, 0],
+        "haut": [1, 0, 0],
+        "jusqua": {
+          "focale": 175
+        },
+        "mouvement": "aller"
+      },
+      "ambiance": {
+        "base": "portrait"
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte",
+          "expression": "resolu",
+          "paupieres": 0.88,
+          "regard": [0, 0]
+        },
+        "foule": {
+          "portee": 24
+        }
+      },
+      "alt": "Bandeau sur ses yeux : le regard se durcit, la décision est prise."
+    },
+    {
+      "id": "p009-17",
+      "plateau": "nef",
+      "format": 1.7,
+      "duree": 10,
+      "boucle": "cycle",
+      "pose": 1.3,
+      "camera": {
+        "focale": 33,
+        "de": [0.72, 1.0, 2.6],
+        "vers": [-0.02, -0.04, 0]
+      },
+      "ambiance": {
+        "base": "portrait"
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte",
+          "attitude": "dormeur",
+          "vitesse": 36,
+          "expression": "ironie"
+        },
+        "fleches": ["heros"],
+        "broche": true,
+        "foule": {
+          "portee": 24,
+          "vide": 1.5,
+          "sans": [
+            [0, 0, 1],
+            [0, -1, 0],
+            [0, -1, 1]
+          ]
+        }
+      },
+      "alt": "Dessiné comme sur une broche à manivelle, il tourne, exposé à tous les regards."
+    },
+    {
+      "id": "p009-18",
+      "plateau": "nef",
+      "format": 2.3,
+      "duree": 10,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 24,
+        "de": [0.45, -1.75, 0.35],
+        "vers": [0.42, 3, 0.0],
+        "haut": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "net",
+        "brume": [4, 18, 1.3]
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte",
+          "cherche": true
+        },
+        "foule": {
+          "portee": 30,
+          "sans": [[0, 1, 0]]
+        },
+        "lumiere": {
+          "ciel": 2.6,
+          "cle": 0.8,
+          "sol": "#dfe4ee"
+        }
+      },
+      "alt": "Vu de dos, seul face à une armée de dormeurs : à qui poser ses questions ?"
+    },
+    {
+      "id": "p009-19",
+      "plateau": "nef",
+      "format": 0.95,
+      "duree": 4,
+      "boucle": "reprise",
+      "pose": 2.4,
+      "camera": {
+        "focale": 52,
+        "de": [0.46, 1.25, -0.62],
+        "vers": [0.6, 0.2, -0.09],
+        "haut": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "portrait",
+        "vitesse": 0.7,
+        "vitesseSens": "centre",
+        "vitesseFoyer": [0.45, 0.45]
+      },
+      "jeu": {
+        "heros": {
+          "action": "serre-le-poing"
+        },
+        "foule": {
+          "portee": 24
+        }
+      },
+      "alt": "Sa main se referme en poing : décider, c'est agir."
+    },
+    {
+      "id": "p009-20",
+      "plateau": "nef",
+      "format": 1.25,
+      "duree": 5,
+      "boucle": "reprise",
+      "pose": 3,
+      "camera": {
+        "focale": 42,
+        "de": [-0.2, 0.6, 2.15],
+        "vers": [0.05, 0.12, 0]
+      },
+      "ambiance": {
+        "base": "portrait"
+      },
+      "jeu": {
+        "heros": {
+          "action": "ramasse"
+        },
+        "foule": {
+          "portee": 24
+        }
+      },
+      "alt": "Il ramasse ses jambes contre lui, poings serrés."
+    },
+    {
+      "id": "p009-21",
+      "plateau": "nef",
+      "format": 1.75,
+      "duree": 6,
+      "boucle": "reprise",
+      "pose": 1.75,
+      "camera": {
+        "focale": 42,
+        "de": [-0.35, 0.75, 2.45],
+        "vers": [0.05, 0.03, 0]
+      },
+      "ambiance": {
+        "base": "portrait",
+        "vitesse": 0.75,
+        "vitesseSens": 0,
+        "vitesseRythme": 1.2
+      },
+      "jeu": {
+        "heros": {
+          "action": "detend"
+        },
+        "foule": {
+          "portee": 24
+        }
+      },
+      "alt": "Il détend les jambes d'un coup, deux fois : un centimètre de gagné."
+    },
+    {
+      "id": "p009-22",
+      "plateau": "nef",
+      "format": 1.3,
+      "duree": 7,
+      "boucle": "reprise",
+      "pose": 2,
+      "camera": {
+        "focale": 34,
+        "de": [1.3, 1.35, 1.75],
+        "vers": [0.6, 0.05, 0]
+      },
+      "ambiance": {
+        "base": "portrait"
+      },
+      "jeu": {
+        "heros": {
+          "action": "repousse"
+        },
+        "force": {
+          "cote": "buste",
+          "intensite": 1.4,
+          "largeur": 2.1
+        },
+        "foule": {
+          "portee": 24
+        }
+      },
+      "alt": "Des lignes de force venues de la tige l'enveloppent et le ramènent doucement à sa place."
+    },
+    {
+      "id": "p009-23",
+      "plateau": "nef",
+      "format": 0.85,
+      "duree": 7,
+      "boucle": "reprise",
+      "pose": 2,
+      "camera": {
+        "focale": 36,
+        "de": [0.0, 3.0, 0.35],
+        "vers": [0, 0, 0],
+        "haut": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "portrait"
+      },
+      "jeu": {
+        "heros": {
+          "action": "repousse",
+          "depuis": "chute"
+        },
+        "foule": {
+          "portee": 24,
+          "sans": [[0, 1, 0]]
+        }
+      },
+      "alt": "Ses bras et ses jambes écartés sont repoussés vers leur position première."
+    },
+    {
+      "id": "p009-24",
+      "plateau": "nef",
+      "format": 2.2,
+      "duree": 11.76,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 32,
+        "de": [1.15, 0.75, 2.05],
+        "vers": [0.22, 0.05, 0],
+        "vivant": 1
+      },
+      "ambiance": {
+        "base": "portrait",
+        "vitesse": 0.7,
+        "vitesseSens": 0,
+        "vitesseRythme": -0.6
+      },
+      "jeu": {
+        "heros": {
+          "action": "crawl",
+          "rythme": 0.34,
+          "ampleur": 1.2,
+          "roulis": 150
+        },
+        "foule": {
+          "portee": 24
+        }
+      },
+      "alt": "Rageur, il nage le crawl au ralenti vers la tige rouge."
+    },
+    {
+      "id": "p009-25",
+      "plateau": "nef",
+      "format": 1.3,
+      "duree": 6,
+      "boucle": "reprise",
+      "pose": 4.4,
+      "camera": {
+        "focale": 38,
+        "de": [1.25, 0.95, 1.45],
+        "vers": [0.84, 0.12, 0]
+      },
+      "ambiance": {
+        "base": "portrait"
+      },
+      "jeu": {
+        "heros": {
+          "action": "tend-la-main",
+          "ecart": [0.17, 0.07],
+          "lutte": 1.8,
+          "expression": "effort",
+          "hauteur": 0.24,
+          "cote": "D",
+          "coude": [-0.6, 0.3, 0.8]
+        },
+        "force": {
+          "cote": "D",
+          "intensite": 1.8,
+          "largeur": 1.25
+        },
+        "foule": {
+          "portee": 24
+        }
+      },
+      "alt": "Plus sa main approche de la tige, plus les lignes de force se resserrent."
+    },
+    {
+      "id": "p009-26",
+      "plateau": "nef",
+      "format": 1.0,
+      "duree": 9.1,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 85,
+        "de": [0.6, 1.05, 0.42],
+        "vers": {
+          "ancre": "heros.tete",
+          "plus": [0.075, 0.05, 0]
+        },
+        "haut": [1, 0, 0],
+        "vivant": 0.8
+      },
+      "ambiance": {
+        "base": "portrait"
+      },
+      "jeu": {
+        "heros": {
+          "action": "crawl",
+          "rythme": 0.22,
+          "expression": "resolu",
+          "paupieres": 0.85
+        },
+        "foule": {
+          "portee": 24
+        }
+      },
+      "alt": "Mâchoires serrées, regard fixe : il ne renoncera pas."
+    },
+    {
+      "id": "p009-27",
+      "plateau": "nef",
+      "format": 1.3,
+      "duree": 12.5,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 30,
+        "de": [-1.75, 0.85, 1.0],
+        "vers": [0.45, 0.02, 0]
+      },
+      "ambiance": {
+        "base": "portrait",
+        "vignette": 0.6,
+        "saturation": 0.7,
+        "haut": "#b9bcc4",
+        "milieu": "#dcdee2",
+        "bas": "#a9adb7"
+      },
+      "jeu": {
+        "heros": {
+          "action": "crawl",
+          "rythme": 0.16,
+          "ampleur": 0.8,
+          "roulis": 170,
+          "expression": "tristesse"
+        },
+        "foule": {
+          "portee": 24
+        },
+        "lumiere": {
+          "ciel": 1.7,
+          "cle": 0.7
+        }
+      },
+      "alt": "Vu de derrière, ses gestes faiblissent ; les bords de l'image s'assombrissent."
+    },
+    {
+      "id": "p009-28",
+      "plateau": "nef",
+      "format": 1.0,
+      "duree": 8,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 90,
+        "de": [0.72, 0.92, 0.45],
+        "vers": {
+          "ancre": "heros.tete",
+          "plus": [0.085, 0.05, 0]
+        },
+        "haut": [1, 0, 0]
+      },
+      "ambiance": {
+        "base": "portrait"
+      },
+      "jeu": {
+        "heros": {
+          "action": "flotte",
+          "expression": "souffle",
+          "paupieres": 0.8,
+          "regard": [-0.2, 0]
+        },
+        "souffle": {
+          "sens": -1,
+          "portee": 0.32,
+          "force": 0.9,
+          "rythme": 1.6
+        },
+        "sueur": true,
+        "foule": {
+          "portee": 24
+        }
+      },
+      "alt": "Visage ruisselant de sueur, bouche ouverte, souffle rauque."
+    },
+    {
+      "id": "p009-29",
+      "plateau": "nef",
+      "format": 1.8,
+      "duree": 12.5,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 38,
+        "de": [-0.3, 1.0, 2.3],
+        "vers": [0.1, 0.0, 0]
+      },
+      "ambiance": {
+        "base": "portrait",
+        "haut": "#ecd9ae",
+        "milieu": "#f8ebcb",
+        "bas": "#ddc390"
+      },
+      "jeu": {
+        "heros": {
+          "action": "crawl",
+          "rythme": 0.08,
+          "ampleur": 0.6,
+          "roulis": 150
+        },
+        "remous": true,
+        "foule": {
+          "portee": 24
+        },
+        "lumiere": {
+          "ciel": 2.5,
+          "cle": 0.8,
+          "teinte": "#ffe9c4"
+        }
+      },
+      "alt": "Il nage dans un air épais et doré comme du sirop."
+    },
+    {
+      "id": "p009-30",
+      "plateau": "nef",
+      "format": 1.7,
+      "duree": 6,
+      "boucle": "reprise",
+      "pose": 3.4,
+      "camera": {
+        "focale": 62,
+        "de": [0.72, 0.62, 1.1],
+        "vers": [0.97, 0.25, 0]
+      },
+      "ambiance": {
+        "base": "portrait"
+      },
+      "jeu": {
+        "heros": {
+          "action": "touche",
+          "contact": 2.6,
+          "cote": "G"
+        },
+        "force": {
+          "cote": "G",
+          "intensite": 0.8,
+          "largeur": 0.5
+        },
+        "contact": {
+          "depuis": 2.6,
+          "cote": "G"
+        },
+        "foule": {
+          "portee": 24
+        }
+      },
+      "alt": "Sa main gauche effleure enfin la tige rouge."
+    },
+    {
+      "id": "p009-31",
+      "plateau": "nef",
+      "format": 0.95,
+      "duree": 8,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 85,
+        "de": [0.98, 0.46, 0.56],
+        "vers": [1.045, 0.235, 0]
+      },
+      "ambiance": {
+        "base": "portrait"
+      },
+      "jeu": {
+        "heros": {
+          "action": "touche",
+          "contact": -1,
+          "cote": "G"
+        },
+        "contact": {
+          "depuis": -1,
+          "cote": "G"
+        },
+        "foule": {
+          "portee": 24
+        }
+      },
+      "alt": "Très gros plan : une chaleur rayonne du métal sous les doigts."
+    },
+    {
+      "id": "p009-32",
+      "plateau": "nef",
+      "format": 1.1,
+      "duree": 5,
+      "boucle": "reprise",
+      "pose": 3.2,
+      "camera": {
+        "focale": 30,
+        "de": [0.35, 0.55, 2.0],
+        "vers": [0.65, 0.05, 0],
+        "roulis": 97,
+        "jusqua": {
+          "roulis": 0
+        },
+        "mouvement": "aller",
+        "depart": 0.7,
+        "arrivee": 1.7
+      },
+      "ambiance": {
+        "base": "net"
+      },
+      "jeu": {
+        "heros": {
+          "action": "touche",
+          "contact": -1,
+          "cote": "G"
+        },
+        "contact": {
+          "depuis": -1,
+          "cote": "G"
+        },
+        "foule": {
+          "portee": 24
+        }
+      },
+      "alt": "L'image pivote d'un coup et se remet d'aplomb : il sait maintenant où est le bas."
+    },
+    {
+      "id": "p009-33",
+      "plateau": "nef",
+      "format": 0.9,
+      "duree": 3.1,
+      "boucle": "reprise",
+      "pose": 1.75,
+      "camera": {
+        "focale": 21,
+        "de": [0.2, 1.45, 1.15],
+        "vers": [0.1, -1.15, -0.05]
+      },
+      "ambiance": {
+        "base": "net",
+        "vitesse": 0.6,
+        "vitesseSens": "centre",
+        "vitesseFoyer": [0.5, 0.45]
+      },
+      "jeu": {
+        "heros": {
+          "action": "tombe",
+          "depart": 0.9,
+          "chute": 0.9
+        },
+        "foule": {
+          "portee": 26,
+          "sans": [
+            [0, -1, 0],
+            [0, -2, 0],
+            [0, -1, 1],
+            [0, 0, 1]
+          ]
+        }
+      },
+      "alt": "Vu d'en haut, son corps quitte sa place et commence à tomber."
+    },
+    {
+      "id": "p009-34",
+      "plateau": "nef",
+      "format": 1.75,
+      "duree": 4.6,
+      "boucle": "reprise",
+      "pose": 1.9,
+      "camera": {
+        "focale": 36,
+        "de": [-0.55, 0.75, 2.45],
+        "vers": [0.1, 0, 0]
+      },
+      "ambiance": {
+        "base": "portrait"
+      },
+      "jeu": {
+        "heros": {
+          "action": "touche",
+          "contact": -1,
+          "cote": "G"
+        },
+        "cocon": {
+          "presence": 1.5,
+          "eclat": [0.9, 3.6]
+        },
+        "foule": {
+          "portee": 24
+        }
+      },
+      "alt": "Le cocon d'air éclate en silence, comme une bulle de savon."
+    },
+    {
+      "id": "p009-35",
+      "plateau": "nef",
+      "format": 1.1,
+      "duree": 8,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 24,
+        "de": [-0.7, 0.95, 1.72],
+        "vers": [0.0, 0.0, 0],
+        "vivant": 2,
+        "roulis": -14
+      },
+      "ambiance": {
+        "base": "net",
+        "vitesse": 0.9,
+        "vitesseSens": 90,
+        "vitesseRythme": 2.2
+      },
+      "jeu": {
+        "heros": {
+          "action": "chute",
+          "tangage": 52
+        },
+        "foule": {
+          "portee": 26,
+          "periode": 4,
+          "degage": 0,
+          "sans": [],
+          "defile": 7,
+          "vide": 0
+        }
+      },
+      "alt": "Il bascule dans le vide, bras et jambes écartés ; les rangs défilent vers le haut."
+    },
+    {
+      "id": "p009-36",
+      "plateau": "nef",
+      "format": 0.8,
+      "duree": 8,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 30,
+        "de": [2.35, 0.55, 1.35],
+        "vers": [0.92, 0.32, 0],
+        "vivant": 2
+      },
+      "ambiance": {
+        "base": "net",
+        "vitesse": 0.8,
+        "vitesseSens": 90,
+        "vitesseRythme": 2
+      },
+      "jeu": {
+        "heros": {
+          "action": "barre",
+          "mains": "une",
+          "expression": "cri",
+          "paupieres": 1.3,
+          "hauteurG": 1.02,
+          "recul": 0.36
+        },
+        "foule": {
+          "portee": 26,
+          "periode": 4,
+          "degage": 0,
+          "sans": [],
+          "defile": 6
+        }
+      },
+      "alt": "Au passage, sa main gauche agrippe la tige."
+    },
+    {
+      "id": "p009-37",
+      "plateau": "nef",
+      "format": 1.1,
+      "duree": 2.6,
+      "boucle": "reprise",
+      "pose": 0.75,
+      "raccord": 0.3,
+      "camera": {
+        "focale": 46,
+        "de": [0.35, -0.05, 1.75],
+        "vers": [0.98, 0.05, 0],
+        "vivant": 2
+      },
+      "ambiance": {
+        "base": "net",
+        "vitesse": 0.6,
+        "vitesseSens": "centre",
+        "vitesseFoyer": [0.58, 0.5]
+      },
+      "jeu": {
+        "heros": {
+          "action": "barre",
+          "mains": "une",
+          "choc": true,
+          "recul": 0.2,
+          "cote": -0.06,
+          "hauteurG": 1.0
+        },
+        "foule": {
+          "portee": 26,
+          "periode": 4,
+          "degage": 0,
+          "sans": [],
+          "defile": 4
+        }
+      },
+      "alt": "Déporté par son élan, il heurte la barre de la hanche."
+    },
+    {
+      "id": "p009-38",
+      "plateau": "nef",
+      "format": 1.05,
+      "duree": 8,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 75,
+        "de": [0.72, 1.18, 0.95],
+        "vers": [1.06, 0.9, 0]
+      },
+      "ambiance": {
+        "base": "portrait"
+      },
+      "jeu": {
+        "heros": {
+          "action": "barre",
+          "mains": "une",
+          "hauteurG": 0.86
+        },
+        "contact": {
+          "depuis": -1,
+          "hauteur": 0.88,
+          "fumee": true
+        },
+        "foule": {
+          "portee": 26,
+          "periode": 4,
+          "degage": 0,
+          "sans": [],
+          "defile": 3
+        }
+      },
+      "alt": "Sa paume glisse sur le métal brûlant ; des étincelles et un filet de fumée s'en échappent."
+    },
+    {
+      "id": "p009-39",
+      "plateau": "nef",
+      "format": 0.8,
+      "duree": 8,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 40,
+        "de": [0.4, 0.55, 2.0],
+        "vers": [0.92, 0.3, 0]
+      },
+      "ambiance": {
+        "base": "net"
+      },
+      "jeu": {
+        "heros": {
+          "action": "barre"
+        },
+        "foule": {
+          "portee": 26,
+          "periode": 4,
+          "degage": 0,
+          "sans": [],
+          "defile": 1.0
+        }
+      },
+      "alt": "L'autre main se referme sur la tige : il freine enfin sa chute."
+    },
+    {
+      "id": "p009-40",
+      "plateau": "nef",
+      "format": 1.6,
+      "duree": 8,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 28,
+        "de": [-0.55, 1.15, 0.95],
+        "vers": [2.0, -0.15, -0.1]
+      },
+      "ambiance": {
+        "base": "net"
+      },
+      "jeu": {
+        "heros": {
+          "action": "barre",
+          "expression": "souffle",
+          "paupieres": 1.25
+        },
+        "foule": {
+          "portee": 26,
+          "periode": 4,
+          "degage": 0,
+          "sans": [],
+          "colonnes": [[1, 0]],
+          "chute": 2.2
+        }
+      },
+      "alt": "Agrippé à la tige, il voit les corps d'en face se mettre à descendre."
+    },
+    {
+      "id": "p009-41",
+      "plateau": "nef",
+      "format": 0.7,
+      "duree": 8,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 26,
+        "de": [0.75, -1.4, 2.1],
+        "vers": [2.2, 0.6, 0]
+      },
+      "ambiance": {
+        "base": "net",
+        "vitesse": 0.9,
+        "vitesseSens": 90,
+        "vitesseRythme": -2.4
+      },
+      "jeu": {
+        "heros": {
+          "action": "barre",
+          "expression": "souffle"
+        },
+        "foule": {
+          "portee": 26,
+          "periode": 4,
+          "degage": 0,
+          "sans": [],
+          "colonnes": [[1, 0]],
+          "chute": 8
+        }
+      },
+      "alt": "La colonne de corps tombe à pleine vitesse."
+    },
+    {
+      "id": "p009-42",
+      "plateau": "nef",
+      "format": 1.3,
+      "duree": 8,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 32,
+        "de": [2.0, 0.2, 4.6],
+        "vers": [2.2, 0.0, 0]
+      },
+      "ambiance": {
+        "base": "net",
+        "brume": [5.4, 10, 1.2]
+      },
+      "jeu": {
+        "foule": {
+          "portee": 26,
+          "periode": 4,
+          "degage": 0,
+          "sans": [],
+          "colonnes": [[1, 0]],
+          "chute": 3,
+          "vide": 3.6
+        },
+        "cotesMobiles": {
+          "x": 2.65,
+          "z": 0.3,
+          "n": 3
+        }
+      },
+      "alt": "Les corps tombent ensemble, à deux mètres les uns des autres, exactement comme avant."
+    },
+    {
+      "id": "p009-43",
+      "plateau": "nef",
+      "format": 2.3,
+      "duree": 18,
+      "boucle": "cycle",
+      "camera": {
+        "focale": 24,
+        "de": [-0.75, 1.5, 1.55],
+        "vers": [2.3, -0.95, -0.35],
+        "jusqua": {
+          "de": [-0.95, 1.9, 1.75]
+        },
+        "duree": 18
+      },
+      "ambiance": {
+        "base": "net"
+      },
+      "jeu": {
+        "heros": {
+          "action": "barre",
+          "expression": "souffle",
+          "paupieres": 1.2
+        },
+        "foule": {
+          "portee": 34,
+          "periode": 4,
+          "degage": 0,
+          "sans": [],
+          "colonnes": [[1, 0]],
+          "chute": 3.2
+        }
+      },
+      "alt": "Accroché à la tige, le héros regarde les dormeurs tomber sans cesser de tourner sur eux-mêmes."
+    }
+  ]
+}
