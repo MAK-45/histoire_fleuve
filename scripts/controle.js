@@ -72,46 +72,66 @@ const RUBRIQUES = {
     },
   },
   telephone: {
-    attendre: '.tel-propositions a',
+    attendre: '.tel-accueil a.bouton',
     async essayer(page) {
-      const directes = () => page.locator('.tel-image').evaluateAll((l) => l.flatMap((e, i) => (e.hasAttribute('data-direct') ? [i] : [])));
-      const enCours = () => [...document.querySelectorAll('.tel-fil i')].findIndex((e) => e.hasAttribute('data-ici'));
-      const vivante = (fn) => page.waitForFunction(`document.querySelectorAll('.tel-image')[(${fn})()]?.hasAttribute('data-direct')`, null, { timeout: 60000 });
-      const noms = await page.locator('.tel-propositions strong').allTextContents();
-      for (const [i, nom] of noms.entries()) {
-        await page.locator('.tel-propositions a').nth(i).click();
-        await page.waitForSelector('.tel-ruban > *');
-        await vivante(enCours);
-        await page.evaluate(() => {
-          const r = document.querySelector('.tel-ruban');
-          r.scrollTop = r.clientHeight * 3;
+      // L'image en cours : la première dont le bas passe le milieu de l'écran, à peu près.
+      const enCours = () => [...document.querySelectorAll('.tel-toile')].findIndex((e) => e.getBoundingClientRect().bottom > innerHeight * 0.45);
+      const vivante = () => page.waitForFunction(`document.querySelectorAll('.tel-image')[(${enCours})()]?.hasAttribute('data-direct')`, null, { timeout: 60000 });
+      const directes = () => page.locator('.tel-image').evaluateAll((l) => l.flatMap((e, i) => (e.hasAttribute('data-direct') ? [i + 1] : [])));
+      if (await page.locator('.tel-accueil li a').evaluateAll((l) => !l.length || l.some((a) => a.innerText.trim().length < 6))) return 'la liste des scènes est incomplète';
+      await page.locator('.tel-accueil a.bouton').click();
+      await page.waitForSelector('.tel-ruban .tel-toile');
+      await vivante();
+      await page.evaluate(() => document.querySelector('.tel-ruban').scrollBy(0, innerHeight * 4));
+      await page.waitForFunction(`(${enCours})() > 1`);
+      await vivante();
+      let vives = await directes();
+      if (vives.includes(1) || vives.length > 4) return `à l’image ${(await page.evaluate(enCours)) + 1}, les images ${vives.join(', ')} sont encore chargées`;
+      await page.screenshot({ path: `captures/controle/rouleau-${page.viewportSize().width}.png` });
+      // La barre s'est effacée : toucher l'image la rappelle.
+      const doigt = page.viewportSize().width < 700;
+      const rappeler = async () => {
+        if (await page.locator('.tel[data-lecture]').count()) await (doigt ? page.touchscreen.tap(195, 420) : page.mouse.click(640, 420));
+        await page.waitForSelector('.tel-barre select', { state: 'visible', timeout: 5000 });
+      };
+      await rappeler();
+      // Sauter à la dernière scène, puis tout mesurer.
+      const scenes = await page.locator('.tel-barre option').evaluateAll((l) => l.map((o) => o.value));
+      await page.locator('.tel-barre select').selectOption(scenes.at(-1));
+      await page.waitForFunction((id) => location.hash && document.querySelector('.tel-barre select').value === id, scenes.at(-1));
+      await vivante();
+      vives = await directes();
+      if (vives.length > 4) return `après un saut, les images ${vives.join(', ')} sont chargées ensemble`;
+      const defauts = await page.evaluate(() => {
+        const ruban = document.querySelector('.tel-ruban');
+        const couvertes = [...document.querySelectorAll('.tel-toile')].flatMap((t) => {
+          const [encre, jour] = ['.tel-encre', '.tel-jour'].map((q) => t.querySelector(q)?.getBoundingClientRect());
+          const mots = [...t.querySelectorAll('.tel-encre span')].map((m) => m.getBoundingClientRect());
+          const bord = t.getBoundingClientRect();
+          const cache = encre && Math.min(encre.bottom, jour.bottom) - Math.max(encre.top, jour.top) > 1;
+          const deborde = mots.some((m) => m.right > bord.right - 4 || m.left < bord.left + 4);
+          return cache || deborde ? [t.querySelector('.tel-image').getAttribute('aria-label').slice(0, 50)] : [];
         });
-        await page.waitForFunction(`(${enCours})() > 1`);
-        await vivante(enCours);
-        const rang = await page.evaluate(enCours);
-        const vives = await directes();
-        if (vives.includes(0) || vives.length > 4) return `${nom} : à l’image ${rang + 1}, les images ${vives.map((x) => x + 1)} sont encore chargées`;
-        const deborde = await page.evaluate(() => document.querySelector('.tel-ruban').scrollWidth - document.querySelector('.tel-ruban').clientWidth);
-        if (deborde > 0) return `${nom} : la lecture déborde de ${deborde} px en largeur`;
-        await page.screenshot({ path: `captures/controle/telephone-${i + 1}-${page.viewportSize().width}.png` });
-        // Échap au clavier ; au doigt, toucher l'image rappelle la barre, puis « Fermer ».
-        if (page.viewportSize().width > 700) await page.keyboard.press('Escape');
-        else {
-          await page.touchscreen.tap(195, 420);
-          await page.locator('.tel-barre button', { hasText: 'Fermer' }).tap({ timeout: 5000 });
-        }
-        await page.waitForFunction(() => !document.querySelector('.tel') && document.querySelector('.tel-propositions'));
-      }
+        return { couvertes, large: ruban.scrollWidth - ruban.clientWidth };
+      });
+      if (defauts.couvertes.length) return `le texte couvre l’image ou sort de la toile : ${defauts.couvertes.join(' | ')}`;
+      if (defauts.large > 0) return `la lecture déborde de ${defauts.large} px en largeur`;
+      if (doigt) {
+        await rappeler();
+        await page.locator('.tel-barre button', { hasText: 'Fermer' }).tap({ timeout: 5000 });
+      } else await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.querySelector('.tel') && document.querySelector('.tel-accueil'));
+      if (!/^Reprendre/.test(await page.locator('.tel-accueil a.bouton').innerText())) return 'la page ne propose pas de reprendre où l’on s’est arrêté';
     },
   },
   'telephone sans 3D': {
-    page: 'telephone/1',
+    page: 'telephone/ch01-s01',
     sans3D: true,
     ecrans: ['telephone'],
-    attendre: '.tel-page',
+    attendre: '.tel-toile',
     async essayer(page) {
-      const textes = await page.locator('.tel-page .tel-phrase').count();
-      if (textes && !(await page.locator('.tel-page[data-lue] .tel-phrase').first().isVisible())) return 'sans 3D, le texte ne paraît pas';
+      const mots = page.locator('.tel-encre span');
+      if (await mots.count()) await page.waitForSelector('.tel-encre [data-ecrit]', { timeout: 5000 });
       if (await page.locator('.tel-barre button', { hasText: /Pause|Animer/ }).isVisible()) return 'sans 3D, le bouton Pause n’a pas de sens';
     },
   },
@@ -176,7 +196,9 @@ async function controler(rubrique, ecran) {
   await contexte.addInitScript(tenirCarte, sans3D);
   const onglet = await contexte.newPage();
   const attendue = sans3D ? /ERR_FAILED|WebGL/ : /ERR_FAILED/;
-  onglet.on('console', (m) => m.type() === 'error' && !attendue.test(m.text()) && maux.push(`${nom} : ${m.text().slice(0, 400)}`));
+  // Un clone public n'a ni le texte du livre ni les affiches : la page s'en passe.
+  const prive = (m) => /\/(livre\/legendes|affiches)\/[^/]+\.json/.test(m.location().url);
+  onglet.on('console', (m) => m.type() === 'error' && !attendue.test(m.text()) && !prive(m) && maux.push(`${nom} : ${m.text().slice(0, 400)}`));
   onglet.on('pageerror', (e) => maux.push(`${nom} : ${String(e.stack || e).slice(0, 600)}`));
   try {
     const lien = `${serveur.resolvedUrls.local[0]}#${adresse}`;

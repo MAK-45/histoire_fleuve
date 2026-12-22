@@ -1,54 +1,70 @@
-/** Lecture au format téléphone : quatre propositions à comparer sur les premières images du livre. */
+/** Rubrique « Téléphone » : la liste des scènes, et le rouleau peint où l'on lit en faisant défiler. */
 import './telephone/telephone.css';
-import { h } from './dom.js';
-import { affiche, ouvrir, PROPOSITIONS } from './telephone/lecteur.js';
+import { CHAPITRES, ouvrirScene } from '../histoire/livre.js';
+import { h, memoire } from './dom.js';
+import { affiche } from './telephone/affiches.js';
+import { ouvrir } from './telephone/lecteur.js';
 
+const connue = (scene) => CHAPITRES.some((c) => c.scenes.includes(scene));
+
+/** Adresses : #telephone, #telephone/ch01-s03, #telephone/ch01-s03/doigts. */
 export async function monter(zone, { etat, suite, encore }) {
-  const s = (etat.telephone ??= { rang: 0 });
+  const s = (etat.telephone ??= { demande: null, ici: null });
+  const garder = memoire.lire('rouleau');
+  const [scene, plan] = (s.ici ?? garder ?? '').split('/');
+  const reprise = connue(scene) && plan ? { scene, plan } : null;
+  const premiere = CHAPITRES[0].scenes[0];
+  const chapitres = await Promise.all(CHAPITRES.map(async (c) => ({ ...c, scenes: await Promise.all(c.scenes.map(async (id) => ({ id, ...(await ouvrirScene(id)) }))) })));
+  if (!encore()) return null;
+  const ou = reprise && chapitres.flatMap((c) => c.scenes).find((x) => x.id === reprise.scene);
+  const lien = reprise ? `#telephone/${reprise.scene}/${reprise.plan}` : `#telephone/${premiere}`;
+
+  const image = h('img', { alt: '' });
+  affiche(reprise?.scene ?? premiere, reprise?.plan ?? chapitres[0].scenes[0].plans[0].id).then((url) => (url ? (image.src = url) : image.remove()));
   zone.append(
     h(
-      'header.ouverture',
+      'div.tel-accueil',
       {},
-      h('h1', {}, 'Lire au téléphone'),
+      h('a.tel-reprise', { href: lien, tabindex: '-1', 'aria-hidden': 'true' }, image),
       h(
-        'p',
+        'header',
         {},
-        'Quatre façons de lire les huit premières images, en faisant défiler. Ouvre-les, puis dis-moi le numéro que tu préfères. Tu peux aussi mélanger : le défilement de l’une avec le texte d’une autre.',
+        h('h1', {}, 'Lire au téléphone'),
+        h('p', {}, 'Une longue toile peinte. Fais défiler : les images s’y peignent et s’animent à mesure que tu descends.'),
+        h('a.bouton.principal', { href: lien }, reprise ? `Reprendre à « ${ou.titre} »` : 'Commencer la lecture'),
+      ),
+      chapitres.map((c) =>
+        h(
+          'section',
+          {},
+          h('h2', {}, c.titre),
+          h(
+            'ol',
+            {},
+            c.scenes.map((x) =>
+              h('li', {}, h('a', { href: `#telephone/${x.id}`, 'aria-current': x.id === reprise?.scene ? 'step' : null }, x.titre, h('small', {}, `p. ${x.plans[0].page}`))),
+            ),
+          ),
+        ),
       ),
     ),
-    h(
-      'ul.tel-propositions',
-      {},
-      PROPOSITIONS.map((p, i) => {
-        const vue = affiche(`apercus/${p.id}`);
-        return h(
-          'li',
-          {},
-          h(
-            'a',
-            { href: `#telephone/${i + 1}`, onclick: () => (s.rang = 0) },
-            h('span.tel-apercu', { 'aria-hidden': 'true' }, vue ? h('img', { src: vue, alt: '' }) : null),
-            h('strong', {}, `${i + 1}. ${p.nom}`),
-            h('span', {}, p.resume),
-          ),
-        );
-      }),
-    ),
   );
-  const numero = Number(suite) - 1;
-  if (!PROPOSITIONS[numero]) return null;
+
+  const demande = suite.split('/');
+  if (!connue(demande[0])) return null;
+  // La page s'est rechargée pendant la lecture : on reprend à l'image en cours, pas à celle de l'adresse.
+  const enCours = s.demande === suite && s.ici ? s.ici.split('/') : demande;
+  s.demande = suite;
   return ouvrir(zone, {
-    etat: s,
-    numero,
+    ou: enCours,
     encore,
-    fermer: () => (location.hash = 'telephone'),
-    // Changer de proposition sans quitter la lecture : l'adresse suit, la page ne se recharge pas.
-    changer(n) {
-      try {
-        history.replaceState(null, '', `#telephone/${n + 1}`);
-      } catch {
-        /* Page dans un cadre qui refuse de changer d'adresse : la lecture n'en dépend pas. */
-      }
+    au(id, p) {
+      s.ici = `${id}/${p}`;
+      memoire.ecrire('rouleau', s.ici);
+    },
+    fermer() {
+      s.demande = null;
+      location.hash = 'telephone';
     },
   });
 }

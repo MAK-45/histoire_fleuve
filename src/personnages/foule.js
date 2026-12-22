@@ -345,7 +345,8 @@ export class Foule {
   reperer(camera) {
     const { maille: M, portee, marge } = this;
     const e = camera.matrixWorld.elements;
-    const etat = [e[12], e[13], e[14], e[8], e[9], e[10], e[4], e[5], e[6], camera.projectionMatrix.elements[0], camera.projectionMatrix.elements[5]];
+    const { elements: proj } = camera.projectionMatrix;
+    const etat = [e[12], e[13], e[14], e[8], e[9], e[10], e[4], e[5], e[6], proj[0], proj[5]];
     if (this.vue) {
       const v = this.vue;
       const bouge = Math.hypot(etat[0] - v[0], etat[1] - v[1], etat[2] - v[2]);
@@ -355,6 +356,8 @@ export class Foule {
     this.vue = etat;
     const [cx, cy, cz] = etat;
     const [th, tv] = [1 / etat[9], 1 / etat[10]];
+    // Une caméra décentrée voit plus haut que bas, ou l'inverse : pente du milieu de son champ.
+    const penche = proj[9] / proj[5];
     // Un peu plus large que le cadre : la caméra dérive sans que rien n'apparaisse au bord.
     const [rh, rv] = [marge * Math.hypot(1, th), marge * Math.hypot(1, tv)];
     this.cases.length = 0;
@@ -369,7 +372,7 @@ export class Foule {
           if (loin < -1.2 || loin > portee) continue;
           const lx = Math.abs(x * e[0] + y * e[1] + z * e[2]);
           if (lx > Math.max(0, loin) * th * 1.05 + rh) continue;
-          const ly = Math.abs(x * e[4] + y * e[5] + z * e[6]);
+          const ly = Math.abs(x * e[4] + y * e[5] + z * e[6] - Math.max(0, loin) * penche);
           if (ly > Math.max(0, loin) * tv * 1.05 + rv) continue;
           this.cases.push(i, j, k, Math.sqrt(x * x + y * y + z * z));
         }

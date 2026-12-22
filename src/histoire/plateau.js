@@ -32,11 +32,15 @@ export class Plateau {
   /**
    * format : largeur / hauteur prévue pour ce plan ; tout ce qu'on y voit reste visible sur un écran plus étroit.
    * scene : identifiant de la scène, pour que la troupe y paraisse à ce moment de son histoire.
+   * Pour remontrer le même plan sous un autre format (lecture au téléphone) :
+   * recadrer : ce qui change de sa prise de vue ; retraits : ce que le décor ôte alors de devant l'objectif (voir chambre.js).
    */
-  constructor(style, { format = 16 / 9, scene = null } = {}) {
+  constructor(style, { format = 16 / 9, scene = null, recadrer = null, retraits = {} } = {}) {
     this.style = style;
     this.format = format;
     this.moment = scene;
+    this.recadrage = recadrer;
+    this.retraits = retraits;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(35, format, 0.05, 120);
     this.acteurs = [];
@@ -143,9 +147,10 @@ export class Plateau {
    * haut : direction qui reste vers le haut de l'image, [0, 1, 0] par défaut.
    */
   cadrer(prise) {
-    Object.assign(this.prise, prise, { de: V(prise.de), vers: V(prise.vers) });
+    const voulue = { ...prise, ...this.recadrage };
+    Object.assign(this.prise, voulue, { de: V(voulue.de), vers: V(voulue.vers) });
     // Plus le plan proche est loin, plus la profondeur est précise : deux touches voisines gardent leur ordre.
-    this.camera.near = prise.pres ?? Math.min(0.3, Math.max(0.05, this.prise.de.distanceTo(this.prise.vers) * 0.1));
+    this.camera.near = voulue.pres ?? Math.min(0.3, Math.max(0.05, this.prise.de.distanceTo(this.prise.vers) * 0.1));
     this.placer(0);
     return this;
   }

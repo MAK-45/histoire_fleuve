@@ -19,6 +19,7 @@
     "casting": "node scripts/casting.js",
     "fidelite": "node scripts/fidelite.js",
     "capture": "node scripts/capture.js",
+    "rouleau": "node scripts/rouleau.js",
     "affiches": "node scripts/affiches.js",
     "controle": "node scripts/controle.js",
     "verifier": "npm run lint && npm run catalogue -- --verifier && npm test && npm run build"

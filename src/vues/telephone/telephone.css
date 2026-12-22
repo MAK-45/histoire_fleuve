@@ -1,49 +1,95 @@
-/* Lecture au format téléphone. Mesures en cqw et cqh : la largeur et la hauteur de la colonne de lecture. */
+/* Lecture au téléphone : la liste des scènes, puis le rouleau peint. Dans le rouleau, on mesure en cqw : la largeur de la colonne. */
 
-/* Choix de la proposition ---------------------------------------------- */
-main[data-vue='telephone'] {
-  padding-bottom: 72px;
-}
-.tel-propositions {
+/* Liste des scènes ------------------------------------------------------- */
+.tel-accueil {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100% / 2 - 8px, 250px), 1fr));
-  gap: clamp(16px, 2.4vw, 32px);
-  width: min(1240px, 100% - 2 * clamp(12px, 3vw, 40px));
-  margin: clamp(18px, 2.6vw, 30px) auto 0;
-  padding: 0;
-  list-style: none;
+  gap: 20px clamp(24px, 5vw, 72px);
+  width: min(1080px, 100% - 2 * clamp(16px, 4vw, 40px));
+  margin: clamp(16px, 3vw, 40px) auto 72px;
 }
-.tel-propositions a {
+.tel-accueil header {
   display: grid;
-  gap: 4px;
-  color: inherit;
-  text-decoration: none;
+  justify-items: start;
+  gap: 10px;
 }
-.tel-propositions strong {
-  margin-top: 8px;
-  font: 22px/1.2 var(--titre);
-}
-.tel-propositions a > span:last-child {
+.tel-accueil header p {
+  max-width: 34em;
   color: var(--doux);
   text-wrap: pretty;
 }
-.tel-apercu {
+.tel-reprise {
   display: block;
-  aspect-ratio: 9 / 16;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 14px;
   background: var(--champ);
 }
-.tel-apercu img {
+.tel-reprise img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.tel-propositions a:hover strong {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
+a.bouton {
+  display: inline-grid;
+  align-items: center;
+  min-height: 48px;
+  margin-top: 4px;
+  padding: 8px 20px;
+  border-radius: 10px;
+  background: var(--vif);
+  color: var(--sur-vif);
+  font-weight: 600;
+  text-decoration: none;
+}
+.tel-accueil ol {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: scene;
+}
+.tel-accueil li a {
+  display: grid;
+  grid-template-columns: 2.2ch minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--trait);
+  color: inherit;
+  text-decoration: none;
+}
+.tel-accueil li a::before {
+  counter-increment: scene;
+  content: counter(scene);
+  color: var(--doux);
+  text-align: right;
+}
+.tel-accueil li a:hover {
+  color: var(--vif);
+}
+.tel-accueil li a[aria-current] {
+  font-weight: 600;
+}
+.tel-accueil li a[aria-current]::before {
+  color: var(--vif);
+}
+.tel-accueil small {
+  color: var(--doux);
+  font-size: 14px;
+  font-weight: 400;
+}
+@media (min-width: 860px) {
+  .tel-accueil {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: start;
+  }
+  .tel-reprise {
+    grid-row: 1 / span 40;
+    position: sticky;
+    top: calc(var(--tete) + 24px);
+    aspect-ratio: 3 / 4;
+  }
 }
 
 /* Lecteur --------------------------------------------------------------- */
@@ -55,11 +101,11 @@ main[data-vue='telephone'] {
   padding: 0;
   border: 0;
   overflow: hidden;
-  background: #0d0f14;
-  color: #f0f5f3;
+  background: #eee6d6;
+  color: #1d1826;
 }
 .tel::backdrop {
-  background: #0d0f14;
+  background: #eee6d6;
 }
 /* La page reste où elle était, sans sa barre de défilement par-dessus la lecture. */
 html:has(.tel[open]) {
@@ -75,6 +121,7 @@ html:has(.tel[open]) {
   overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
+  background: #eee6d6 var(--trame) 0 0 / var(--maille) local;
 }
 .tel-ruban::-webkit-scrollbar {
   display: none;
@@ -82,15 +129,116 @@ html:has(.tel[open]) {
 .tel-ruban:focus-visible {
   outline: none;
 }
-.tel-ruban > * {
+
+/* Avancée dans le chapitre. */
+.tel-fil {
+  position: absolute;
+  inset: max(5px, env(safe-area-inset-top, 0px)) 0 auto;
+  width: min(100% - 20px, max(300px, 62dvh - 20px));
+  height: 3px;
+  margin-inline: auto;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgb(29 24 38 / 0.28);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25);
+  pointer-events: none;
+}
+.tel-fil i {
+  display: block;
+  height: 100%;
+  background: #d0432a;
+  transform: scaleX(var(--part, 0));
+  transform-origin: 0 50%;
+}
+
+.tel-barre {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 8px;
+  width: min(100%, max(320px, 62dvh));
+  margin-inline: auto;
+  padding: 8px 10px max(8px, env(safe-area-inset-bottom, 0px));
+  background: #14181d;
+  color: #f0f5f3;
+  transition: translate 0.25s;
+}
+.tel[data-lecture] .tel-barre:not(:focus-within) {
+  translate: 0 100%;
+  visibility: hidden;
+  transition:
+    translate 0.25s,
+    visibility 0s 0.25s;
+}
+.tel button,
+.tel select {
+  border: 1.5px solid #46666b;
+  border-radius: 10px;
+  background: #14181d;
+  color: inherit;
+  text-overflow: ellipsis;
+}
+.tel select {
+  width: 100%;
+  padding-inline: 10px;
+  font-size: 16px;
+}
+.tel button:hover,
+.tel select:hover {
+  border-color: #f0f5f3;
+}
+.tel-barre > button {
+  padding-inline: 12px;
+}
+/* Tant que les personnages arrivent, la barre dit pourquoi l'image ne bouge pas encore. */
+.tel-attente {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 14px;
+}
+.tel-attente:empty {
+  display: none;
+}
+
+/* Rouleau ------------------------------------------------------------------ */
+.tel-bande {
+  position: relative;
+  overflow-x: clip;
+}
+.tel-titre {
+  padding: max(56px, 9dvh) 20px 8px;
+  text-align: center;
+  font-size: clamp(30px, 8vw, 46px);
+}
+.tel-toile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: var(--colonne);
+  margin-inline: auto;
   container-type: inline-size;
 }
-.tel-image {
-  position: relative;
+.tel-toile[data-ouvre='true'] {
+  margin-top: calc(var(--colonne) * 0.16);
+}
+.tel-titre + .tel-toile[data-ouvre='true'] {
+  margin-top: 0;
+}
+/* L'image occupe toute la case, texte compris ; la bâche, par-dessus, ne la découvre que là où c'est peint. */
+.tel-image,
+.tel-bache {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+}
+.tel-image {
   overflow: hidden;
-  background: #1b1c22;
+}
+.tel-bache {
+  pointer-events: none;
 }
 .tel-image canvas {
   position: absolute;
@@ -104,298 +252,48 @@ html:has(.tel[open]) {
   opacity: 1;
   transition: opacity 0.25s;
 }
+/* Une affiche prévoit plus de décor que nécessaire du côté du texte : ce qui dépasse est coupé. */
 .tel-affiche {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: calc(var(--marge) * min(100cqw, 100cqh * 9 / 16));
-  max-width: none;
-  translate: -50% -50%;
+  left: 0;
+  width: 100%;
+}
+.tel-toile[data-texte='haut'] .tel-affiche {
+  bottom: 0;
+}
+.tel-toile[data-texte='bas'] .tel-affiche {
+  top: 0;
 }
 .tel-affiche:not([src]) {
   visibility: hidden;
 }
-
-/* Avancée : un trait par image. */
-.tel-fil {
-  position: absolute;
-  inset: max(6px, env(safe-area-inset-top, 0px)) 0 auto;
-  display: flex;
-  gap: 4px;
-  width: min(100%, max(320px, 62dvh));
-  margin-inline: auto;
-  padding-inline: 10px;
+/* La place de l'image prévue : le texte s'ajoute au-dessus ou au-dessous, il ne la couvre jamais. */
+.tel-jour {
+  flex: none;
+  width: 100%;
+  aspect-ratio: var(--format);
   pointer-events: none;
 }
-.tel-fil i {
-  flex: 1;
-  height: 3px;
-  border-radius: 2px;
-  background: rgb(255 255 255 / 0.34);
-  box-shadow: 0 0 2px rgb(0 0 0 / 0.5);
-  transition: background 0.3s;
-}
-.tel-fil i[data-ici] {
-  background: #ff7a5e;
-}
-/* Tant que les personnages arrivent, la barre dit pourquoi l'image ne bouge pas encore. */
-.tel-attente {
-  grid-column: 1 / -1;
-  text-align: center;
-  font-size: 14px;
-}
-.tel-attente:empty {
-  display: none;
-}
-
-.tel-barre {
-  position: absolute;
-  inset: auto 0 0;
-  display: grid;
-  grid-template-columns: auto minmax(0, 188px) auto;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 8px;
-  width: min(100%, max(320px, 62dvh));
-  margin-inline: auto;
-  padding: 8px 10px max(8px, env(safe-area-inset-bottom, 0px));
-  background: #0d0f14;
-  transition: translate 0.25s;
-}
-.tel[data-lecture] .tel-barre:not(:focus-within) {
-  translate: 0 100%;
-  visibility: hidden;
-  transition:
-    translate 0.25s,
-    visibility 0s 0.25s;
-}
-.tel button {
-  background: none;
-  border-color: #46666b;
-  color: inherit;
-}
-.tel button:hover {
-  border-color: #f0f5f3;
-}
-.tel-barre > button {
-  padding-inline: 11px;
-}
-.tel-choix {
-  display: flex;
-  gap: 4px;
-}
-.tel-choix button {
-  flex: 1;
-  min-width: 0;
-  padding-inline: 0;
-}
-.tel-choix button[aria-pressed='true'] {
-  background: #f0f5f3;
-  border-color: #f0f5f3;
-  color: #0d0f14;
-}
-.tel-fin {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 12px;
-  height: 100%;
-  padding: 24px;
-  text-align: center;
-  scroll-snap-align: start;
-}
-.tel-fin p {
-  margin-bottom: 8px;
-  font: 22px/1.35 var(--titre);
-}
-
-/* Texte ------------------------------------------------------------------ */
-.tel-phrase,
 .tel-encre {
-  color: #1d1826;
+  position: relative;
+  width: var(--l);
+  margin-left: var(--x);
   font: 400 clamp(17.5px, 5.35cqw, 29px) / 1.42 var(--titre);
   text-wrap: balance;
 }
-.tel-phrase {
-  position: absolute;
+.tel-toile[data-texte='haut'] .tel-encre {
+  padding-top: var(--bord);
+  margin-bottom: 12cqw;
 }
-.tel-phrase canvas {
-  position: absolute;
-  top: calc(-1 * var(--debord));
-  left: calc(-1 * var(--debord));
-  width: calc(100% + 2 * var(--debord));
-  height: calc(100% + 2 * var(--debord));
-  pointer-events: none;
+.tel-toile[data-texte='bas'] .tel-encre {
+  padding-bottom: var(--bord);
+  margin-top: 12cqw;
 }
-.tel-phrase p {
-  position: relative;
-}
-.tel-phrase p + p {
+.tel-encre p + p {
   margin-top: 0.5em;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .tel * {
-    transition: none !important;
-  }
-}
-
-/* 1. Plein écran ---------------------------------------------------------- */
-.tel[data-mode='ecran'] .tel-ruban,
-.tel[data-mode='decor'] .tel-ruban {
-  scroll-snap-type: y mandatory;
-}
-.tel-page {
-  position: relative;
-  width: var(--colonne);
-  height: 100%;
-  margin-inline: auto;
-  overflow: clip;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-}
-.tel-page .tel-image,
-.tel-couche .tel-image {
-  container-type: size;
-}
-/* La partie de l'image visible sur tous les écrans : le texte s'y tient, jamais sur un visage. */
-.tel-cadre {
-  position: absolute;
-  inset: 0;
-  width: min(100%, 100cqh * 9 / 16);
-  margin: auto;
-  aspect-ratio: 9 / 16;
-}
-.tel-page {
-  container-type: size;
-}
-.tel-page .tel-phrase {
-  width: max-content;
-  opacity: 0;
-}
-.tel-page[data-lue] .tel-phrase {
-  opacity: 1;
-}
-.tel-page .tel-phrase p {
-  opacity: 0;
-}
-.tel-page[data-lue] .tel-phrase p {
-  opacity: 1;
-  transition: opacity 0.4s 0.22s;
-}
-.tel-page[data-lue] .tel-dite p {
-  transition-delay: 0.42s;
-}
-.tel-bande.tel-dite {
-  color: #fffaf0;
-  font-size: clamp(22px, 7.4cqw, 40px);
-  line-height: 1.28;
-}
-/* L'image quittée traîne et s'assombrit : la suivante passe par-dessus, comme une page. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .tel-page .tel-image {
-      animation: tel-trainer linear both;
-      animation-timeline: view();
-      animation-range: exit;
-    }
-    .tel-page .tel-image::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: #0d0f14;
-      opacity: 0;
-      animation: tel-assombrir linear both;
-      animation-timeline: view();
-      animation-range: exit;
-    }
-  }
-}
-@keyframes tel-trainer {
-  to {
-    transform: translateY(38%);
-  }
-}
-@keyframes tel-assombrir {
-  to {
-    opacity: 0.6;
-  }
-}
-
-/* 2. Manhwa ---------------------------------------------------------------- */
-.tel-bande-m {
-  position: relative;
-  padding-bottom: 30vh;
-  overflow-x: clip;
-}
-.tel[data-mode='manhwa'] .tel-ruban > .tel-bande-m,
-.tel[data-mode='rouleau'] .tel-ruban > .tel-bande-r {
-  container-type: normal;
-}
-.tel-vignette {
-  position: relative;
-  width: var(--colonne);
-  margin-inline: auto;
-  container-type: inline-size;
-}
-.tel-decoupe {
-  position: relative;
-  width: var(--l);
-  height: calc(var(--l) / var(--format));
-  margin: var(--haut) 0 var(--bas) var(--x);
-}
-.tel-vignette .tel-affiche,
-.tel-toile .tel-affiche {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  translate: none;
-}
-.tel-nu {
-  color: #f6eedd;
-  text-align: center;
-}
-.tel-cri {
-  font-size: clamp(21px, 6.9cqw, 38px);
-  line-height: 1.22;
-  text-align: center;
-}
-
-/* 3. Rouleau peint ----------------------------------------------------------- */
-.tel-bande-r {
-  position: relative;
-}
-.tel-bande-r,
-.tel[data-mode='rouleau'] .tel-fin {
-  background: #eee6d6 var(--trame) 0 0 / var(--maille);
-}
-.tel-toile {
-  position: relative;
-  width: var(--colonne);
-  margin: var(--haut) auto 0;
-  container-type: inline-size;
-}
-.tel[data-mode='rouleau'] .tel-fin {
-  color: #1d1826;
-}
-.tel[data-mode='rouleau'] .tel-fin button {
-  border-color: #8d8168;
-}
-.tel-toile .tel-image {
-  height: auto;
-  aspect-ratio: var(--format);
-}
-.tel-bache {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.tel-encre {
-  position: absolute;
-}
 .tel-encre .tel-dite {
+  margin-top: 0.1em;
   color: #b02d18;
   font-size: 1.4em;
   line-height: 1.24;
@@ -408,67 +306,30 @@ html:has(.tel[open]) {
   transition: opacity 0.5s;
 }
 
-/* 4. Dans le décor -------------------------------------------------------------- */
-/* La scène et la course du doigt se superposent : la scène reste en place tant que la course dure, puis part avec elle. */
-.tel-piste {
+.tel-fin {
   display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  min-height: 70dvh;
+  padding: 24px;
+  text-align: center;
 }
-.tel-piste > * {
-  grid-area: 1 / 1;
+.tel-fin p {
+  margin-bottom: 8px;
+  font: 22px/1.35 var(--titre);
 }
-.tel[data-mode='decor'] .tel-ruban > .tel-piste {
-  container-type: normal;
+.tel-fin button {
+  border-color: #8d8168;
+  background: none;
 }
-.tel-scene {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  align-self: start;
-  justify-self: center;
-  width: var(--colonne);
-  height: 100dvh;
-  overflow: clip;
-}
-.tel-borne {
-  height: 100dvh;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-}
-.tel-couche {
-  position: absolute;
-  inset: 0;
-}
-.tel-couche[data-place='attente'],
-.tel-couche[data-place='loin'] {
-  visibility: hidden;
-}
-.tel-couche .tel-image[data-direct] canvas {
-  transition: none;
-}
-.tel-passage {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
+.tel-fin button:hover {
+  border-color: #1d1826;
 }
 
-/* Grand écran -------------------------------------------------------------------- */
-.tel-ambiance {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-.tel-ambiance img {
-  position: absolute;
-  inset: -12%;
-  width: 124%;
-  height: 124%;
-  object-fit: cover;
-  opacity: 0;
-  filter: blur(46px) brightness(0.42);
-  transition: opacity 0.8s;
-}
-.tel-ambiance img[data-la] {
-  opacity: 1;
+@media (prefers-reduced-motion: reduce) {
+  .tel *,
+  .tel-ruban * {
+    transition: none !important;
+  }
 }

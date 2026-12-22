@@ -85,12 +85,13 @@ export function eclairerVide(p, { depuis = [0.9, 3.2, 1.8], vers = [0, 0, 0], ra
  * sauf : cases tenues par un acteur ou laissées vides ; chute(i, k, t) : mètres dont la colonne est descendue ;
  * portee : distance où tout se fond dans le gris ; paliers : voir Foule ; tiges, dormeurs : faux pour s'en passer ;
  * sansTiges : [i, k] des tiges à retirer parce qu'elles barrent la vue (tige en x = (i + 0,5) pas, z = k pas).
+ * p.retraits en ajoute quand le plan est repris sous un autre angle : { vides: [case, …], sansTiges: [[i, k], …] }.
  */
 export async function chambre(
   p,
   { sauf = [[0, 0, 0]], chute = null, portee = 38, paliers = [4.6, 11, 21], tiges = true, sansTiges = [], dormeurs = true, marge = 1.4, decal = [0, 0, 0] } = {},
 ) {
-  const vides = new Set(sauf.map((c) => cle(...c)));
+  const vides = new Set([...sauf, ...(p.retraits.vides ?? [])].map((c) => cle(...c)));
   if (dormeurs) {
     const modeles = await modelerFoule([
       ...FIGURANTS.map(figurant),
@@ -136,7 +137,7 @@ export function dresserTiges(p, { portee = 38, pres = 6.5, decal = [0, 0, 0], sa
   const [MX, , MZ] = MAILLE;
   const L = 4.2;
   const modele = p.poser('tige', { longueur: L, dans: new THREE.Group() });
-  const vides = new Set(sauf.map(([i, k]) => `${i},${k}`));
+  const vides = new Set([...sauf, ...(p.retraits.sansTiges ?? [])].map(([i, k]) => `${i},${k}`));
   const proches = [];
   const loin = [];
   for (let i = -Math.ceil(portee / MX) - 1; i <= portee / MX; i++)

@@ -251,7 +251,8 @@ export class Studio {
     scene.userData.ombres = t;
     this.rendu.shadowMap.autoUpdate = false;
     this.rendu.shadowMap.needsUpdate = ombres;
-    if (camera.isPerspectiveCamera && Math.abs(camera.aspect - w / h) > 0.01) {
+    // Une caméra décentrée garde le format de l'image prévue : la vue en montre plus, d'un côté.
+    if (camera.isPerspectiveCamera && !camera.view?.enabled && Math.abs(camera.aspect - w / h) > 0.01) {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
     }

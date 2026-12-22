@@ -4,26 +4,36 @@ import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { RACINE } from '../scripts/fiches.js';
-import { equilibrer } from '../src/histoire/telephone/lettres.js';
 import { Chargeur } from '../src/vues/telephone/chargeur.js';
 import { paroles } from '../src/vues/telephone/phrase.js';
-import { Recouvrement, Toile } from '../src/vues/telephone/pinceau.js';
+import { Toile } from '../src/vues/telephone/pinceau.js';
 
-const DOSSIER = join(RACINE, 'src/histoire/telephone');
-const lire = async (chemin) => (await import(pathToFileURL(chemin).href)).default;
-const cadrages = (await readdir(DOSSIER)).filter((f) => f.startsWith('ch'));
+const lire = async (chemin) => (await import(pathToFileURL(join(RACINE, 'src/histoire', chemin)).href)).default;
+const scenes = (await readdir(join(RACINE, 'src/histoire/scenes'))).filter((f) => f.startsWith('ch'));
+const CADRE = ['de', 'vers', 'focale', 'derive', 'periode', 'haut', 'repere', 'roulis', 'pres', 'ampleur'];
 
-for (const f of cadrages)
-  test(`${f} : chaque plan de la scène a son cadrage debout`, async () => {
-    const [donnees, scene] = [await lire(join(DOSSIER, f)), await lire(join(RACINE, 'src/histoire/scenes', f))];
+for (const f of scenes)
+  test(`${f} : chaque plan a sa prise de vue debout`, async () => {
+    const [prises, scene] = await Promise.all([lire(`telephone/${f}`).catch(() => ({})), lire(`scenes/${f}`)]);
     assert.deepEqual(
-      Object.keys(donnees),
+      Object.keys(prises),
       scene.plans.map((p) => p.id),
+      `à écrire dans src/histoire/telephone/${f} (voir .claude/skills/cadrer-telephone)`,
     );
-    for (const [plan, d] of Object.entries(donnees)) {
-      for (const cadre of [d.cadre, d.manhwa.cadre, d.rouleau.cadre, d.decor.cadre].filter(Boolean))
-        assert.ok(cadre.de.length === 3 && cadre.vers.length === 3 && cadre.focale > 10, `${plan} : cadrage incomplet`);
-      for (const id of ['ecran', 'manhwa', 'rouleau', 'decor']) assert.ok(d[id], `${plan} : rien pour la proposition ${id}`);
+    for (const [plan, { format, cadre = {}, texte, vides = [], sansTiges = [], ajuster, ...autre }] of Object.entries(prises)) {
+      assert.deepEqual(Object.keys(autre), [], `${plan} : réglage inconnu`);
+      assert.ok(format >= 0.45 && format <= 1.3, `${plan} : format ${format}, à garder entre 0,45 et 1,3`);
+      assert.deepEqual(
+        Object.keys(cadre).filter((c) => !CADRE.includes(c)),
+        [],
+        `${plan} : réglage de caméra inconnu`,
+      );
+      for (const point of [cadre.de, cadre.vers].filter(Boolean)) assert.ok(point.length === 3 && point.every(Number.isFinite), `${plan} : point de caméra incomplet`);
+      assert.ok((texte.haut === undefined) !== (texte.bas === undefined), `${plan} : le texte va en haut ou en bas`);
+      assert.ok((texte.haut ?? texte.bas) >= 6 && texte.x >= 6 && texte.x + texte.l <= 96, `${plan} : le texte touche le bord`);
+      for (const c of vides) assert.equal(c.length, 3, `${plan} : un dormeur retiré se donne par [i, j, k]`);
+      for (const c of sansTiges) assert.equal(c.length, 2, `${plan} : une tige retirée se donne par [i, k]`);
+      assert.ok(ajuster === undefined || typeof ajuster === 'function', `${plan} : ajuster est une fonction`);
     }
   });
 
@@ -37,37 +47,25 @@ test('séparer le récit des paroles garde chaque mot à sa place', () => {
   assert.equal(m.map((x) => (x.parole ? `« ${x.texte} »` : x.texte)).join(' '), texte.replace('», dit', '» , dit'));
 });
 
-test('un texte peint se coupe en lignes voisines, sans mot perdu ni mot seul', () => {
-  const longueur = (s) => s.length;
-  for (const texte of ['Le chat dort sur la table et la pluie tombe', 'Un deux trois quatre cinq six sept', 'Seul', 'Anticonstitutionnellement parlant, oui']) {
-    const lignes = equilibrer(longueur, texte.split(' '), 18);
-    assert.equal(lignes.join(' '), texte);
-    for (const l of lignes) assert.ok(l.length <= 18 || !l.includes(' '), `ligne trop longue : ${l}`);
-  }
-  assert.deepEqual(equilibrer(longueur, 'aa bb cc dd ee ff'.split(' '), 14), ['aa bb cc', 'dd ee ff']);
-});
-
 /** Un contexte de dessin qui note ce qu'on lui demande. */
 const carnet = () => {
   const notes = [];
-  const g = new Proxy({}, { get: (_, k) => (k === 'notes' ? notes : (...a) => notes.push([k, ...a])), set: () => true });
-  return g;
+  return new Proxy({}, { get: (_, k) => (k === 'notes' ? notes : (...a) => notes.push([k, ...a])), set: () => true });
 };
 
-test('un coup de pinceau se redessine à l’identique, et le passage finit par tout couvrir', () => {
-  const peindre = (part) => {
+test('une toile se repeint à l’identique, rang après rang, et réserver un coin ne change pas le reste', () => {
+  const peindre = (partDe) => {
     const g = carnet();
-    new Recouvrement('essai').dessiner(g, 390, 693, part);
+    new Toile('essai', { rangs: 10 }).dessiner(g, 390, 600, partDe);
     return g.notes;
   };
-  assert.deepEqual(peindre(0.4), peindre(0.4));
-  assert.deepEqual(peindre(1), [['fillRect', 0, 0, 390, 693]]);
-  assert.equal(peindre(0).filter(([n]) => n === 'fillRect').length, 0);
-  assert.ok(peindre(0.7).length > peindre(0.2).length);
-  const toile = (bords) => new Toile('essai', { rangs: 10, bords }).rangs;
-  const [pleine, trouee] = [toile(() => [0, 1]), toile((v) => (v < 0.3 ? null : [0, 1]))];
-  assert.equal(trouee.length, 7);
-  assert.deepEqual(trouee, pleine.slice(3), 'réserver un coin de toile ne change pas les autres coups');
+  assert.deepEqual(peindre(), peindre());
+  assert.equal(peindre(() => 0).length, 0);
+  const coups = (partDe) => peindre(partDe).filter(([n]) => n === 'fillRect').length;
+  assert.ok(coups((v) => (v < 0.5 ? 1 : 0)) < coups());
+  const rangs = (bords) => new Toile('essai', { rangs: 10, bords }).rangs;
+  const [pleine, trouee] = [rangs(() => [0, 1]), rangs((v) => (v < 0.3 ? null : [0, 1]))];
+  assert.deepEqual(trouee, pleine.slice(3));
 });
 
 /** Des images qui notent leur vie ; chacune met quelques instants à s'installer. */

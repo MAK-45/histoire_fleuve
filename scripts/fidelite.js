@@ -2,13 +2,24 @@
  * Fidélité au livre : les légendes, mises bout à bout dans l'ordre de lecture, doivent redonner le texte des pages.
  *
  *   npm run fidelite
- *   npm run fidelite -- --reconstituer     (nouvelle session : refait la transcription absente à partir des légendes)
  *
- * Compare livre/textes.json (légendes) à livre/texte/ch<NN>.txt (transcription), tous deux hors de Git.
+ * Compare livre/legendes/<scene>.json (légendes) à livre/texte/ch<NN>.txt (transcription), tous deux hors de Git.
+ * Seules comptent les pages transcrites ici (repères « [p. 12] ») : une session qui n'a que les nouvelles pages ne compare qu'elles.
  * Signale chaque passage oublié, déplacé ou modifié. « […] » dans une légende marque une coupe voulue : elle est listée, pas refusée.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+
+const DEPOT = new URL('../', import.meta.url);
+const fichiers = (dossier, motif) => {
+  const d = new URL(dossier, DEPOT);
+  return existsSync(d)
+    ? readdirSync(d)
+        .flatMap((f) => f.match(motif)?.[1] ?? [])
+        .sort()
+    : [];
+};
+const lire = (f) => readFileSync(new URL(f, DEPOT), 'utf8');
 
 /** Ne compte ni la casse, ni les blancs, ni le tracé des apostrophes et des guillemets. */
 export const normaliser = (s) =>
@@ -40,41 +51,43 @@ export function comparer(legendes, livre) {
   return { ecarts, coupes, fin: source.slice(ici).trim() };
 }
 
-/** Légendes d'un chapitre, dans l'ordre de lecture. */
-export const legendesDe = (textes, ch) =>
-  Object.entries(textes)
-    .filter(([id]) => id.startsWith(`${ch}-`))
-    .flatMap(([id, plans]) => Object.entries(plans).map(([plan, texte]) => ({ lieu: `${id} ${plan}`, texte: [texte].flat().join(' ') })));
+/** Pages d'une transcription, d'après ses repères « [p. 12] ». Sans aucun repère, toutes : null. */
+export const pagesDe = (livre) => {
+  const pages = [...livre.matchAll(/\[p\. (\d+)\]/g)].map((m) => Number(m[1]));
+  return pages.length ? new Set(pages) : null;
+};
 
-/** Les légendes remises en texte suivi : la transcription d'un chapitre déjà illustré, à ses coupes près. */
-export const transcrire = (legendes) => `${legendes.map((l) => l.texte).join('\n')}\n`;
+/** Légendes des plans dont la page est transcrite, dans l'ordre de lecture. scenes : [{ id, plans: [{ id, page }], textes: { plan: texte } }]. */
+export const legendesDe = (scenes, pages) =>
+  scenes.flatMap(({ id, plans, textes }) =>
+    plans.filter((p) => textes[p.id] && (!pages || pages.has(p.page))).map((p) => ({ lieu: `${id} ${p.id}`, texte: [textes[p.id]].flat().join(' ') })),
+  );
 
-function lancer() {
-  const chemin = (f) => new URL(`../livre/${f}`, import.meta.url);
-  const lire = (f) => readFileSync(chemin(f), 'utf8');
-  if (!existsSync(chemin('textes.json'))) return void console.log('livre/textes.json est absent : rien à comparer dans un clone public.');
-  const textes = JSON.parse(lire('textes.json'));
-  const transcrits = existsSync(chemin('texte')) ? readdirSync(chemin('texte')).flatMap((x) => x.match(/^(ch\d+)\.txt$/)?.[1] ?? []) : [];
-  let faute = false;
-  for (const ch of [...new Set([...Object.keys(textes).map((id) => id.split('-')[0]), ...transcrits])].sort()) {
-    const legendes = legendesDe(textes, ch);
-    const f = `texte/${ch}.txt`;
-    if (!transcrits.includes(ch)) {
-      if (!process.argv.includes('--reconstituer')) {
-        console.log(`${ch} : livre/${f} est absent. Le refaire avec --reconstituer, puis y ajouter les pages suivantes.`);
-        continue;
-      }
-      mkdirSync(chemin('texte'), { recursive: true });
-      writeFileSync(chemin(f), transcrire(legendes));
-    }
-    const { ecarts, coupes, fin } = comparer(legendes, lire(f));
-    console.log(`${ch} : ${legendes.length} légendes, ${ecarts.length} écart(s), ${coupes.length} coupe(s) voulue(s)`);
+/** Scènes dont les légendes sont sur cette machine : { 'ch01-s01': { plan: texte } }, dans l'ordre de lecture. */
+export const lireLegendes = () => Object.fromEntries(fichiers('livre/legendes/', /^(ch.+)\.json$/).map((id) => [id, JSON.parse(lire(`livre/legendes/${id}.json`))]));
+
+/** Transcriptions présentes sur cette machine : { ch01: texte }. */
+export const lireTranscriptions = () => Object.fromEntries(fichiers('livre/texte/', /^(ch\d+)\.txt$/).map((ch) => [ch, lire(`livre/texte/${ch}.txt`)]));
+
+async function lancer() {
+  const [legendes, transcriptions] = [lireLegendes(), lireTranscriptions()];
+  if (!Object.keys(transcriptions).length) return void console.log('Aucune transcription dans livre/texte/ : rien à comparer sur cette machine.');
+  const scenes = await Promise.all(
+    Object.entries(legendes).map(async ([id, textes]) => ({ id, textes, plans: (await import(new URL(`src/histoire/scenes/${id}.js`, DEPOT).href)).default.plans })),
+  );
+  for (const [ch, livre] of Object.entries(transcriptions)) {
+    const pages = pagesDe(livre);
+    const l = legendesDe(
+      scenes.filter((s) => s.id.startsWith(`${ch}-`)),
+      pages,
+    );
+    const { ecarts, coupes, fin } = comparer(l, livre);
+    console.log(`${ch}${pages ? `, p. ${[...pages].join(', ')}` : ''} : ${l.length} légendes, ${ecarts.length} écart(s), ${coupes.length} coupe(s) voulue(s)`);
     for (const e of ecarts) console.log(`  écart  ${e}`);
     for (const c of coupes) console.log(`  coupe  ${c}`);
     if (fin) console.log(`  reste à illustrer : « ${fin.slice(0, 160)}… »`);
-    faute ||= ecarts.length > 0;
+    if (ecarts.length) process.exitCode = 1;
   }
-  if (faute) process.exitCode = 1;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] || '').href) lancer();
+if (import.meta.url === pathToFileURL(process.argv[1] || '').href) await lancer();

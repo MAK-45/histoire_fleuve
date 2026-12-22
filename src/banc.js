@@ -13,8 +13,11 @@ import { creerPersonnage } from './personnages/personnage.js';
 import { Plateau } from './histoire/plateau.js';
 import { CHAPITRES, chargerScene, ESSAIS, STYLE } from './histoire/livre.js';
 import { PERSONNAGES } from './histoire/personnages.js';
-import { tourner } from './histoire/telephone/tournage.js';
-import { cadragesDe, PROPOSITIONS } from './vues/telephone/lecteur.js';
+import { ouvrirVers, prisesDe, tourner } from './histoire/telephone/tournage.js';
+import { h } from './vues/dom.js';
+import { Rouleau } from './vues/telephone/rouleau.js';
+import { Vignette } from './vues/telephone/vignette.js';
+import './vues/telephone/telephone.css';
 
 const st = studio();
 const scenes = [...CHAPITRES.flatMap((c) => c.scenes), ...ESSAIS];
@@ -141,30 +144,88 @@ function scintillement(sujet, t) {
   return { image, tremble, clignote: Math.round(clignote / (vues.length - 2)) };
 }
 
-/** Un plan au format téléphone, à l'instant où la lecture le montre avant de l'animer. largeur : pixels de l'image prévue, sans sa marge. */
-async function affiche({ scene, plan: nom, proposition, largeur }) {
+/** Une image de la lecture au téléphone, à l'instant où le rouleau la montre avant de l'animer, dans une case de l × h pixels. */
+async function peindreDebout({ scene, plan, prise }, l, h, nette) {
   const style = STYLES[STYLE];
-  const p = (await chargerScene(scene)).plans.find((x) => x.id === nom);
-  const vue = PROPOSITIONS.find((x) => x.id === proposition).vue((await cadragesDe(scene))[nom], p);
-  const marge = vue.marge ?? 1;
-  const plateau = await tourner(p, { scene, style, vue });
-  plateau.cadrer({ ...vue.cadre, focale: vue.cadre.focale / marge });
-  const w = Math.round(largeur * marge);
-  const h = Math.round(w / plateau.format);
-  const image = epreuve({ scene: plateau.scene, camera: plateau.camera, style, w, h }, 0);
-  plateau.liberer();
-  const c = document.createElement('canvas');
-  [c.width, c.height] = [w, h];
-  c.getContext('2d').putImageData(image, 0, 0);
-  return c.toDataURL('image/webp', 0.8);
+  const p = await tourner(plan, { scene, style, prise });
+  ouvrirVers(p.camera, prise, l, h);
+  const sujet = { scene: p.scene, camera: p.camera, style, w: l, h };
+  const c = nette ? document.createElement('canvas') : st.photographier({ ...sujet, t: 0 });
+  if (nette) {
+    [c.width, c.height] = [l, h];
+    c.getContext('2d').putImageData(epreuve(sujet, 0), 0, 0);
+  }
+  p.liberer();
+  return c.toDataURL('image/webp', nette ? 0.8 : 0.92);
+}
+
+/** Déroule ces images dans une page de cette largeur, comme le fait la lecture. nomme : écrit au-dessus de chacune le nom de son plan. */
+function derouler(vignettes, { largeur, colonnes = 1, nomme = false }) {
+  const rouleau = new Rouleau(vignettes);
+  const ruban = h('div.tel-ruban', { id: 'planche', 'data-nomme': nomme, style: { '--colonne': `${largeur}px`, '--colonnes': String(colonnes) } }, rouleau.bande);
+  rouleau.vetir(ruban);
+  rouleau.blocs.forEach((b, i) => (b.bloc.dataset.nom = vignettes[i].nom ?? vignettes[i].plan.id));
+  document.body.replaceChildren(ruban);
+  rouleau.mesurer();
+  return rouleau;
+}
+
+/** Les affiches d'une scène : { plan: image }. Leur décor déborde du côté du texte : sur un petit écran, il prend plus de lignes. */
+async function affiches({ scene: id, plans = null, largeur = 640 }) {
+  await document.fonts.load('20px "Young Serif"').catch(() => {});
+  const { vignettes } = await debout({ scene: id, plans });
+  const { places } = derouler(vignettes, { largeur: 320 });
+  const images = {};
+  for (const [i, v] of vignettes.entries()) {
+    const prevue = 1 / v.prise.format;
+    const texte = places[i].h / 320 - prevue;
+    images[v.plan.id] = await peindreDebout(v, largeur, Math.round(largeur * (prevue + texte * 1.1 + 0.02)), true);
+  }
+  document.body.replaceChildren();
+  return images;
+}
+
+/** essais : adresse d'un module { plan: prise ou [prises à comparer] } ; sans lui, les prises de la scène. */
+async function debout({ scene: id, plans = null, essais = null }) {
+  const scene = await chargerScene(id);
+  const prises = essais ? (await import(/* @vite-ignore */ essais)).default : await prisesDe(id, scene.plans);
+  const vignettes = scene.plans
+    .filter((p) => (plans ? plans.includes(p.id) : prises[p.id]))
+    .flatMap((plan) =>
+      [prises[plan.id]].flat().map((prise, i, l) => {
+        const v = new Vignette({ st, style: STYLES[STYLE], scene: id, plan, prise });
+        v.nom = l.length > 1 ? `${plan.id} ${i + 1}` : plan.id;
+        return v;
+      }),
+    );
+  return { vignettes };
+}
+
+/** Le rouleau d'une scène, texte compris, images côte à côte : ce que verra le lecteur sur un écran de cette largeur. */
+async function rouleau({ largeur = 390, colonnes = 4, ...quoi }) {
+  await document.fonts.load('20px "Young Serif"').catch(() => {});
+  const { vignettes } = await debout(quoi);
+  if (!vignettes.length) throw new Error('Rien à dérouler : vérifie la scène et les plans.');
+  const r = derouler(vignettes, { largeur, colonnes: Math.min(colonnes, vignettes.length), nomme: true });
+  for (const [i, v] of vignettes.entries()) v.fixe.src = await peindreDebout(v, largeur, r.places[i].h, false);
+  await Promise.all(vignettes.map((v) => v.fixe.decode()));
+  // Assez loin pour que tout soit peint et tout le texte écrit.
+  r.places = r.places.map((q) => ({ ...q, haut: 0 }));
+  r.maj(0, 1e5);
+  return vignettes.map(
+    (v, i) =>
+      `${v.nom} : ${Math.round((r.places[i].h / largeur) * 100)} % de la largeur en hauteur, dont ${Math.round((r.places[i].h / largeur - 1 / v.prise.format) * 100)} pour le texte`,
+  );
 }
 
 window.banc = {
-  affiche,
-  propositions: PROPOSITIONS.map((p) => p.id),
+  affiches,
+  rouleau,
   styles: Object.keys(STYLES),
   assets: [...ASSETS.keys()],
   scenes,
+  /** Les scènes du récit, sans les planches d'essai. */
+  duLivre: CHAPITRES.flatMap((c) => c.scenes),
   plans: async (id) => (await chargerScene(id)).plans.map((p) => p.id),
   /** Toutes les vues demandées, en une seule image ; scintille : la carte de ce qui clignote au lieu de la photo. */
   async planche({ demandes, colonnes, w, h, scintille = false }) {

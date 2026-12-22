@@ -1,23 +1,19 @@
-/** Une image de la lecture verticale : d'abord son affiche, puis son plateau animé. */
+/** Une image du rouleau : d'abord son affiche, fixe et légère, puis son plateau animé quand vient son tour. */
 import { h } from '../dom.js';
-import { tourner } from '../../histoire/telephone/tournage.js';
+import { ouvrirVers, tourner } from '../../histoire/telephone/tournage.js';
 
-/**
- * Une image : son affiche, fixe et légère, tout de suite ; son plateau animé quand vient son tour.
- * L'affiche reste dessous : ranger le plateau ne laisse jamais de trou.
- */
 export class Vignette {
-  constructor({ st, style, scene, plan, vue, affiche = null }) {
-    Object.assign(this, { st, style, scene, plan, vue, affiche });
+  /** affiche : fn() → promesse de l'adresse de son image fixe, ou de rien. L'affiche reste dessous : ranger le plateau ne laisse jamais de trou. */
+  constructor({ st, style, scene, plan, prise, affiche = async () => null }) {
+    Object.assign(this, { st, style, scene, plan, prise, affiche });
     this.toile = h('canvas');
-    this.fixe = h('img.tel-affiche', { alt: '', decoding: 'async', style: { '--marge': String(vue.marge ?? 1) } });
+    this.fixe = h('img.tel-affiche', { alt: '', decoding: 'async' });
     this.boite = h('div.tel-image', { role: 'img', 'aria-label': plan.alt }, this.fixe, this.toile);
     /** Où le défilement ou la souris penchent la caméra, de -1 à 1. */
     this.vise = { x: 0, y: 0 };
     this.plateau = null;
-    this.prise = null;
-    /** Ce que la proposition ajoute à chaque image : fn(plateau, secondes depuis l'arrivée). */
-    this.surImage = null;
+    this.vue = null;
+    this.annoncee = false;
     /** Le lecteur l'a sous les yeux : son temps court. */
     this.vivante = false;
     this.debut = null;
@@ -26,42 +22,50 @@ export class Vignette {
     this.panne = st ? null : 'cet appareil n’affiche pas la 3D';
   }
 
-  /** Demande l'affiche au réseau, une seule fois. */
-  annoncer() {
-    if (this.affiche && !this.fixe.src) this.fixe.src = this.affiche;
+  /** On approche : l'affiche se demande une seule fois. */
+  async annoncer() {
+    if (this.annoncee) return;
+    this.annoncee = true;
+    const url = await this.affiche();
+    if (url && this.annoncee) this.fixe.src = url;
+  }
+
+  /** On est loin : même son affiche ne pèse plus rien. */
+  oublier() {
+    if (!this.annoncee) return;
+    this.annoncee = false;
+    this.fixe.removeAttribute('src');
   }
 
   async allumer() {
     if (this.plateau) return;
     const p = await tourner(this.plan, this);
     this.plateau = p;
-    this.prise = this.st.ajouter({
+    this.vue = this.st.ajouter({
       toile: this.toile,
       scene: p.scene,
       camera: p.camera,
       style: this.style,
-      cadence: this.vue.cadence ?? this.plan.cadence ?? 30,
+      cadence: this.plan.cadence ?? 30,
       maj: (t, dt) => {
         if (this.vivante) this.debut ??= t;
-        p.camera.aspect = this.toile.clientWidth / Math.max(1, this.toile.clientHeight);
+        ouvrirVers(p.camera, this.prise, this.toile.clientWidth, this.toile.clientHeight);
         const f = dt > 0 ? Math.min(1, dt * 6) : 1;
         p.coup.x += (this.vise.x - p.coup.x) * f;
         p.coup.y += (this.vise.y - p.coup.y) * f;
         // Le temps de l'image part de zéro quand on arrive sur elle : une porte s'ouvre sous les yeux du lecteur.
-        const ici = this.debut === null ? 0 : t - this.debut;
-        this.surImage?.(p, ici);
-        p.maj(ici, this.debut === null ? 0 : dt);
+        p.maj(this.debut === null ? 0 : t - this.debut, this.debut === null ? 0 : dt);
       },
     });
-    this.st.montrer(this.prise);
+    this.st.montrer(this.vue);
     this.boite.dataset.direct = '';
   }
 
   eteindre() {
     if (!this.plateau) return;
-    this.st.retirer(this.prise);
+    this.st.retirer(this.vue);
     this.plateau.liberer();
-    this.plateau = this.prise = this.debut = null;
+    this.plateau = this.vue = this.debut = null;
     delete this.boite.dataset.direct;
     // Un canvas vide ne pèse plus rien ; au téléphone, chacun prend sinon plusieurs Mo.
     this.toile.width = this.toile.height = 0;

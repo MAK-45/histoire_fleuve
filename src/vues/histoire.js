@@ -27,11 +27,9 @@ export async function monter(zone, { etat, suite, encore }) {
   if (!st) zone.append(h('p.ouverture', {}, 'Cet appareil n’affiche pas la 3D. Voici l’histoire en texte, avec la description de chaque case.'));
   for (const c of chapitres) {
     if (c.titre) zone.append(h('header.ouverture', {}, h('h1', {}, c.titre)));
-    for (const id of c.scenes) {
-      const scene = await chargerScene(id);
-      if (!encore()) return null;
-      zone.append(planche(id, scene));
-    }
+    const scenes = await Promise.all(c.scenes.map(chargerScene));
+    if (!encore()) return null;
+    zone.append(...scenes.map((scene, i) => planche(c.scenes[i], scene)));
   }
   if (!st) return null;
 
