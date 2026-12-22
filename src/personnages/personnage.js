@@ -21,6 +21,9 @@ import { realiser } from './realiste.js';
 /** Un personnage est modelé dans le style de son décor. */
 const STYLES = { peinture: peindre, cinema: realiser };
 
+/** Ce que le visage déplace : chaque doublure a le sien, elle partage le reste. */
+const PROPRES = ['position', 'normal'];
+
 const V = () => new THREE.Vector3();
 const hasard = (i) => {
   const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
@@ -45,6 +48,9 @@ export class Personnage {
     this.graine = [...String(adn.graine ?? 'x')].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 1000;
     this.mailles = new Map();
     this.greffes = [];
+    /** Doublures en scène ; pour une doublure, celui qu'elle double et les formes qu'elle a copiées. */
+    this.doublures = 0;
+    this.original = this.copies = null;
     this.prises = {};
     this.base = tableBase(paquet.corps.os);
     this.taille = this.neutre[this.paquet.corps.joints.sommet[0] * 3 + 1] - this.sq.sol;
@@ -98,7 +104,7 @@ export class Personnage {
     const copie = (g) => {
       if (!copies.has(g)) {
         const c = new THREE.BufferGeometry();
-        for (const [nom, a] of Object.entries(g.attributes)) c.setAttribute(nom, nom === 'position' || nom === 'normal' ? a.clone() : a);
+        for (const [nom, a] of Object.entries(g.attributes)) c.setAttribute(nom, PROPRES.includes(nom) ? a.clone() : a);
         c.setIndex(g.index);
         c.userData = g.userData;
         copies.set(g, c);
@@ -126,6 +132,9 @@ export class Personnage {
     d.visage.maj(0);
     d.tenue = this.tenue;
     d.contacts = this.contacts;
+    d.original = this;
+    d.copies = [...copies.values()];
+    this.doublures++;
     return d;
   }
 
@@ -650,6 +659,18 @@ export class Personnage {
   }
 
   vider() {
+    if (this.original) {
+      // Détruire une forme efface aussi ses couleurs de la carte graphique : une doublure rend d'abord celles que les autres montrent encore.
+      const seule = --this.original.doublures === 0;
+      for (const g of this.copies) {
+        if (!seule) {
+          for (const nom of Object.keys(g.attributes)) if (!PROPRES.includes(nom)) g.deleteAttribute(nom);
+          g.setIndex(null);
+        }
+        g.dispose();
+      }
+      this.original = this.copies = null;
+    }
     for (const l of this.mailles.values())
       for (const m of l) {
         m.removeFromParent();

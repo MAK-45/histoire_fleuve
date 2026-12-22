@@ -1,16 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import * as THREE from 'three';
 import { creerAdn, decrire, retoucher, TRANCHES, verifierAdn } from '../src/personnages/adn.js';
 import { ajuster } from '../src/personnages/habillage.js';
 import { modeler } from '../src/personnages/corps.js';
 import { creerSquelette } from '../src/personnages/squelette.js';
 import { POSES } from '../src/personnages/poses.js';
-import { EXPRESSIONS } from '../src/personnages/visage.js';
+import { EXPRESSIONS, Visage } from '../src/personnages/visage.js';
+import { Personnage } from '../src/personnages/personnage.js';
 import { auMoment, convoquer, PERSONNAGES } from '../src/histoire/personnages.js';
 import { chargerCorps } from './outils.js';
 
 const graines = Array.from({ length: 150 }, (_, i) => `essai-${i}`);
-const { corps, garderobe } = await chargerCorps();
+const paquet = await chargerCorps();
+const { corps, garderobe } = paquet;
 const stature = (p) => {
   const y = corps.affichage.de.reduce(([a, b], s) => [Math.min(a, p[s * 3 + 1]), Math.max(b, p[s * 3 + 1])], [9, -9]);
   return y[1] - y[0];
@@ -78,6 +81,33 @@ test('poses et expressions n’utilisent que des os et des muscles qui existent'
   const os = new Set(corps.os.map((o) => o.nom));
   for (const [nom, pose] of Object.entries(POSES)) for (const [k, v] of Object.entries(pose)) if (Array.isArray(v) && k !== 'bassin') assert.ok(os.has(k), `${nom} : ${k}`);
   for (const [nom, e] of Object.entries(EXPRESSIONS)) for (const muscle of Object.keys(e)) assert.ok(corps.expressions.table[muscle], `${nom} : ${muscle}`);
+});
+
+test('ranger une doublure n’efface rien de ce que les autres montrent encore', () => {
+  const p = new Personnage(paquet, creerAdn('essai-1'));
+  const peau = new THREE.BufferGeometry();
+  for (const nom of ['position', 'normal', 'color', 'skinIndex']) peau.setAttribute(nom, new THREE.BufferAttribute(new Float32Array(corps.affichage.de.length * 3), 3));
+  peau.setIndex([0, 1, 2]);
+  p.ajouter('peau', peau, new THREE.MeshBasicMaterial());
+  p.visage = new Visage(corps, p.neutre, peau, []);
+  // Détruire une forme efface de la carte graphique tout ce qu'elle porte à cet instant.
+  const effaces = new Set();
+  const [a, b] = [p.doubler(), p.doubler()];
+  const forme = (d) => d.mailles.get('peau')[0].geometry;
+  const portes = (g) => [...Object.values(g.attributes), g.index];
+  for (const d of [a, b]) forme(d).addEventListener('dispose', (e) => portes(e.target).forEach((x) => x && effaces.add(x)));
+  const montres = portes(forme(b));
+  a.detruire();
+  assert.ok(effaces.size > 0, 'la doublure rangée rend sa propre peau');
+  assert.deepEqual(
+    montres.filter((x) => effaces.has(x)),
+    [],
+  );
+  b.detruire();
+  assert.ok(
+    montres.every((x) => effaces.has(x)),
+    'la dernière rend tout',
+  );
 });
 
 test('la troupe de l’histoire : identifiants uniques, fiches et évolutions valides', () => {
