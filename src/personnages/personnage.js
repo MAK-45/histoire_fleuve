@@ -10,15 +10,16 @@ import * as THREE from 'three';
 import { modeler } from './corps.js';
 import { chargerPaquet } from './paquet.js';
 import { creerSquelette, indexOs } from './squelette.js';
-import { ajuster, geometrieCorps, geometriesPiece, rentrer, superposer } from './habillage.js';
-import { grisonner, matiereCheveux, matiereCornee, matiereOeil, matierePeau, matierePoils, matierePoilsCourts, matiereTissu } from './matieres.js';
+import { ajuster, rentrer, superposer } from './habillage.js';
 import { clipGeste } from './gestes.js';
 import { clipPose, POSES, tableBase } from './poses.js';
 import { poserMain, poserPied } from './contacts.js';
-import { lisser } from './lissage.js';
 import { Visage } from './visage.js';
-import { ton } from '../moteur/couleurs.js';
-import { texture } from './paquet.js';
+import { peindre } from './peinture.js';
+import { realiser } from './realiste.js';
+
+/** Un personnage est modelé dans le style de son décor. */
+const STYLES = { peinture: peindre, cinema: realiser };
 
 const V = () => new THREE.Vector3();
 const hasard = (i) => {
@@ -27,9 +28,10 @@ const hasard = (i) => {
 };
 
 export class Personnage {
-  constructor(paquet, adn) {
+  constructor(paquet, adn, { style = 'peinture' } = {}) {
     this.paquet = paquet;
     this.adn = adn;
+    this.style = style;
     this.objet = new THREE.Group();
     this.objet.name = adn.nom || 'personnage';
     this.neutre = modeler(paquet.corps, adn);
@@ -47,13 +49,15 @@ export class Personnage {
     this.taille = this.neutre[this.paquet.corps.joints.sommet[0] * 3 + 1] - this.sq.sol;
   }
 
-  ajouter(nom, geo, matiere, { ombre = true, recoit = true, ordre = 0 } = {}) {
+  /** Ajoute une maille souple. partage : la matière sert à d'autres, il ne faut pas la détruire. */
+  ajouter(nom, geo, matiere, { ombre = true, recoit = true, ordre = 0, partage = false } = {}) {
     const m = new THREE.SkinnedMesh(geo, matiere);
     m.name = nom;
     m.castShadow = ombre;
     m.receiveShadow = recoit;
     m.renderOrder = ordre;
     m.frustumCulled = false;
+    m.userData.partage = partage;
     m.bind(this.sq.squelette, new THREE.Matrix4());
     this.objet.add(m);
     if (!this.mailles.has(nom)) this.mailles.set(nom, []);
@@ -61,106 +65,28 @@ export class Personnage {
     return m;
   }
 
-  /** Construit la tête et la peau ; à rappeler si l'ADN change. */
+  /** Construit le personnage dans son style ; à rappeler si l'ADN change. */
   async construire(tenue = this.adn.tenue) {
-    const { corps, garderobe, images } = this.paquet;
-    const { adn, neutre } = this;
+    const { corps } = this.paquet;
     this.vider();
-    const nos = indexOs(corps);
-    const pieces = await this.habiller(tenue);
+    const portees = this.ajusterTenue(tenue);
     const caches = new Set();
-    for (const { piece, garder } of pieces) for (const v of piece.caches) if (!garder || garder(corps.sommets, v)) caches.add(v);
-    const geo = geometrieCorps(corps, neutre, caches);
-    this.ajouter('peau', geo, await matierePeau(adn, images));
-
-    // Yeux : un os chacun, cornée transparente séparée du globe.
-    const yeux = garderobe.visage.yeux;
-    const q = ajuster(yeux, neutre);
-    const [gy] = geometriesPiece(yeux, q, corps.peau, { osFixe: (x) => nos.get(x > 0 ? 'eye_l' : 'eye_r') });
-    const c = [this.sq.joints.eye_l, this.sq.joints.eye_r];
-    const relatif = new Float32Array(gy.attributes.position.count * 3);
-    let rayon = 0;
-    const pos = gy.attributes.position;
-    for (let i = 0; i < pos.count; i++) rayon = Math.max(rayon, Math.abs(pos.getY(i) - c[pos.getX(i) > 0 ? 0 : 1].y));
-    for (let i = 0; i < pos.count; i++) {
-      const o = c[pos.getX(i) > 0 ? 0 : 1];
-      relatif[i * 3] = (pos.getX(i) - o.x) / rayon;
-      relatif[i * 3 + 1] = (pos.getY(i) - o.y) / rayon;
-      relatif[i * 3 + 2] = (pos.getZ(i) - o.z) / rayon;
-    }
-    gy.setAttribute('relatif', new THREE.BufferAttribute(relatif, 3));
-    const globe = [];
-    const cornee = [];
-    const uv = gy.attributes.uv;
-    for (let i = 0; i < gy.index.count; i += 3) {
-      const t = [gy.index.getX(i), gy.index.getX(i + 1), gy.index.getX(i + 2)];
-      (uv.getX(t[0]) > 0.865 && uv.getY(t[0]) < 0.135 ? cornee : globe).push(...t);
-    }
-    const gc = new THREE.BufferGeometry();
-    for (const [n, a] of Object.entries(gy.attributes)) gc.setAttribute(n, a);
-    gc.setIndex(cornee);
-    gy.setIndex(globe);
-    this.ajouter('yeux', gy, await matiereOeil(adn.yeux), { ombre: false });
-    this.ajouter('cornee', gc, matiereCornee(), { ombre: false, recoit: false, ordre: 5 });
-
-    // Tout ce qui suit les mouvements du visage.
-    const fixes = [];
-    const surVisage = async (nom, piece, matiere, options) => {
-      const geometries = geometriesPiece(piece, ajuster(piece, neutre), corps.peau);
-      this.ajouter(nom, geometries[0], matiere, options);
-      fixes.push({ piece, geometries });
-    };
-    const poil = ton(grisonner(adn.sourcils?.couleur || adn.cheveux.couleur, (adn.cheveux.gris || 0) * 0.7), -0.05).multiplyScalar(0.7);
-    const homme = adn.genre >= 0.5;
-    await surVisage('sourcils', garderobe.visage[`sourcils${adn.sourcils?.forme ?? 1}`], await matierePoils(`sourcils${adn.sourcils?.forme ?? 1}`, poil, { opacite: adn.sourcils?.densite ?? 0.9 }), { ombre: false, ordre: 3 });
-    const cils = adn.cils ?? (homme ? 1 : 2);
-    await surVisage('cils', garderobe.visage[`cils${cils}`], await matierePoils(`cils${cils}`, homme ? '#2a211c' : '#120d0b', { opacite: homme ? 0.55 : adn.age > 45 || adn.age < 14 ? 0.65 : 0.85 }), { ombre: false, ordre: 4 });
-    // L'intérieur de la bouche est à l'ombre : un peu de lumière propre garde des dents claires.
-    const bouche = async (n, rugosite, lueur) => {
-      const map = await texture(`visage/${n}.webp`, { couleur: true });
-      return new THREE.MeshPhysicalMaterial({ map, emissiveMap: map, emissive: lueur, roughness: rugosite, clearcoat: 0.6, clearcoatRoughness: 0.2 });
-    };
-    await surVisage('dents', garderobe.visage.dents, await bouche('dents', 0.3, '#5c5248'), { ombre: false });
-    await surVisage('langue', garderobe.visage.langue, await bouche('langue', 0.45, '#0c0605'), { ombre: false });
-
-    this.poilsCourts(geo);
-    await this.coiffer();
-    this.visage = new Visage(corps, neutre, geo, fixes);
-    this.visage.exprimer(adn.expression || 'neutre');
+    for (const { piece, cache } of portees) for (const v of piece.caches) if (!cache || cache(corps.sommets, v)) caches.add(v);
+    const rendre = STYLES[this.style];
+    if (!rendre) throw new Error(`Les personnages n’existent pas dans le style « ${this.style} ». Choix : ${Object.keys(STYLES).join(', ')}`);
+    const { geo, fixes, mobiles = [] } = await rendre(this, { portees, caches, coiffure: this.ajusterCoiffure() });
+    this.visage = new Visage(corps, this.neutre, geo, fixes, mobiles);
+    this.visage.exprimer(this.adn.expression || 'neutre');
     this.visage.maj(0);
     this.tenue = tenue;
     return this;
   }
 
-  /** Barbe et cheveux ras : couches de poils qui partagent les sommets de la peau, donc ses expressions. */
-  poilsCourts(peau) {
-    const { adn } = this;
-    const { corps } = this.paquet;
-    const poser = (nom, canal, reglages) => {
-      const g = new THREE.InstancedBufferGeometry();
-      for (const [n, a] of Object.entries(peau.attributes)) g.setAttribute(n, a);
-      const { de } = corps.affichage;
-      const repos = new Float32Array(de.length * 3);
-      de.forEach((s, i) => repos.set(corps.sommets.subarray(s * 3, s * 3 + 3), i * 3));
-      g.setAttribute('repos', new THREE.BufferAttribute(repos, 3));
-      const ix = peau.index.array;
-      const m = peau.attributes.masque;
-      const l = [];
-      for (let i = 0; i < ix.length; i += 3) if (m.array[ix[i] * 4 + canal] + m.array[ix[i + 1] * 4 + canal] + m.array[ix[i + 2] * 4 + canal] > 24) l.push(ix[i], ix[i + 1], ix[i + 2]);
-      if (!l.length) return;
-      g.setIndex(l);
-      g.instanceCount = reglages.couches ?? 12;
-      this.ajouter(nom, g, matierePoilsCourts({ zone: 'xyzw'[canal], ...reglages }), { ombre: false });
-    };
-    const b = adn.barbe;
-    if (b?.longueur > 0) poser('barbe', 1, { couleur: grisonner(b.couleur || adn.cheveux.couleur, b.gris ?? adn.cheveux.gris ?? 0), longueur: b.longueur, densite: b.densite ?? 0.8, chute: 0.5, modele: b.style || 0, couches: b.longueur > 0.012 ? 18 : 12 });
-    if (adn.cheveux.coupe === 'rase') poser('cheveux', 2, { couleur: grisonner(adn.cheveux.couleur, adn.cheveux.gris), longueur: adn.cheveux.longueur ?? 0.004, densite: 1, chute: 0.15, couches: 8 });
-  }
-
-  async coiffer() {
-    const { corps, garderobe } = this.paquet;
-    const { coupe, couleur, gris, meches } = this.adn.cheveux;
-    if (!coupe || coupe === 'chauve' || coupe === 'rase') return;
+  /** Chevelure ajustée au crâne, dégagée du visage et rentrée sous le chapeau ; null pour un crâne ras ou nu. */
+  ajusterCoiffure() {
+    const { garderobe } = this.paquet;
+    const { coupe } = this.adn.cheveux;
+    if (!coupe || coupe === 'chauve' || coupe === 'rase') return null;
     const piece = garderobe.cheveux[coupe];
     if (!piece) throw new Error(`Coupe inconnue : ${coupe}. Choix : ${Object.keys(garderobe.cheveux).join(', ')}, rase, chauve`);
     const q = ajuster(piece, this.neutre);
@@ -180,29 +106,9 @@ export class Personnage {
     };
     const ouverture = { carre: [0.86, 0.045], meche: [0.86, 0.045], carreAsymetrique: [0.6, 0.095], tresse: [0.55, 0.06] }[coupe];
     if (ouverture) this.degagerRegard(q, piece, ...ouverture);
-    // Les reflets s'étirent en travers des mèches, qui partent toutes du sommet du crâne.
+    // Les mèches partent toutes du sommet du crâne.
     const epi = this.sq.joints.sommet.clone().add({ x: 0, y: 0.01, z: -0.025 });
-    const tangentes = (qq, n) => {
-      const t = new Float32Array(qq.length);
-      const d = V();
-      const o = V();
-      for (let i = 0; i < qq.length; i += 3) {
-        d.set(qq[i], qq[i + 1], qq[i + 2]).sub(epi);
-        o.set(n[i], n[i + 1], n[i + 2]).cross(d);
-        if (o.lengthSq() < 1e-10) o.set(1, 0, 0);
-        o.normalize().toArray(t, i);
-      }
-      return t;
-    };
-    // Les chevelures peu détaillées sont arrondies ; les autres ont déjà leurs mèches.
-    const fin = piece.panneaux[0].index.length / 3 < 6000 ? lisser(piece) : null;
-    const qf = fin ? fin.appliquer(q) : q;
-    const caches = this.chapeau ? this.aplatir(qf, this.chapeau) : null;
-    const [g] = geometriesPiece(fin?.piece ?? piece, qf, corps.peau, { retoucher, tangentes, garder: caches && ((i) => !caches[i]) });
-    const { coeur, pointes, uniformes } = await matiereCheveux(coupe, couleur, { gris, meches });
-    this.ajouter('cheveux', g, coeur);
-    this.ajouter('cheveux', g, pointes, { ombre: false, ordre: 6 });
-    this.uniformesCheveux = uniformes;
+    return { coupe, piece, q, retoucher, epi };
   }
 
   /**
@@ -305,9 +211,9 @@ export class Personnage {
     return caches;
   }
 
-  async habiller(tenue) {
-    const { corps, garderobe, images } = this.paquet;
-    const { neutre } = this;
+  /** Pièces portées, ajustées au corps et les unes sur les autres. garder(s) : faux pour un sommet coupé ou recouvert. */
+  ajusterTenue(tenue) {
+    const { corps, garderobe } = this.paquet;
     const portees = [];
     const familles = { bas: 'bas', haut: 'hauts', chaussures: 'chaussures', couvreChef: 'couvreChefs' };
     for (const [place, famille] of Object.entries(familles)) {
@@ -315,7 +221,7 @@ export class Personnage {
       if (!choix) continue;
       const piece = garderobe[famille][choix.piece];
       if (!piece) throw new Error(`Pièce inconnue : ${choix.piece}. Choix : ${Object.keys(garderobe[famille]).join(', ')}`);
-      portees.push({ place, piece, choix, q: ajuster(piece, neutre) });
+      portees.push({ place, piece, choix, q: ajuster(piece, this.neutre) });
     }
     const trouver = (p) => portees.find((x) => x.place === p);
     const [bas, haut, pieds] = ['bas', 'haut', 'chaussures'].map(trouver);
@@ -328,31 +234,13 @@ export class Personnage {
       }
     }
     if (bas && pieds) superposer(bas, pieds, 0.004);
-    const uniformes = [];
     for (const x of portees) {
-      const { piece, choix, q } = x;
-      if (!piece.atelier) piece.atelier = ajuster(piece, corps.sommets);
+      const { piece, choix, couverts } = x;
+      piece.atelier ??= ajuster(piece, corps.sommets);
       const coupe = choix.coupe || null;
-      if (coupe) x.garder = (p, v) => p[v * 3 + 1] > (coupe.bas ?? -9) + 0.012 && Math.abs(p[v * 3]) < (coupe.bras ?? 9) - 0.012;
-      const { couverts } = x;
-      const garder =
-        coupe || couverts
-          ? (s) => !couverts?.[s] && (!coupe || (piece.atelier[s * 3 + 1] >= (coupe.bas ?? -9) && Math.abs(piece.atelier[s * 3]) <= (coupe.bras ?? 9)))
-          : null;
-      const geometries = geometriesPiece(piece, q, corps.peau, { garder });
-      const at = new Float32Array(piece.sommet.length * 3);
-      piece.sommet.forEach((s, i) => at.set(piece.atelier.subarray(s * 3, s * 3 + 3), i * 3));
-      const attribut = new THREE.BufferAttribute(at, 3);
-      const infos = images.tissus[piece.tissu] || {};
-      for (const g of geometries) {
-        g.setAttribute('atelier', attribut);
-        const t = choix.teintes?.[g.userData.panneau] || choix;
-        const m = await matiereTissu({ tissu: piece.tissu, matiere: t.matiere || g.userData.matiere, couleur: t.couleur || '#6b7280', accent: t.accent, fonce: t.fonce, relief: !!infos.relief, ombre: !!infos.ombre, coupe });
-        uniformes.push(m.userData.uniformes);
-        this.ajouter(x.place, g, m);
-      }
+      if (coupe) x.cache = (p, v) => p[v * 3 + 1] > (coupe.bas ?? -9) + 0.012 && Math.abs(p[v * 3]) < (coupe.bras ?? 9) - 0.012;
+      x.garder = coupe || couverts ? (s) => !couverts?.[s] && (!coupe || (piece.atelier[s * 3 + 1] >= (coupe.bas ?? -9) && Math.abs(piece.atelier[s * 3]) <= (coupe.bras ?? 9))) : null;
     }
-    this.uniformesTissus = uniformes;
     this.chapeau = trouver('couvreChef')?.q ?? null;
     return portees;
   }
@@ -613,7 +501,7 @@ export class Personnage {
       for (const m of l) {
         m.removeFromParent();
         m.geometry.dispose();
-        m.material.dispose();
+        if (!m.userData.partage) m.material.dispose();
       }
     this.mailles.clear();
     this.points = null;
@@ -628,10 +516,10 @@ export class Personnage {
   }
 }
 
-/** Crée un personnage à partir de son ADN. tenue : remplace celle de l'ADN ; geste : pose de départ. */
-export async function creerPersonnage(adn, { tenue = adn.tenue, geste = 'debout' } = {}) {
+/** Crée un personnage à partir de son ADN. tenue : remplace celle de l'ADN ; geste : pose de départ ; style : 'peinture' ou 'cinema'. */
+export async function creerPersonnage(adn, { tenue = adn.tenue, geste = 'debout', style = 'peinture' } = {}) {
   const paquet = await chargerPaquet();
-  const p = new Personnage(paquet, adn);
+  const p = new Personnage(paquet, adn, { style });
   await p.construire(tenue);
   p.jouer(geste, { fondu: 0 });
   p.maj(0, 0);

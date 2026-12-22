@@ -22,7 +22,7 @@ export function ajuster(piece, p) {
 }
 
 /** Poids de peau d'une pièce : ceux du corps, au même endroit. */
-function poidsPiece(piece, peau) {
+export function poidsPiece(piece, peau) {
   if (piece.peau) return piece.peau;
   const n = piece.ref.length / 3;
   const os = new Uint16Array(n * 4);

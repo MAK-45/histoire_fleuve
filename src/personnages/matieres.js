@@ -59,10 +59,12 @@ export function couleurTeint({ clarte = 0.75, chaleur = 0 } = {}) {
   return c;
 }
 
+/** Photo de peau qui convient à l'âge, au teint et au genre. */
+export const nomPeau = (adn) => `${adn.age < 42 ? 'jeune' : adn.age < 62 ? 'mur' : 'age'}-${adn.teint.clarte < 0.42 ? 'fonce' : 'clair'}-${adn.genre >= 0.5 ? 'h' : 'f'}`;
+
 export async function matierePeau(adn, images) {
-  const teinte = adn.teint.clarte < 0.42 ? 'fonce' : 'clair';
-  const age = adn.age < 42 ? 'jeune' : adn.age < 62 ? 'mur' : 'age';
-  const nom = `${age}-${teinte}-${adn.genre >= 0.5 ? 'h' : 'f'}`;
+  const nom = nomPeau(adn);
+  const age = nom.split('-')[0];
   const map = await texture(`peaux/${nom}.webp`, { couleur: true });
   const cheveux = grisonner(adn.cheveux.couleur, adn.cheveux.gris);
   const barbe = adn.barbe || {};

@@ -2,6 +2,7 @@
  * Morphologie : calcule le corps d'un personnage à partir de son ADN.
  * Tout le reste (squelette, vêtements, cheveux, yeux) se cale ensuite sur ces sommets.
  */
+export { normales } from '../moteur/surface.js';
 
 const trois = (x) => [Math.max(0, 1 - x * 2), 0, Math.max(0, x * 2 - 1)].map((v, i, l) => (i === 1 ? 1 - l[0] - l[2] : v));
 
@@ -93,38 +94,4 @@ export function modeler(corps, adn) {
   const k = lireTable(CROISSANCE[0], age) * (1 - genre) + lireTable(CROISSANCE[1], age) * genre;
   if (k !== 1) for (let i = 0; i < p.length; i++) p[i] *= k;
   return p;
-}
-
-/** Normales lissées par sommet ; index : triangles (cotes = 3) ou quadrilatères (cotes = 4). */
-export function normales(p, index, cotes = 3, n = new Float32Array(p.length)) {
-  n.fill(0);
-  for (let i = 0; i < index.length; i += cotes) {
-    const a = index[i] * 3;
-    const b = index[i + 1] * 3;
-    const c = index[i + 2] * 3;
-    const d = cotes === 4 ? index[i + 3] * 3 : c;
-    // Produit des diagonales : normale moyenne du quadrilatère (ou du triangle), pondérée par son aire.
-    const ux = p[c] - p[a];
-    const uy = p[c + 1] - p[a + 1];
-    const uz = p[c + 2] - p[a + 2];
-    const vx = p[d] - p[b];
-    const vy = p[d + 1] - p[b + 1];
-    const vz = p[d + 2] - p[b + 2];
-    const x = uy * vz - uz * vy;
-    const y = uz * vx - ux * vz;
-    const z = ux * vy - uy * vx;
-    for (let k = 0; k < cotes; k++) {
-      const q = index[i + k] * 3;
-      n[q] += x;
-      n[q + 1] += y;
-      n[q + 2] += z;
-    }
-  }
-  for (let i = 0; i < n.length; i += 3) {
-    const l = Math.hypot(n[i], n[i + 1], n[i + 2]) || 1;
-    n[i] /= l;
-    n[i + 1] /= l;
-    n[i + 2] /= l;
-  }
-  return n;
 }

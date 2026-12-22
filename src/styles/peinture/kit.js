@@ -13,16 +13,17 @@ import { peser } from '../../moteur/peau.js';
 
 const OMBRE = new THREE.Color('#4a3f78');
 
-function materiau({ coup }) {
+function materiau({ coup, decoupe = null }) {
   const m = new THREE.ShaderMaterial({
     lights: true,
     fog: true,
     vertexColors: true,
     side: THREE.DoubleSide,
-    defines: coup ? { COUP: 1 } : {},
+    defines: { ...(coup && { COUP: 1 }), ...(decoupe && { DECOUPE: 1 }) },
     uniforms: {
       ...THREE.UniformsUtils.merge([THREE.UniformsLib.lights, THREE.UniformsLib.fog, { uOmbre: { value: OMBRE }, uLumiere: { value: new THREE.Color('#fff1cf') } }]),
       uTemps: ecran.uTemps,
+      ...(decoupe && { uDecoupe: { value: decoupe } }),
     },
     vertexShader: /* glsl */ `
       #include <common>
@@ -36,7 +37,13 @@ function materiau({ coup }) {
         attribute vec3 aCoup; // hasard du coup, valeur ajoutée, amplitude du frémissement
         varying vec2 vCoup;
       #endif
+      #ifdef DECOUPE
+        varying vec2 vDecoupe;
+      #endif
       void main() {
+        #ifdef DECOUPE
+          vDecoupe = uv;
+        #endif
         #include <color_vertex>
         #include <beginnormal_vertex>
         #include <skinbase_vertex>
@@ -63,6 +70,10 @@ function materiau({ coup }) {
       #ifdef COUP
         varying vec2 vCoup;
       #endif
+      #ifdef DECOUPE
+        uniform sampler2D uDecoupe;
+        varying vec2 vDecoupe;
+      #endif
       #include <common>
       #include <color_pars_fragment>
       #include <lights_pars_begin>
@@ -70,6 +81,9 @@ function materiau({ coup }) {
       #include <shadowmask_pars_fragment>
       #include <fog_pars_fragment>
       void main() {
+        #ifdef DECOUPE
+          if (texture2D(uDecoupe, vDecoupe).a < 0.45) discard;
+        #endif
         vec3 base = vColor.rgb;
         float jour = dot(normalize(vN), directionalLights[0].direction);
         #ifdef COUP
@@ -95,6 +109,12 @@ function materiau({ coup }) {
 
 let mats;
 export const materiaux = () => (mats ??= { coup: materiau({ coup: true }), fond: materiau({ coup: false }) });
+const decoupes = new Map();
+/** Sous-couche dont une image découpe le bord (pointes d'une chevelure). */
+export function fondDecoupe(texture) {
+  if (!decoupes.has(texture)) decoupes.set(texture, materiau({ coup: false, decoupe: texture }));
+  return decoupes.get(texture);
+}
 
 const _t = V();
 const _c = V();

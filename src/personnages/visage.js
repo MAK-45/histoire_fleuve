@@ -2,7 +2,7 @@
  * Expressions du visage : déforme la peau (et tout ce qui y est fixé) par muscles, en douceur.
  * Travaille sur le processeur, uniquement sur les sommets concernés et seulement quand quelque chose bouge.
  */
-import { deformerCreux } from './corps.js';
+import { deformerCreux, normales } from './corps.js';
 import { ajuster } from './habillage.js';
 
 const deux = (nom, v) => ({ [nom.replace('*', 'G')]: v, [nom.replace('*', 'D')]: v });
@@ -25,14 +25,33 @@ export const EXPRESSIONS = {
   sommeil: { ...deux('paupiere*.fermee', 1), ...deux('sourcil*.interne', 0.2), 'bouche.parle': 0.12 },
 };
 
+/** Sommets et faces que les expressions peuvent déplacer ; calculés une fois pour tous les personnages. */
+export function zoneVisage(corps) {
+  if (corps.zoneVisage) return corps.zoneVisage;
+  const touche = new Uint8Array(corps.n);
+  for (const i of corps.expressions.indices) touche[i] = 1;
+  const quads = [];
+  for (let i = 0; i < corps.faces.length; i += 4) if (touche[corps.faces[i]] || touche[corps.faces[i + 1]] || touche[corps.faces[i + 2]] || touche[corps.faces[i + 3]]) quads.push(i);
+  const bord = new Uint8Array(corps.n);
+  for (const i of quads) for (let k = 0; k < 4; k++) bord[corps.faces[i + k]] = 1;
+  const affiches = [];
+  corps.affichage.de.forEach((s, i) => bord[s] && affiches.push(i));
+  corps.zoneVisage = { sommets: Uint32Array.from([...touche.keys()].filter((i) => touche[i])), quads: Uint32Array.from(quads), affiches: Uint32Array.from(affiches), bord: Uint32Array.from([...bord.keys()].filter((i) => bord[i])), touche };
+  return corps.zoneVisage;
+}
+
 export class Visage {
-  /** pieces : [{ piece, geos, geometries }] fixées au visage (sourcils, cils, dents, langue, barbe). */
-  constructor(corps, neutre, geoCorps, pieces) {
+  /**
+   * pieces : [{ piece, geometries }] fixées au visage (sourcils, cils, dents, langue).
+   * mobiles : [{ maj(p, n) }] autres éléments à replacer quand la peau bouge (touches de peinture).
+   */
+  constructor(corps, neutre, geoCorps, pieces, mobiles = []) {
     this.corps = corps;
     this.neutre = neutre;
     this.p = new Float32Array(neutre);
     this.geo = geoCorps;
     this.pieces = pieces;
+    this.mobiles = mobiles;
     this.cible = {};
     this.actuel = {};
     this.vitesse = 7;
@@ -41,18 +60,7 @@ export class Visage {
 
   preparer() {
     const { corps, geo } = this;
-    if (!corps.zoneVisage) {
-      const touche = new Uint8Array(corps.n);
-      for (const i of corps.expressions.indices) touche[i] = 1;
-      const quads = [];
-      for (let i = 0; i < corps.faces.length; i += 4) if (touche[corps.faces[i]] || touche[corps.faces[i + 1]] || touche[corps.faces[i + 2]] || touche[corps.faces[i + 3]]) quads.push(i);
-      const bord = new Uint8Array(corps.n);
-      for (const i of quads) for (let k = 0; k < 4; k++) bord[corps.faces[i + k]] = 1;
-      const affiches = [];
-      corps.affichage.de.forEach((s, i) => bord[s] && affiches.push(i));
-      corps.zoneVisage = { sommets: Uint32Array.from([...touche.keys()].filter((i) => touche[i])), quads: Uint32Array.from(quads), affiches: Uint32Array.from(affiches), touche };
-    }
-    const { affiches } = corps.zoneVisage;
+    const { affiches } = zoneVisage(corps);
     // Normales de départ, pour ne corriger que la différence dans la zone du visage.
     this.n0 = this.normalesZone(this.neutre);
     this.nor0 = new Float32Array(affiches.length * 3);
@@ -151,5 +159,18 @@ export class Visage {
       }
       a.needsUpdate = true;
     }
+    if (!this.mobiles.length) return;
+    // Normales de tous les sommets du corps : celles du repos, corrigées là où le visage a bougé.
+    this.nu ??= normales(neutre, corps.faces, 4);
+    this.nuNeutre ??= new Float32Array(this.nu);
+    for (const i of corps.zoneVisage.bord) {
+      const s = i * 3;
+      const l0 = Math.hypot(this.n0[s], this.n0[s + 1], this.n0[s + 2]) || 1;
+      const l1 = Math.hypot(n1[s], n1[s + 1], n1[s + 2]) || 1;
+      const v = [0, 1, 2].map((c) => this.nuNeutre[s + c] + n1[s + c] / l1 - this.n0[s + c] / l0);
+      const l = Math.hypot(...v) || 1;
+      for (let c = 0; c < 3; c++) this.nu[s + c] = v[c] / l;
+    }
+    for (const m of this.mobiles) m.maj(p, this.nu);
   }
 }
