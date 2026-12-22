@@ -14,7 +14,7 @@ Photographier, puis **ouvrir l'image** et la regarder en entier. Une capture san
 ```bash
 npm run capture -- --scene <id>                       # tous les plans
 npm run capture -- --scene <id> --plan <p> --t 0,1,2,3   # un mouvement
-npm run capture -- --scene <id> --plan <p> --taille 390x700  # cadrage d'un téléphone
+npm run rouleau -- <id>                                # la lecture au téléphone, texte compris
 npm run capture -- --asset <id> --angles 4
 npm run capture -- --perso <id ou graine> --cadre visage
 npm run capture -- --scene <id> --scintille           # aussi avec --asset : en rouge, ce qui clignote
@@ -34,7 +34,7 @@ La capture utilise un rendu logiciel : elle est plus lente et un peu moins fine 
 
 **La lumière.** Le visage reste lisible du côté sombre. Pas de trait de lumière qui passe sous un mur. Même source d'un plan à l'autre.
 
-**Le cadre.** Sujet bien placé, rien de coupé au mauvais endroit, pas de bord de décor visible, y compris au format téléphone.
+**Le cadre.** Sujet bien placé, rien de coupé au mauvais endroit, pas de bord de décor visible. Au téléphone, voir aussi la liste de `/cadrer-telephone`.
 
 **Le mouvement.** La boucle se raccorde sans saut. La peinture tient en place : `--scintille` annonce 0 pixel qui tremble, et aucune plaque rouge. Avec « Pause » ou les animations réduites, l'image fixe reste belle.
 

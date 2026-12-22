@@ -14,9 +14,14 @@
       "Bash(npm run catalogue)",
       "Bash(npm run asset *)",
       "Bash(npm run casting *)",
+      "Bash(npm run reprendre)",
+      "Bash(npm run rouleau *)",
+      "Bash(npm run affiches *)",
+      "Bash(npm run fidelite)",
+      "Bash(npm run livraison *)",
       "Bash(npm test)"
     ],
-    "deny": ["Read(./.env)", "Read(./.env.*)", "Edit(./public/corps/**)", "Edit(./docs/assets.md)"]
+    "deny": ["Read(./.env)", "Read(./.env.*)", "Edit(./public/corps/**)", "Edit(./docs/assets.md)", "Edit(./docs/jeu.md)"]
   },
   "hooks": {
     "PostToolUse": [

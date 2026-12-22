@@ -1,6 +1,6 @@
 # Histoire fleuve
 
-Un livre illustré interactif. Chaque scène du récit devient une planche de bande dessinée dont les cases sont de vrais plateaux de cinéma en 3D : la pluie tombe, le paysage défile, les personnages respirent et la caméra change d'angle d'une case à l'autre.
+Un livre illustré interactif. Chaque scène du récit devient une planche de bande dessinée dont les cases sont de vrais plateaux de cinéma en 3D : la pluie tombe, le paysage défile, les personnages respirent et la caméra change d'angle d'une case à l'autre. Au téléphone, les mêmes images se suivent sur une longue toile peinte qu'on fait défiler du doigt.
 
 ## Lancer la page
 
@@ -18,45 +18,49 @@ Puis ouvrir l'adresse affichée. `npm run build` construit la version à publier
 | Rubrique    | Contenu                                                                                                  |
 | ----------- | -------------------------------------------------------------------------------------------------------- |
 | Histoire    | Les planches du livre. Une case s'ouvre en plein cadre ; flèches ou glissement pour avancer.             |
-| Téléphone   | La lecture qui défile, image par image, au format d'un téléphone. Quatre propositions à comparer.        |
+| Téléphone   | La lecture qui défile : une image à la fois, texte dans la toile, qui s'anime quand on arrive sur elle.  |
 | Personnages | L'éditeur : une graine donne une personne complète, chaque groupe se verrouille, se relance ou se règle. |
 | Assets      | La bibliothèque d'objets et de décors, avec recherche par mots-clés en français et en anglais.           |
 | Styles      | Six objets modelés dans six styles, pour comparer.                                                       |
 
 ## Donner des pages à Claude Code
 
-1. Envoyer les pages dans la conversation (photos, PDF ou texte).
-2. Demander : « Illustre ces pages ». Claude suit la procédure de `.claude/skills/illustrer-pages/`.
-3. Relire la page, puis dire ce qui ne va pas : un visage, un décor, un cadrage. Les scènes déjà validées ne bougent plus.
+1. Ouvrir une session sur ce dépôt, **branche `Claude_work_2`**. Les autres branches sont d'anciens essais : Claude n'y trouverait ni le livre, ni ses procédures.
+2. Envoyer les pages dans la conversation (photos, PDF ou texte). Un mot suffit : « Voici la suite ».
+3. Claude suit `.claude/skills/illustrer-pages/` : il sait où en est l'histoire, lit les pages, tourne toutes les scènes, les cadre pour le téléphone et met la page à jour.
+4. Relire, puis dire ce qui ne va pas : un visage, un décor, un cadrage. Les scènes déjà parues ne bougent que sur demande.
 
-Le dépôt est public. Les pages reçues restent dans le dossier `livre/`, que Git ignore ; aucun passage du livre n'est poussé sans ton accord. Le texte affiché sous les cases est donc gardé avec ta page privée, et une nouvelle session l'y reprend : ne partage pas cette page.
+Le dépôt est public. Les pages reçues, le texte du livre et les images qui le montrent restent hors de Git, dans `livre/` et `affiches/` ; ils ne sont joints qu'à ta page privée, qui les garde d'une session à l'autre. Ne partage pas cette page.
 
 ## Commandes
 
 | Commande                                         | Effet                                                                                            |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `npm run reprendre`                              | Dit où en est le livre, et ce qu'il reste à faire                                                |
 | `npm run verifier`                               | Lint, catalogue, tests et construction                                                           |
 | `npm run controle`                               | Ouvre la page construite dans un navigateur, sur ordinateur et téléphone, et cherche les erreurs |
 | `npm run asset -- barque`                        | Cherche un asset déjà modelé                                                                     |
 | `npm run casting -- --genre f --ages 30-40 roux` | Cherche des personnages proches d'une description                                                |
 | `npm run capture -- --scene ch01-s03`            | Photographie tous les plans d'une scène dans `captures/`                                         |
-| `npm run affiches`                               | Fabrique les images fixes de la lecture au téléphone, montrées le temps que chacune s'anime      |
+| `npm run rouleau -- ch01-s03`                    | Photographie la scène comme on la lit au téléphone, texte compris                                |
+| `npm run affiches -- ch01-s03`                   | Fabrique les images fixes de la lecture au téléphone, montrées le temps que chacune s'anime      |
 | `npm run fidelite`                               | Compare les légendes au texte du livre, phrase par phrase                                        |
-| `npm run catalogue`                              | Met à jour l'index `docs/assets.md`                                                              |
+| `npm run livraison -- fichiers.json`             | Prépare la mise à jour de la page privée : les fichiers à envoyer, ceux à retirer                |
+| `npm run catalogue`                              | Met à jour les index `docs/assets.md` et `docs/jeu.md`                                           |
 
-`controle`, `capture` et `affiches` demandent Playwright et Chromium : `npm install -g playwright && npx playwright install chromium`.
+`controle`, `capture`, `rouleau` et `affiches` demandent Playwright et Chromium : `npm install -g playwright && npx playwright install chromium`.
 
 ## Organisation
 
 ```
-src/histoire/      le livre : ordre de lecture, scènes, troupe, plateau de tournage
+src/histoire/      le livre : ordre de lecture, scènes, prises de vue au téléphone, troupe, plateau de tournage
 src/assets/        la bibliothèque : un dossier par objet
 src/personnages/   création, animation et peinture des personnages
 src/styles/        les six styles ; peinture/ est celui du livre
 src/moteur/        rendu, géométrie, lumière, mouvement
 src/vues/          les rubriques de la page ; telephone/ est la lecture qui défile
 public/corps/      morphologies, vêtements et gestes, fabriqués par scripts/corps/
-docs/              style, mémoire du récit, index des assets, crédits
+docs/              style, mémoire du récit, index des assets et du jeu des acteurs, crédits
 .claude/           règles, procédures et réglages pour Claude Code
 ```
 

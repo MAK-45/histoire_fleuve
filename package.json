@@ -15,6 +15,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "catalogue": "node scripts/catalogue.js",
+    "reprendre": "node scripts/reprendre.js",
     "asset": "node scripts/chercher-asset.js",
     "casting": "node scripts/casting.js",
     "fidelite": "node scripts/fidelite.js",
@@ -22,6 +23,7 @@
     "rouleau": "node scripts/rouleau.js",
     "affiches": "node scripts/affiches.js",
     "controle": "node scripts/controle.js",
+    "livraison": "node scripts/livraison.js",
     "verifier": "npm run lint && npm run catalogue -- --verifier && npm test && npm run build"
   },
   "dependencies": {

@@ -1,37 +1,50 @@
 # Histoire fleuve
 
-Livre illustré interactif : chaque scène du livre devient une planche de BD dont les cases sont des plans 3D animés (Three.js, sans framework). Tout est en français : code, commentaires, interface, commits.
+Livre illustré interactif : chaque scène du livre devient une planche de BD dont les cases sont des plans 3D animés (Three.js, sans framework), et une longue toile peinte à lire au téléphone. Tout est en français : code, commentaires, interface, commits.
+
+## Commencer
+
+- **Des pages du livre arrivent, ou l'auteur demande la suite : lancer aussitôt la skill `illustrer-pages`.** Elle donne l'état du livre et toutes les étapes, jusqu'à la page mise à jour. Ne pas explorer le dépôt avant.
+- Autre demande : `npm run reprendre` dit où en est le livre, sur quelle branche se placer et ce qui manque.
+- Branche de travail : `Claude_work_2`, choisie par l'auteur. On y travaille et on y pousse, même si la session en propose une autre. Les autres branches sont d'anciens essais sans rapport. Pas de pull request sans demande.
 
 ## Commandes
 
 - `npm run dev` : page en direct. `npm run build` : construit `dist/`.
 - `npm run verifier` : lint, catalogue, tests, construction. **À faire passer avant chaque commit.**
-- `npm run build && npm run controle` : ouvre la vraie page dans un navigateur (ordinateur et téléphone) ; à lancer dès qu'une vue ou une scène change.
+- `npm run controle` : ouvre la page construite dans un navigateur (ordinateur et téléphone) ; à lancer dès qu'une vue ou une scène change.
 - `npm run asset -- <mots>` : cherche un asset existant (français ou anglais).
 - `npm run casting -- --genre f --ages 30-40 roux` : cherche des graines de personnages proches d'une description.
 - `npm run capture -- --scene <id>` (ou `--asset`, `--perso`) : photographie le rendu dans `captures/`. Regarder l'image avant de dire que c'est réussi.
-- `npm run affiches` : fabrique dans `affiches/` (hors de Git) les images fixes de la lecture au téléphone. À refaire avant de construire si un cadrage, une scène ou le style a changé, ou si le dossier manque.
-- `npm run fidelite` : compare les légendes de `livre/textes.json` au texte transcrit ; signale toute phrase oubliée, changée ou déplacée.
-- `npm run catalogue` : réécrit `docs/assets.md` après l'ajout ou la modification d'une fiche.
+- `npm run rouleau -- <id>` : photographie la scène comme on la lit au téléphone, texte compris.
+- `npm run affiches -- <id> <id>` : fabrique dans `affiches/` les images fixes du téléphone, pour les scènes dont un plan, un cadrage ou le texte a changé. `--toutes` si le style change.
+- `npm run fidelite` : compare les légendes au texte transcrit ; signale toute phrase oubliée, changée ou déplacée.
+- `npm run livraison -- <liste>` : dit quels fichiers envoyer à la page privée (skill `livrer`).
+- `npm run catalogue` : réécrit `docs/assets.md` et `docs/jeu.md` après l'ajout d'un asset, d'un geste ou d'un vêtement.
+
+Ces rendus sont lourds : deux à la fois, jamais plus.
 
 ## Règles du livre
 
 - Le texte du livre commande. Ne rien inventer : ni dialogue, ni suite, ni détail qui contredit une page. Une ambiguïté qui change le sens se demande ; une page illisible se signale.
-- Illustrer **toutes** les scènes, pas seulement les moments forts, avec des angles de caméra variés.
+- Illustrer **toutes** les scènes, sans résumer, avec des angles de caméra variés.
 - Une scène NSFW devient une scène SFW qui garde l'enjeu et l'émotion (ellipse, hors-champ, visage, décor, objet).
 - Un personnage récurrent garde son ADN pour toujours (`src/histoire/personnages.js`). Il change par une `evolution` datée ; on ne retouche jamais une scène déjà parue.
-- Le dépôt est **public** : ne jamais pousser les pages du livre ni de nouveaux passages de son texte sans accord explicite. Les pages reçues vont dans `livre/`, ignoré par Git ; les légendes dans `livre/textes.json`, rattachées aux plans par `chargerScene`.
-- Une nouvelle session démarre sans `livre/` ni `affiches/`. Avant de construire, reprendre `livre/textes.json` parmi les fichiers de la page privée de l'auteur (artefact « Histoire fleuve »), puis `npm run fidelite -- --reconstituer`. Mettre la page à jour sans ce fichier effacerait le texte du livre. La page reste privée : elle contient ce texte.
-- Style retenu par l'auteur : Peinture (`docs/style.md`). La peinture tient en place, sans frémissement ni scintillement.
+- Choix de l'auteur : style Peinture (`docs/style.md`) ; des personnages réalistes, peints comme le décor ; une peinture qui tient en place, sans frémissement ni scintillement ; le rouleau peint pour la lecture au téléphone, son écran.
+
+## Texte du livre et page privée
+
+- Le dépôt est **public** : ne jamais pousser les pages du livre ni de nouveaux passages de son texte sans accord explicite. Un test le vérifie.
+- Hors de Git : `livre/` (photos, transcriptions, `livre/legendes/<scène>.json`) et `affiches/`. La construction les joint à la page, que l'auteur lit dans un artefact privé ; elle doit le rester.
+- Une nouvelle session démarre sans eux, et c'est normal : ceux des scènes parues sont dans la page et y restent quand on la met à jour. Elle ne fait que ceux de ses scènes.
 
 ## Où est quoi
 
-- `src/histoire/livre.js` : ordre de lecture. `src/histoire/scenes/<id>.js` : une scène, ses plans. `src/histoire/plateau.js` : décor, acteurs, lumière et caméra d'un plan.
-- `src/assets/<categorie>/<id>/` : `fiche.js` (mots-clés, taille, paramètres) et un fichier par style. `docs/assets.md` : index complet.
+- `src/histoire/` : `chapitres.js` (ordre de lecture), `scenes/<id>.js` (une scène, ses plans), `telephone/<id>.js` (ses prises de vue debout), `personnages.js` (la troupe), `plateau.js` (décor, acteurs, lumière et caméra d'un plan), `chambre.js` (le décor des dormeurs).
+- `src/assets/<categorie>/<id>/` : `fiche.js` (mots-clés, taille, paramètres) et un fichier par style.
 - `src/personnages/` : ADN, morphologie, gestes, contacts des mains, peinture des corps. `public/corps/` : données fabriquées par `scripts/corps/`, jamais éditées à la main.
-- `src/styles/peinture/` : la technique du livre. `src/moteur/` : rendu partagé. `src/vues/` : les rubriques de la page.
-- `src/histoire/telephone/` : cadrages debout d'une scène ; `src/vues/telephone/` : la lecture qui défile et ses quatre propositions, à l'essai sur `ch01-s01`.
-- `docs/bible.md` : mémoire du récit (personnages, lieux, objets, chronologie). La lire avant et la compléter après chaque lot de pages.
+- `src/styles/peinture/` : la technique du livre. `src/moteur/` : rendu partagé. `src/vues/` : les rubriques de la page ; `src/vues/telephone/` : le rouleau peint.
+- `docs/bible.md` : mémoire du récit (personnages, lieux, objets, chronologie). La lire avant et la compléter après chaque lot de pages. `docs/assets.md` et `docs/jeu.md` : index des objets et de ce que savent faire les acteurs.
 
 ## Conventions qui surprennent
 
@@ -41,8 +54,8 @@ Livre illustré interactif : chaque scène du livre devient une planche de BD do
 - Aucune géométrie créée à chaque image : on anime des positions, des rotations, des instances.
 - Un nouvel asset se découvre tout seul (`import.meta.glob`) : rien à déclarer.
 - Le texte affiché passe par `h()` de `src/vues/dom.js`, donc par `textContent`.
+- Un crochet reformate chaque fichier écrit (Prettier) : relire avant une modification exacte.
 
-## Travailler ici
+## Skills
 
-- Illustrer des pages : `/illustrer-pages`. Modeler un objet : `/creer-asset`. Ajouter ou faire évoluer quelqu'un : `/creer-personnage`. Contrôler une image : `/verifier-rendu`.
-- Branche de travail : `Claude_work_2`. Pas de pull request sans demande.
+`/illustrer-pages` : des pages reçues à la page mise à jour. Elle appelle les autres : `/creer-personnage`, `/creer-asset`, `/verifier-rendu`, `/cadrer-telephone`, `/livrer`.

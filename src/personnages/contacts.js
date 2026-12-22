@@ -8,7 +8,7 @@ const V = (...a) => new THREE.Vector3(...a);
 const Q = () => new THREE.Quaternion();
 
 /** Points du corps utilisables comme cible (mètres, sur le corps moyen) ; suffixes G et D pour les côtés. */
-const REPERES = {
+export const REPERES = {
   menton: [0, 0.613, 0.127],
   bouche: [0, 0.661, 0.16],
   nez: [0, 0.69, 0.168],

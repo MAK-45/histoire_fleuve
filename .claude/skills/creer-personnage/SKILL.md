@@ -14,7 +14,7 @@ Demande : $ARGUMENTS
 1. Relever dans les pages tout ce qui le décrit : âge, corps, visage, cheveux, vêtements, façon de se tenir, et ce que les autres en disent. Chercher aussi son nom dans `docs/bible.md` et `src/histoire/personnages.js` : il existe peut-être déjà.
 2. Chercher des visages proches : `npm run casting -- --genre f --ages 30-40 roux mince`. Les mots sont ceux de la description française.
 3. Les regarder : `npm run capture -- --perso <graine:genre:tranche>,… --cadre visage`. Choisir celui dont l'expression au repos va avec le caractère.
-4. Copier son ADN complet : `npm run casting -- --adn <graine:genre:tranche>`. Le mettre dans `PERSONNAGES`, puis corriger ce que le livre précise avec les chemins de `retoucher` (`'cheveux.couleur'`, `'traits.nez.longueur'`, `age`). Bornes et choix : `src/personnages/listes.js`.
+4. Copier son ADN complet : `npm run casting -- --adn <graine:genre:tranche>`. Le mettre dans `PERSONNAGES`, puis corriger ce que le livre précise avec les chemins de `retoucher` (`'cheveux.couleur'`, `'traits.nez.longueur'`, `age`). Vêtements, coupes, barbes : `docs/jeu.md`. Curseurs et couleurs : `src/personnages/listes.js`. Cicatrices, veines, sueur, corps glabre ou inhumain : en tête de `src/personnages/particularites.js`.
 5. Donner une tenue par occasion du récit (`tenues: { voyage: …, nuit: … }`). La silhouette et une couleur propre à chacun le font reconnaître de loin.
 6. Le regarder de face, de profil et en pied, puis à côté des personnages déjà créés : deux personnes d'une même scène ne doivent pas se confondre.
 7. Noter dans `docs/bible.md` ce que dit le livre (page) et ce que nous avons choisi.

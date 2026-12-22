@@ -7,7 +7,7 @@ import { lireFiches, RACINE } from '../scripts/fiches.js';
 
 const DOSSIER = join(RACINE, 'src/histoire/scenes');
 const fichiers = (await readdir(DOSSIER)).filter((f) => f.endsWith('.js'));
-const livre = await readFile(join(RACINE, 'src/histoire/livre.js'), 'utf8');
+const livre = (await Promise.all(['chapitres.js', 'livre.js'].map((f) => readFile(join(RACINE, 'src/histoire', f), 'utf8')))).join('\n');
 const ids = new Set((await lireFiches()).map((f) => f.id));
 
 test('les scènes citées par le livre existent, et toutes les scènes sont citées', () => {
