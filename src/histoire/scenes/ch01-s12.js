@@ -181,7 +181,7 @@ export default {
         p.cadrer({ de: [-0.55, 0.75, 2.75], vers: [0.86, 0.03, 0], focale: 34, derive: [0.12, 0.1, 0] });
         // Vite, puis presque plus : la vitesse va et vient sans à-coup.
         const T = 8;
-        await chute(p, (t) => 1.7 * t + (1.5 * T * Math.sin((t / T) * Math.PI * 2)) / (Math.PI * 2), { portee: 17 });
+        await chute(p, (t) => 1.7 * t + (1.5 * T * Math.sin((t / T) * Math.PI * 2)) / (Math.PI * 2), { portee: 17, sauf: [...COLONNES, [0, 0, 1], [1, 0, 1], [-1, 0, 1]] });
       },
     },
   ],

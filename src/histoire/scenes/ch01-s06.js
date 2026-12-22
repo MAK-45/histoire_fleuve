@@ -41,12 +41,15 @@ export default {
       nom: 'La stupeur',
       format: 1,
       page: 8,
-      alt: 'En plongée, son visage figé, les yeux grands ouverts et les lèvres entrouvertes ; ses bras restent écartés, immobiles au-dessus du vide.',
+      alt: 'De face, son visage figé, les yeux grands ouverts et les lèvres entrouvertes ; derrière lui, le vide pâle tourne lentement.',
       async tourner(p) {
         const voute = eclairerVide(p, { depuis: [1.2, 1.9, 0.9], vers: [0.5, 0, 0], rayon: 1.2 });
         const { a, axe } = await suspendre(p, 'triestin', { geste: 'suspendu', angle: () => 0, expression: 'surprise' });
-        p.cadrer({ de: [1.05, 1.12, 0.06], vers: [0.6, 0.02, 0], focale: 36, repere: axe, haut: [1, 0.4, 0] });
-        p.action(() => a.regarder(p.camera.position, { tete: 0.15 }));
+        p.cadrer({ de: [0.64, 0.92, 0.12], vers: [0.7, 0.03, 0], focale: 44, repere: axe, haut: [1, 0.4, 0] });
+        p.action(() => {
+          a.exprimer({ 'oeilG.grand': 1, 'oeilD.grand': 1, 'sourcilG.haut': 0.9, 'sourcilD.haut': 0.9, 'bouche.ouverte': 0.28 });
+          a.regarder(p.camera.position, { tete: 0.3 });
+        });
         // Lui ne bouge plus ; c'est le monde qui tourne.
         p.action((t) => (voute.rotation.x = t * 0.09));
       },

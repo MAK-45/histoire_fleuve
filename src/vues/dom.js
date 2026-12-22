@@ -16,6 +16,14 @@ export function h(type, props = {}, ...enfants) {
   return e;
 }
 
+/** Typographie du livre : apostrophes courbes ; une ligne ne se coupe ni avant « ; : ! ? » ni juste après un guillemet ouvrant. */
+export const soigner = (t) =>
+  t
+    .replace(/'/g, '’')
+    .replace(/ ([;!?])/g, '\u202f$1')
+    .replace(/ ([:»])/g, '\u00a0$1')
+    .replace(/« /g, '«\u00a0');
+
 /** Groupe de choix exclusifs : boutons radio présentés en ligne. */
 export function choix({ nom, legende, options, valeur, au, cache = true }) {
   const f = h('fieldset.choix', { id: nom }, h(`legend${cache ? '.lecteur' : ''}`, {}, legende));

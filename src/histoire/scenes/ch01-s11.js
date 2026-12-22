@@ -76,13 +76,15 @@ export default {
       nom: 'Ne pas s’arrêter',
       format: 1.15,
       page: 9,
-      alt: 'Gros plan sur son visage en plein effort, dents serrées, le regard braqué sur la tige floue au premier plan.',
+      alt: 'Gros plan sur son visage couvert de sueur : lèvres serrées, sourcils froncés, il garde les yeux braqués droit devant lui, vers la tige.',
       async tourner(p) {
         eclairerVide(p, { depuis: [1.4, 1.5, 0.9], vers: [0.72, 0, 0], rayon: 0.5 });
         p.fond(BRUME, [BRUME, 2, 11]);
         const { a, axe } = await suspendre(p, 'triestin', { geste: 'crawl1', angle: (t) => Math.PI + 0.1 * Math.sin(t * 1.4), expression: 'determination', etat: TREMPE });
         p.action((t) => {
-          a.enchainer(t, CRAWL, 1.5);
+          // Bras gauche tendu, il force ; le droit reste en arrière et dégage le visage.
+          const v = 0.5 - 0.5 * Math.cos(t * 1.1);
+          a.melanger({ crawl1: 1 - 0.45 * v, crawl2: 0.45 * v });
           axe.position.x = 0.01 * Math.sin(t * 2.1) + tremble(t);
           a.regarder([1.62, 0.14, 0.3], { tete: 0.85 });
         });

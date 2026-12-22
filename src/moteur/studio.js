@@ -8,7 +8,6 @@ const LARGEUR_FINE = 2200;
 export const ecran = {
   uTaille: { value: new THREE.Vector2(800, 600) },
   uDpr: { value: 1 },
-  uTemps: { value: 0 },
 };
 
 /**
@@ -220,7 +219,6 @@ export class Studio {
     this.rendu.setScissor(0, 0, w, h);
     ecran.uTaille.value.set(w, h);
     ecran.uDpr.value = dpr;
-    ecran.uTemps.value = t;
     style?.avantImage?.(t, scene);
     // Plusieurs plans d'une même scène partagent la carte d'ombres de l'instant.
     const ombres = neuve || scene.userData.ombres !== t;

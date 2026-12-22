@@ -55,7 +55,7 @@ export default {
       nom: 'Il s’en était moqué',
       format: 1.2,
       page: 8,
-      alt: 'Un vieil homme en costume sombre, à sa table, rit aux éclats devant un livre ouvert sur des images de paradis et d’enfer.',
+      alt: 'Le vieil homme, en costume sombre et cravate rouge, rit aux éclats à sa table devant un livre ouvert sur des images de paradis et d’enfer.',
       async tourner(p) {
         p.ambiance({ lumiere: '#ffd9a0', ombre: '#4b4468', penombre: 0.36 });
         p.fond(['#5b4a4a', '#2f2838']);

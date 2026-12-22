@@ -57,7 +57,8 @@ Pour chaque scène, trois à sept plans. Chaque phrase du livre appartient à un
 
 1. `npm run capture -- --scene <id>` puis `/verifier-rendu`. Regarder chaque plan à côté du texte et corriger jusqu'à ce que l'image dise la même chose.
 2. Pour un mouvement, capturer plusieurs instants : `--plan <plan> --t 0,1,2,3`.
-3. `npm run verifier`, puis `npm run build && npm run controle`.
+3. `npm run fidelite` : aucune phrase oubliée, changée ou déplacée ; une coupe volontaire se marque « […] ».
+4. `npm run verifier`, puis `npm run build && npm run controle`.
 
 ## 7. Clore
 

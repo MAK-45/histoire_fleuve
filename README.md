@@ -38,7 +38,8 @@ Le dépôt est public. Les pages reçues restent dans le dossier `livre/`, que G
 | `npm run controle`                               | Ouvre la page construite dans un navigateur, sur ordinateur et téléphone, et cherche les erreurs |
 | `npm run asset -- barque`                        | Cherche un asset déjà modelé                                                                     |
 | `npm run casting -- --genre f --ages 30-40 roux` | Cherche des personnages proches d'une description                                                |
-| `npm run capture -- --scene essai-matin`         | Photographie tous les plans d'une scène dans `captures/`                                         |
+| `npm run capture -- --scene ch01-s03`            | Photographie tous les plans d'une scène dans `captures/`                                         |
+| `npm run fidelite`                               | Compare les légendes au texte du livre, phrase par phrase                                        |
 | `npm run catalogue`                              | Met à jour l'index `docs/assets.md`                                                              |
 
 `controle` et `capture` demandent Playwright et Chromium : `npm install -g playwright && npx playwright install chromium`.

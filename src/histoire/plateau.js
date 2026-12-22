@@ -15,29 +15,18 @@ import { construireAsset } from '../assets/registre.js';
 import { retoucher } from '../personnages/adn.js';
 import { creerPersonnage } from '../personnages/personnage.js';
 import { liberer } from '../moteur/geo.js';
+import { Reserve } from '../moteur/reserve.js';
 import { convoquer } from './personnages.js';
 
 const V = (a) => (a?.isVector3 ? a.clone() : new THREE.Vector3(...a));
 
-/** Réserve : un objet immobile n'est modelé qu'une fois, les plans suivants en reçoivent une copie légère. */
-const reserve = new Map();
-function sortir(id, style, params) {
-  const cle = `${style.id}|${id}|${JSON.stringify(params)}`;
-  if (reserve.has(cle)) return reserve.get(cle).clone();
-  const o = construireAsset(id, style, params);
-  if (o.userData.animer) return o;
-  o.traverse((m) => m.geometry && (m.geometry.userData.partage = true));
-  reserve.set(cle, o);
-  return o.clone();
-}
-
+/** Remise : un objet immobile n'est modelé qu'une fois, les plans suivants en reçoivent une copie légère. */
+const remise = new Reserve(16, (o) => {
+  o.traverse((m) => m.geometry && (m.geometry.userData.partage = false));
+  liberer(o);
+});
 /** Loges : un personnage habillé n'est peint qu'une fois ; chaque plan engage une doublure. */
-const loges = new Map();
-async function engager(adn, tenue, style) {
-  const cle = `${style.id}|${JSON.stringify([adn, tenue])}`;
-  if (!loges.has(cle)) loges.set(cle, creerPersonnage(adn, { tenue, style: style.id }));
-  return (await loges.get(cle)).doubler();
-}
+const loges = new Reserve(4, (perso) => perso.detruire());
 
 export class Plateau {
   /**
@@ -54,6 +43,8 @@ export class Plateau {
     this.actions = [];
     this.suites = [];
     this.fins = [];
+    /** Ce que ce plateau rendra en partant. */
+    this.emprunts = [];
     /** Décalage de la caméra demandé par le lecteur (souris, doigt), de -1 à 1. */
     this.coup = { x: 0, y: 0 };
     this.prise = { de: V([0, 1.5, 4]), vers: V([0, 1, 0]), focale: 35, roulis: 0, derive: null, periode: 16, ampleur: 0.035, repere: null, haut: null };
@@ -79,9 +70,22 @@ export class Plateau {
     return this;
   }
 
+  /** Un objet animé est à ce plan seul ; un objet immobile vient de la remise. */
+  sortir(id, params) {
+    const cle = `${this.style.id}|${id}|${JSON.stringify(params)}`;
+    let neuf = null;
+    if (!remise.choses.has(cle)) {
+      neuf = construireAsset(id, this.style, params);
+      if (neuf.userData.animer) return neuf;
+      neuf.traverse((m) => m.geometry && (m.geometry.userData.partage = true));
+    }
+    this.emprunts.push([remise, cle]);
+    return remise.prendre(cle, () => neuf).clone();
+  }
+
   /** Pose un asset de la bibliothèque. Les autres options sont les paramètres de sa fiche. */
   poser(id, { pos = [0, 0, 0], rot = 0, ech = 1, dans = this.scene, ...params } = {}) {
-    const o = sortir(id, this.style, params);
+    const o = this.sortir(id, params);
     o.position.set(...pos);
     if (Array.isArray(rot)) o.rotation.set(...rot);
     else o.rotation.y = rot;
@@ -106,7 +110,10 @@ export class Plateau {
     const adn = etat ? retoucher(fiche.adn, etat) : fiche.adn;
     const habits = typeof tenue === 'string' ? fiche.tenues?.[tenue] : tenue;
     if (typeof tenue === 'string' && !habits) throw new Error(`Tenue inconnue : ${tenue}. Choix : ${Object.keys(fiche.tenues || {}).join(', ')}`);
-    const a = await engager(adn, habits || adn.tenue, this.style);
+    const habit = habits || adn.tenue;
+    const cle = `${this.style.id}|${JSON.stringify([adn, habit])}`;
+    this.emprunts.push([loges, cle]);
+    const a = (await loges.prendre(cle, () => creerPersonnage(adn, { tenue: habit, style: this.style.id }))).doubler();
     a.jouer(geste, { fondu: 0, debut });
     a.objet.position.set(...pos);
     a.objet.rotation.y = rot;
@@ -194,5 +201,6 @@ export class Plateau {
     liberer(this.scene);
     this.projecteur?.traverse((l) => l.shadow?.dispose());
     this.scene.clear();
+    for (const [r, cle] of this.emprunts.splice(0)) r.rendre(cle);
   }
 }

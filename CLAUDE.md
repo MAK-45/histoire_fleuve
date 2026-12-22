@@ -10,6 +10,7 @@ Livre illustré interactif : chaque scène du livre devient une planche de BD do
 - `npm run asset -- <mots>` : cherche un asset existant (français ou anglais).
 - `npm run casting -- --genre f --ages 30-40 roux` : cherche des graines de personnages proches d'une description.
 - `npm run capture -- --scene <id>` (ou `--asset`, `--perso`) : photographie le rendu dans `captures/`. Regarder l'image avant de dire que c'est réussi.
+- `npm run fidelite` : compare les légendes de `livre/textes.json` au texte transcrit ; signale toute phrase oubliée, changée ou déplacée.
 - `npm run catalogue` : réécrit `docs/assets.md` après l'ajout ou la modification d'une fiche.
 
 ## Règles du livre

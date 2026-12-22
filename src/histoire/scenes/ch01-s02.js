@@ -61,7 +61,7 @@ export default {
       nom: 'Très gros plan',
       format: 2.5,
       page: 7,
-      alt: 'Deux yeux clairs s’ouvrent d’un coup, écarquillés, dans un visage jeune et sans un poil.',
+      alt: 'Deux yeux bruns s’ouvrent d’un coup, écarquillés, dans un visage jeune et sans un poil.',
       async tourner(p) {
         eclairerVide(p, { depuis: [0.5, 1.6, 0.9], vers: [0.72, 0.05, 0], rayon: 0.4 });
         const { a, axe } = await suspendre(p, 'triestin', { angle: () => 0, geste: 'suspendu', expression: 'sommeil' });

@@ -4,7 +4,7 @@ import { STYLES } from '../styles/index.js';
 import { Plateau } from '../histoire/plateau.js';
 import { suivreChargement } from '../personnages/paquet.js';
 import { CHAPITRES, chargerScene, ESSAIS, STYLE } from '../histoire/livre.js';
-import { calme, h } from './dom.js';
+import { calme, h, soigner } from './dom.js';
 
 export async function monter(zone, { etat, suite, encore }) {
   const st = studio();
@@ -68,7 +68,7 @@ export async function monter(zone, { etat, suite, encore }) {
       return h(
         'figcaption.recit',
         {},
-        textes.map((t) => h('p', {}, t)),
+        textes.map((t) => h('p', {}, soigner(t))),
       );
     return plan.nom ? h('figcaption', {}, plan.nom) : null;
   }
@@ -118,7 +118,12 @@ export async function monter(zone, { etat, suite, encore }) {
     enCours = k;
     k.attente.textContent = 'Cette case se peint…';
     const p = new Plateau(style, { format: k.plan.format, scene: k.scene });
-    await k.plan.tourner(p);
+    try {
+      await k.plan.tourner(p);
+    } catch (e) {
+      p.liberer();
+      throw e;
+    }
     if (fini || !k.voulue) return p.liberer();
     k.plateau = p;
     // Plusieurs cases bougent ensemble : 30 images par seconde chacune suffisent.

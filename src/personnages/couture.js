@@ -107,7 +107,7 @@ function tailler(corps, faces, garder, finesse) {
 }
 
 /** Bords libres d'une pièce, en lignes de sommets : là où se cousent les ourlets. */
-function bords(index) {
+export function bords(index) {
   const compte = new Map();
   for (let i = 0; i < index.length; i += 3)
     for (let k = 0; k < 3; k++) {
