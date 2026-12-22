@@ -1,9 +1,8 @@
 /** Chapitre 1, p. 9. Il nage dans l'air vers la tige, contre une force qui grandit, et la touche du bout des doigts. */
 import { hasard } from '../../moteur/mouvement.js';
 import { lisse } from '../../moteur/geo.js';
-import { BRUME, chambre, eclairerVide, suspendre, tendreVers, TIGE } from '../chambre.js';
+import { BRUME, chambre, eclairerVide, suspendre, tasser, tendreVers, TIGE } from '../chambre.js';
 
-const FORCE = ['#ffffff', '#e8f2f6', '#cfe0ea'];
 const SIROP = ['#e0a552', '#c8842f', '#f0c987', '#b06f28'];
 const CRAWL = ['crawl1', 'crawl2', 'crawl3', 'crawl4'];
 const TREMPE = { 'marques.sueur': 1 };
@@ -58,10 +57,11 @@ export default {
         p.poser('tige', { pos: [TIGE[0], -1.05, 0], fine: true });
         p.poser('tige', { pos: [TIGE[0], 1.05, 0] });
         p.poser('tige', { pos: [TIGE[0], -3.15, 0] });
-        p.poser('champ', { pos: TIGE, rayon: 0.4, longueur: 1.1, nombre: 20, trait: 0.0075, vitesse: 0.55, couleurs: FORCE });
+        const ecart = (t) => 0.24 - 0.09 * lisse(0.3, 2.6, t % 5) + 0.09 * lisse(3.4, 5, t % 5);
+        tasser(p, ecart, { longueur: 1, nombre: 11, trait: 0.0075, vitesse: 0.4 });
         const { a } = await tendreVers(p, 'triestin', {
           cote: 'l',
-          ecart: (t) => 0.24 - 0.09 * lisse(0.3, 2.6, t % 5) + 0.09 * lisse(3.4, 5, t % 5) + tremble(t),
+          ecart: (t) => ecart(t) + tremble(t),
           angle: () => Math.PI - 0.5,
           expression: 'effort',
           etat: { 'marques.sueur': 0.5 },

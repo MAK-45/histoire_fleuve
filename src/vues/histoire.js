@@ -126,8 +126,8 @@ export async function monter(zone, { etat, suite, encore }) {
     }
     if (fini || !k.voulue) return p.liberer();
     k.plateau = p;
-    // Plusieurs cases bougent ensemble : 30 images par seconde chacune suffisent.
-    k.vue = filmer(k, k.toile, 30);
+    // Plusieurs cases bougent ensemble : 30 images par seconde suffisent, sauf quand tout file dans l'image.
+    k.vue = filmer(k, k.toile, k.plan.cadence ?? 30);
     k.vue.suspendue = !!grand;
     st.montrer(k.vue);
     k.figure.dataset.prete = '';

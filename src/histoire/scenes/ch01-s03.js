@@ -2,10 +2,9 @@
 import * as THREE from 'three';
 import { lisse } from '../../moteur/geo.js';
 import { positionRepere } from '../../personnages/contacts.js';
-import { eclairerVide, suspendre, tendreVers, TIGE, TOUR } from '../chambre.js';
+import { eclairerVide, suspendre, tasser, tendreVers, TIGE, TOUR } from '../chambre.js';
 
 const AMBRE = ['#c98a3a', '#b5722a', '#dba354', '#96591f'];
-const FORCE = ['#ffffff', '#eaf4f8', '#cfe3ee'];
 const AXE_Z = new THREE.Vector3(0, 0, 1);
 
 /** Va-et-vient doux entre 0 et 1, sans à-coup. */
@@ -113,9 +112,10 @@ export default {
         eclairerVide(p, { depuis: [0.2, 1.7, 1.6], vers: [0.95, 0.05, 0], rayon: 0.6 });
         p.cadrer({ de: [0.62, 0.42, 1.02], vers: [0.99, 0, 0], focale: 50, derive: [0.06, 0, 0] });
         p.poser('tige', { pos: [TIGE[0], -1.05, 0], fine: true });
-        p.poser('champ', { pos: TIGE, rayon: 0.36, longueur: 0.95, nombre: 18, trait: 0.007, vitesse: 0.36, couleurs: FORCE });
-        // Il avance, bute, recule.
-        await tendreVers(p, 'triestin', { ecart: (t) => 0.2 - 0.035 * allee(t, 3.2), angle: () => 0.2, expression: 'effort' });
+        // Il avance, bute, recule ; les lignes se tassent entre ses doigts et la tige.
+        const ecart = (t) => 0.2 - 0.035 * allee(t, 3.2);
+        tasser(p, ecart, { longueur: 0.86, nombre: 10, trait: 0.007, vitesse: 0.32 });
+        await tendreVers(p, 'triestin', { ecart, angle: () => 0.2, expression: 'effort' });
       },
     },
     {
@@ -128,7 +128,7 @@ export default {
         eclairerVide(p, { depuis: [0.4, 2.4, 1.8], vers: [0.2, 0, 0], rayon: 1.3 });
         p.cadrer({ de: [-0.05, 0.95, 2.6], vers: [0.24, 0.02, 0], focale: 38, derive: [0.12, 0, 0] });
         deuxTiges(p, { pieds: false });
-        p.poser('champ', { pos: TIGE, rayon: 0.32, longueur: 1.1, nombre: 14, trait: 0.007, vitesse: 0.3, couleurs: FORCE });
+        tasser(p, () => 0.15, { rayon: 0.15, longueur: 0.9, nombre: 9, trait: 0.0075, vitesse: 0.28 });
         await tendreVers(p, 'triestin', { ecart: () => 0.15, angle: (t) => 0.1 + 1.35 * lisse(0, 1, allee(t, 14)), expression: 'concentration' });
       },
     },
@@ -142,10 +142,11 @@ export default {
         eclairerVide(p, { depuis: [0.2, 1.6, 1.2], vers: [1, 0.02, 0], rayon: 0.4 });
         p.cadrer({ de: [1.34, -0.2, 0.42], vers: [0.98, 0, 0], focale: 60, derive: [0.03, 0, 0] });
         p.poser('tige', { pos: [TIGE[0], -1.05, 0], fine: true });
-        p.poser('champ', { pos: TIGE, rayon: 0.22, longueur: 0.7, nombre: 13, trait: 0.0035, vitesse: 0.5, couleurs: FORCE });
         // Il gagne deux centimètres en tremblant d'effort ; aussitôt, la rotation s'accentue.
+        const ecart = (t) => 0.13 - 0.02 * lisse(0.4, 3.6, t % 8) + 0.02 * lisse(6.6, 8, t % 8);
+        tasser(p, ecart, { rayon: 0.13, longueur: 0.62, nombre: 9, trait: 0.0035, vitesse: 0.36 });
         await tendreVers(p, 'triestin', {
-          ecart: (t) => 0.13 - 0.02 * lisse(0.4, 3.6, t % 8) + 0.02 * lisse(6.6, 8, t % 8) + 0.0012 * Math.sin(t * 23),
+          ecart: (t) => ecart(t) + 0.0012 * Math.sin(t * 23),
           angle: (t) => 0.2 + 0.7 * lisse(3.2, 6.4, t % 8) - 0.7 * lisse(6.8, 8, t % 8),
           expression: 'effort',
         });

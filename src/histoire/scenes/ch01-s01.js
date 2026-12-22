@@ -163,6 +163,7 @@ export default {
       id: 'grelots',
       nom: 'Insert',
       format: 1.2,
+      cadence: 60,
       page: 7,
       alt: 'Gros plan sur le harnais rouge et or du dromadaire : le vent de sable agite une rangée de grelots.',
       async tourner(p) {
@@ -172,7 +173,7 @@ export default {
         const ciel = p.poser('lointain', { pos: [0, -2.6, -7], largeur: 24, hauteur: 9, horizon: 0.3, temps: 'desert', eau: false, arbres: false });
         ciel.traverse((o) => (o.castShadow = false));
         p.poser('dromadaire', { pos: [0, 0, 0], rot: 0.35, vent: 1.5 });
-        p.poser('sable', { pos: [0.4, 0.2, 0.9], zone: [6, 1.3], hauteur: 2.4, densite: 2, vitesse: 4.4 });
+        p.poser('sable', { pos: [0.4, 0.2, 0.9], zone: [6, 1.3], hauteur: 2.4, densite: 2, vitesse: 2.6 });
         p.cadrer({ de: [2.4, 1, 2.6], vers: [0.38, 1.06, 1.05], focale: 74, derive: [0.06, 0.02, 0] });
       },
     },

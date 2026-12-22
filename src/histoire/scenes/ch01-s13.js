@@ -27,6 +27,7 @@ export default {
       id: 'face',
       nom: 'En face',
       format: 1.5,
+      cadence: 60,
       page: 9,
       alt: 'Par-dessus son épaule, au-delà de la tige qu’il serre à deux mains, des dormeurs descendent l’un après l’autre.',
       async tourner(p) {
@@ -53,6 +54,7 @@ export default {
       id: 'vitesse',
       nom: 'Comme une pierre',
       format: 0.7,
+      cadence: 60,
       page: 9,
       alt: 'En contre-plongée, la colonne de corps fond vers nous à toute allure, striée de longs traits clairs.',
       async tourner(p) {
@@ -83,6 +85,7 @@ export default {
       id: 'colonne',
       nom: 'La colonne',
       format: 2.2,
+      cadence: 60,
       page: 9,
       alt: 'Vue d’ensemble : accroché à sa tige, minuscule, il regarde passer une colonne de corps qui tombent tous à la même distance les uns des autres, tournant lentement sur eux-mêmes, au milieu des rangées immobiles.',
       async tourner(p) {

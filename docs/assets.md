@@ -176,10 +176,10 @@ Lignes de force pâles : autour d’une tige verticale, des arcs qui s’en éca
 - Paramètre `forme` ('tige') : tige : arcs autour d’un axe vertical ; cocon : coque allongée le long de x
 - Paramètre `rayon` (0.45) : Distance où la force s’éteint, en mètres
 - Paramètre `longueur` (1.2) : Hauteur du champ, ou longueur du cocon
-- Paramètre `nombre` (14) : Nombre de lignes par coque
+- Paramètre `nombre` (14) : Nombre de lignes par coque ; il y a quatre coques autour d’une tige
 - Paramètre `trait` (0.008) : Épaisseur des lignes
 - Paramètre `couleurs` (['#f6fafa','#e3edf1','#d3e2ea']) : Couleurs des lignes
-- Paramètre `vitesse` (0.28) : Coques émises par seconde autour de la tige
+- Paramètre `vitesse` (0.28) : Ondes par seconde qui partent de la tige
 - Paramètre `rupture` (0) : Cocon : secondes avant qu’il éclate ; 0 : il reste entier
 - Paramètre `periode` (7) : Cocon : durée au bout de laquelle il se reforme
 - Code : src/assets/effet/champ/ (peinture)
@@ -364,7 +364,7 @@ Vent chargé de sable qui file vers +X : traînées fines, voiles bas et grains.
 - Paramètre `zone` ([6,3]) : Longueur et profondeur couvertes, en mètres
 - Paramètre `hauteur` (2.4) : Hauteur du souffle
 - Paramètre `densite` (1) : 0.5 = brise, 1 = vent, 2 = tempête
-- Paramètre `vitesse` (3.2) : Mètres par seconde
+- Paramètre `vitesse` (2.2) : Mètres par seconde
 - Paramètre `couleur` ('#f6cf8f') : Couleur du sable en l’air
 - Code : src/assets/meteo/sable/ (peinture)
 

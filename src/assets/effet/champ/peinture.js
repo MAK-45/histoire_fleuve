@@ -7,15 +7,21 @@ export default function champPeinture(k, o) {
 }
 
 function autourDeLaTige(k, { rayon, longueur, nombre, trait, couleurs, vitesse }) {
-  const COQUES = 4;
-  const coques = Array.from({ length: COQUES }, (_, c) =>
+  // Rayon et hauteur de chaque coque, de la tige vers le dehors.
+  const COQUES = [
+    [0.3, 0.62],
+    [0.54, 0.8],
+    [0.78, 0.92],
+    [1, 1],
+  ];
+  const coques = COQUES.map(([large, haute], c) =>
     k.groupe(
       `coque${c}`,
       (g) => {
         const A = g.alea;
         for (let i = 0; i < nombre; i++) {
           const a = ((i + A.entre(-0.3, 0.3) + c * 0.5) / nombre) * Math.PI * 2;
-          const [r, h] = [rayon * A.entre(0.88, 1.08), (longueur / 2) * A.entre(0.75, 1.08)];
+          const [r, h] = [rayon * large * A.entre(0.92, 1.06), (longueur / 2) * haute * A.entre(0.85, 1.08)];
           const coupe = A.entre(-0.5, 0.5);
           for (const [f0, f1] of [
             [-0.98, coupe - 0.07],
@@ -33,11 +39,11 @@ function autourDeLaTige(k, { rayon, longueur, nombre, trait, couleurs, vitesse }
       { ombre: false },
     ),
   );
-  // Chaque coque naît sur la tige, s'en écarte et s'éteint : les lignes poussent sans arrêt vers le dehors.
+  // Une onde part de la tige et gonfle les coques l'une après l'autre : la force pousse vers le dehors, aucune ligne ne naît ni ne meurt.
   return (t) =>
     coques.forEach((g, c) => {
-      const u = (t * vitesse + c / COQUES) % 1;
-      g.scale.set(mix(0.1, 1, u), Math.max(0.001, Math.sin(Math.PI * u) ** 0.6), mix(0.1, 1, u));
+      const e = 1 + 0.09 * Math.sin((t * vitesse - c * 0.17) * Math.PI * 2);
+      g.scale.set(e, 1, e);
     });
 }
 

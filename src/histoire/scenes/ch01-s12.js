@@ -1,8 +1,7 @@
 /** Chapitre 1, p. 9. Le contact rompt le charme : il tombe, s'agrippe à la tige et freine sa chute. */
 import { lisse } from '../../moteur/geo.js';
-import { battement, BRUME, chambre, dresser, dresserTiges, eclairerVide, empoigner, suspendre, TIGE } from '../chambre.js';
+import { battement, BRUME, chambre, dresser, dresserTiges, eclairerVide, empoigner, FORCE, suspendre, TIGE } from '../chambre.js';
 
-const FORCE = ['#ffffff', '#e8f2f6', '#cfe0ea'];
 const FEU = ['#ff8a3a', '#ffd27a', '#e2432c', '#fff0c4'];
 const TREMPE = { 'marques.sueur': 0.7 };
 const autour = [
@@ -43,6 +42,7 @@ export default {
       id: 'tombe',
       nom: 'Le bas',
       format: 0.72,
+      cadence: 60,
       page: 9,
       alt: 'Vu d’en haut, il tombe, bras et jambes écartés, dans le puits sans fond que forment les tiges rouges ; les rangées de dormeurs remontent autour de lui.',
       async tourner(p) {
@@ -62,6 +62,7 @@ export default {
       id: 'eclate',
       nom: 'Le cocon éclate',
       format: 1.7,
+      cadence: 60,
       page: 9,
       alt: 'Le cocon de filets clairs se brise en morceaux qui s’envolent sans bruit ; son corps bascule, les pieds vers le bas.',
       async tourner(p) {
@@ -88,6 +89,7 @@ export default {
       id: 'agrippe',
       nom: 'Une main',
       format: 1.15,
+      cadence: 60,
       page: 9,
       alt: 'En pleine chute, sa main gauche se referme sur la tige rouge ; le bras se tend, le visage se crispe.',
       async tourner(p) {
@@ -108,6 +110,7 @@ export default {
       id: 'hanche',
       nom: 'La hanche',
       format: 1.3,
+      cadence: 60,
       page: 9,
       alt: 'De face, suspendu par la main gauche, il est jeté contre la tige : sa hanche la heurte, des traits rouges éclatent au point du choc, son visage se tord de douleur.',
       async tourner(p) {
@@ -142,6 +145,7 @@ export default {
       id: 'paume',
       nom: 'La brûlure',
       format: 1.55,
+      cadence: 60,
       page: 9,
       alt: 'Très gros plan de sa main serrée sur la tige, qui glisse ; la peau rougit, des étincelles orange jaillissent entre les doigts.',
       async tourner(p) {
@@ -166,6 +170,7 @@ export default {
       id: 'freine',
       nom: 'À deux mains',
       format: 0.72,
+      cadence: 60,
       page: 9,
       alt: 'Suspendu à la tige par les deux mains, il ralentit ; autour de lui, les rangées cessent peu à peu de remonter.',
       async tourner(p) {

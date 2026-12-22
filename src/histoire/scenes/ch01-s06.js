@@ -68,6 +68,7 @@ export default {
       id: 'craque',
       nom: 'Le craquement',
       format: 2.4,
+      cadence: 60,
       page: 8,
       alt: 'La vitre se fend et vole en éclats ; derrière, d’un seul coup, tout est net.',
       async tourner(p) {

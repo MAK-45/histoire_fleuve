@@ -20,6 +20,8 @@ export const TOUR = 10;
 export const BRUME = '#bcc4c8';
 /** La tige la plus proche de la tête du héros : à vingt centimètres, dans l'axe de son corps. */
 export const TIGE = [1.1, 0, 0];
+/** Couleurs de la force invisible, quand il faut la montrer. */
+export const FORCE = ['#ffffff', '#e8f2f6', '#cfe0ea'];
 
 /** Places des dormeurs que le texte décrit : [case, identifiant]. */
 export const PLACES = {
@@ -234,6 +236,17 @@ export async function tendreVers(p, qui, { ecart, cote = 'r', vers = TIGE, geste
     { apres: true },
   );
   return s;
+}
+
+/**
+ * Lignes de force entre ses doigts et la tige. ecart(t) : la distance qui les sépare, en mètres ; plus il approche, plus elles se tassent.
+ */
+export function tasser(p, ecart, { vers = TIGE, rayon = 0.2, ...o } = {}) {
+  const champ = p.poser('champ', { pos: vers, rayon, couleurs: FORCE, ...o });
+  p.action((t) => {
+    const e = (ecart(t) / rayon) * 0.92;
+    champ.scale.set(e, 1, e);
+  });
 }
 
 /** Un éclat posé sur un endroit du corps, tourné vers la caméra ; recul : mètres dont il passe derrière ce corps. */

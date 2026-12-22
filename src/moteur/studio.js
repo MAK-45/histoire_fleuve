@@ -28,6 +28,8 @@ export class Studio {
     this.dprMax = dprMax;
     this.qualite = 1;
     this.allure = 1;
+    /** Images par seconde qu'aucune vue ne dépasse. */
+    this.plafond = 60;
     this.numero = 0;
     /** Image complète, fond compris, avant son fondu dans la vue. */
     this.brouillon = document.createElement('canvas').getContext('2d');
@@ -141,7 +143,7 @@ export class Studio {
     for (const vue of [...attente.slice(depart), ...attente.slice(0, depart)]) {
       if (!vue.visible || vue.suspendue || !vue.scene || !vue.camera) continue;
       if (dessine && performance.now() - debut > 14) break;
-      const cadence = Math.min((vue.cadence || 60) * this.allure, vue.style?.cadence || 60);
+      const cadence = Math.min((vue.cadence || 60) * this.allure, this.plafond, vue.style?.cadence || 60);
       const tic = Math.floor(this.temps * cadence + vue.phase);
       const avance = vue.animee && !this.pause && tic !== vue.tic;
       if (!avance && !vue.sale) continue;
@@ -156,12 +158,15 @@ export class Studio {
       dessine++;
       this.tour = attente.indexOf(vue) + 1;
     }
-    // Appareil modeste : on passe d'abord à moitié moins d'images par seconde, puis on baisse la définition.
+    // Appareil modeste : les vues rapides rejoignent d'abord les autres, puis toutes ralentissent de moitié, puis on baisse la définition.
     if (dessine && !this.pause) {
       const cout = Math.max(dt * 1000, performance.now() - debut);
       this.lent = cout > 45 ? this.lent + 1 : Math.max(0, this.lent - 0.5);
       const plancher = 0.5 * Math.min(1, densite() / this.dprMax);
-      if (this.lent > 30 && this.allure === 1) {
+      if (this.lent > 30 && this.plafond === 60) {
+        this.plafond = 30;
+        this.lent = 0;
+      } else if (this.lent > 30 && this.allure === 1) {
         this.allure = 0.5;
         this.lent = 0;
       } else if (this.lent > 30 && this.qualite > plancher) {

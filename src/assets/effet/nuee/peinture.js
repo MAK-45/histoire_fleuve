@@ -1,7 +1,10 @@
 import { hasard } from '../../../moteur/mouvement.js';
 import { CIEL } from '../../../styles/peinture/kit.js';
 
-/** Nuée peinte : des volutes en virgule, tirées d'un seul geste, qui roulent lentement les unes sur les autres. */
+/**
+ * Nuée peinte : des volutes en virgule, tirées d'un seul geste, qui roulent lentement les unes devant les autres.
+ * Chacune garde sa profondeur : deux volutes qui se traverseraient échangeraient leurs touches d'une image à l'autre.
+ */
 export default function nueePeinture(k, { rayon: R, hauteur: h, couleurs, densite }) {
   const n = Math.round(26 * densite);
   const volutes = Array.from({ length: n }, (_, i) =>
@@ -27,13 +30,13 @@ export default function nueePeinture(k, { rayon: R, hauteur: h, couleurs, densit
       { ombre: false },
     ),
   );
-  // Chacune tourne autour du centre à sa distance, monte et retombe : la boucle n'a ni début ni fin.
+  // Chacune va et vient à son rythme, monte et retombe : la boucle n'a ni début ni fin.
   return (t) =>
     volutes.forEach((g, i) => {
-      const d = R * Math.sqrt(hasard(i, 3)) * 0.95;
-      const a = hasard(i, 5) * Math.PI * 2 + t * 0.16 * (0.6 + 0.8 * hasard(i, 7));
-      const u = Math.sin(t * (0.5 + 0.35 * hasard(i, 9)) + i * 2.4);
-      g.position.set(Math.cos(a) * d, h * 0.05 * (1 + u) - 0.02, Math.sin(a) * d * 0.78);
+      const fond = ((i + 0.5) / n) * 2 - 1;
+      const large = R * 0.95 * Math.sqrt(1 - fond * fond);
+      const [u, v] = [Math.sin(t * (0.5 + 0.35 * hasard(i, 9)) + i * 2.4), Math.sin(t * (0.2 + 0.16 * hasard(i, 7)) + i * 4.1)];
+      g.position.set((hasard(i, 3) * 2 - 1) * large + 0.16 * R * v, h * 0.05 * (1 + u) - 0.02, fond * R * 0.78);
       g.rotation.z = 0.12 * u;
       g.scale.setScalar(0.86 + 0.16 * u);
     });

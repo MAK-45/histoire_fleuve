@@ -100,6 +100,7 @@ export default {
       id: 'rotations',
       nom: 'Trois tours',
       format: 2.4,
+      cadence: 60,
       page: 8,
       alt: 'Par ses yeux, l’image bascule sans fin : les dormeurs défilent debout, tête en haut, et les tiges rouges passent à l’horizontale.',
       async tourner(p) {
@@ -255,7 +256,7 @@ export default {
         });
         await suspendre(p, 'triestin', { geste: 'suspendu', angle: (t) => 1.2 + 0.2 * Math.sin(t * 0.4), expression: 'surprise' });
         for (const i of [-3, -1, 1, 3])
-          for (const k of [1, 2, 3]) p.poser('champ', { pos: [(i * MX) / 2, MY / 2 + (k % 2) * 0.6, k * MZ], rayon: 0.5, longueur: 2.4, nombre: 12, trait: 0.011, vitesse: 0.22 });
+          for (const k of [1, 2, 3]) p.poser('champ', { pos: [(i * MX) / 2, MY / 2 + (k % 2) * 0.6, k * MZ], rayon: 0.5, longueur: 2.4, nombre: 8, trait: 0.011, vitesse: 0.22 });
       },
     },
     {

@@ -33,6 +33,7 @@ for (const f of fichiers)
       assert.ok(p.format > 0.3 && p.format < 3.5, `${p.id} : format ${p.format}`);
       assert.ok(p.alt?.length > 20, `${p.id} : il manque la description pour les lecteurs d’écran`);
       assert.equal(typeof p.tourner, 'function');
+      assert.ok([undefined, 30, 60].includes(p.cadence), `${p.id} : cadence ${p.cadence}, 30 ou 60 images par seconde`);
       if (!scene.horsRecit) assert.ok(Number.isInteger(p.page), `${p.id} : indiquer la page du livre qu’il illustre`);
     }
     const source = await readFile(chemin, 'utf8');

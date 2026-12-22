@@ -1,9 +1,7 @@
 /** Chapitre 1, p. 9. La terreur retombe ; il décide de sortir de là, et le vide le remet à sa place. */
 import * as THREE from 'three';
 import { lisse } from '../../moteur/geo.js';
-import { battement, BRUME, chambre, eclairerVide, suspendre, TIGE, TOUR } from '../chambre.js';
-
-const FORCE = ['#ffffff', '#e8f2f6', '#cfe0ea'];
+import { battement, BRUME, chambre, eclairerVide, FORCE, suspendre, TIGE, TOUR } from '../chambre.js';
 
 export default {
   titre: 'Décider, c’était agir',

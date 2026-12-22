@@ -10,7 +10,7 @@ export default {
     zone: { defaut: [6, 3], role: 'Longueur et profondeur couvertes, en mètres' },
     hauteur: { defaut: 2.4, role: 'Hauteur du souffle' },
     densite: { defaut: 1, role: '0.5 = brise, 1 = vent, 2 = tempête' },
-    vitesse: { defaut: 3.2, role: 'Mètres par seconde' },
+    vitesse: { defaut: 2.2, role: 'Mètres par seconde' },
     couleur: { defaut: '#f6cf8f', role: 'Couleur du sable en l’air' },
   },
 };
