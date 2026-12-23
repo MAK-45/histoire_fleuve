@@ -161,4 +161,4 @@ Ambiguïtés, passages illisibles, contradictions. Rayer quand c'est répondu, a
 
 - ~~À quoi ressemble l'homme de Trieste avant sa mort ?~~ Les pages 7 à 9 ne le disent pas ; l'auteur garde notre proposition. Si une page le décrit plus loin, lui demander avant de changer quoi que ce soit.
 - Les mesures imprimées p. 12 pour le cylindre ne vont pas avec un objet qui tient dans une main. L'auteur a tranché pour la petite taille ; le texte affiché reste celui du livre.
-- Le texte du livre peut-il entrer dans le dépôt, ou le dépôt doit-il devenir privé ? En attendant, il reste dans `livre/`, hors de Git.
+- ~~Le texte du livre peut-il entrer dans le dépôt ?~~ Non, réponse de l'auteur : ni photos des pages, ni texte recopié, ni images du téléphone. Tout le reste (code, listes, mémoire du récit) peut y aller sans redemander, sur `Claude_work_2`.
