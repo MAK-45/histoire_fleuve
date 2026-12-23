@@ -9,7 +9,7 @@ const fichiers = import.meta.glob('./scenes/*.js', { import: 'default' });
 export const STYLE = 'peinture';
 
 /** Scènes d'essai, hors récit : elles servent à juger le style. */
-export const ESSAIS = ['essai-matin'];
+export const ESSAIS = ['essai-matin', 'essai-objets', 'essai-corps'];
 
 /** Une scène telle que le code la décrit, sans le texte du livre : de quoi dresser un sommaire. */
 export async function ouvrirScene(id) {

@@ -188,6 +188,17 @@ export const POSES = {
     ...sym({ thigh_l: [-82, 8, 2], calf_l: [84, 0, 0], foot_l: [2, 0, 0], clavicle_l: [0, -6, 0], upperarm_l: [-46, 0, -64], lowerarm_l: [0, -66, 0] }),
     mains: 'tasse',
   },
+  accoude: {
+    titre: 'Attablé, penché en avant, à s’accouder',
+    bassin: [0, 0.5, 0],
+    pelvis: [6],
+    spine_01: [18],
+    spine_02: [14],
+    spine_03: [6],
+    neck_01: [-6],
+    Head: [-16],
+    ...sym({ thigh_l: [-88, 8, 2], calf_l: [88, 0, 0], foot_l: [0, 0, 0], clavicle_l: [0, -6, 4], upperarm_l: [-46, 0, -64], lowerarm_l: [0, -66, 0] }),
+  },
   assisSol: {
     titre: 'Assis par terre, en tailleur',
     bassin: [0, 0.12, 0],
@@ -455,6 +466,22 @@ const brasse = (g, tendu) => {
 
 Object.assign(POSES, {
   dormeur: flotter({ titre: 'En suspens, endormi', ...JAMBES_JOINTES, ...BRAS_RAIDES, neck_01: [3], Head: [-2], expression: 'sommeil' }),
+  porte: flotter({
+    titre: 'Porté dans des bras, étendu sur le dos',
+    pelvis: [-58],
+    spine_01: [6],
+    spine_02: [6],
+    spine_03: [4],
+    neck_01: [-6, 6, 0],
+    Head: [-8, 10, 0],
+    ...sym({ thigh_l: [-58, 4, 2], calf_l: [86, 0, 0], foot_l: [26] }),
+    // Le bras du dessus repose sur le ventre, l'autre pend.
+    upperarm_l: [-16, 0, -64],
+    lowerarm_l: [0, -30, 0],
+    upperarm_r: [-30, 0, 68],
+    lowerarm_r: [0, 70, 0],
+    vise: { r: toucher({ sur: 'ventre', doigts: [0.9, -0.3, 0], coude: [-0.8, -0.6, 0.2] }) },
+  }),
   suspendu: flotter({
     titre: 'En suspens, éveillé',
     spine_03: [3],

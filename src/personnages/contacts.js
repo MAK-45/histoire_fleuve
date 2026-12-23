@@ -65,7 +65,9 @@ const JEUX = {
   rien: [30, 18, 18],
   paume: [150, 12, 12],
   barre: [6, 170, 8],
+  poing: [6, 45, 8],
   bord: [32, 26, 12],
+  boule: [170, 80, 120],
   air: [45, 35, 35],
   detente: [170, 80, 120],
 };
@@ -122,14 +124,35 @@ function lireCible(perso, cote, cible, travers, sens, etat) {
   const s = cote === 'l' ? 1 : -1;
   const autre = cible.qui ?? perso;
   const epaule = pos(perso.os.get(`upperarm_${cote}`));
+  // En miroir, x change de signe ; mais ce que l'on tient à deux mains (entre) reste où il est.
+  const mi = cible.miroir ? -1 : 1;
+  const dir = ([x, y, z]) => V(mi * x, y, z);
+  const place = cible.entre ? (v) => V(...v) : dir;
+  const enAir = cible.libre === 'air';
   let axes;
   let point;
   let n = null;
   let axe = null;
+  let doigts = null;
   if (cible.objet) {
     cible.objet.updateWorldMatrix(true, false);
     axes = orient(cible.objet);
-    point = V(...(cible.p || [0, 0, 0])).applyMatrix4(cible.objet.matrixWorld);
+    point = place(cible.p || [0, 0, 0]).applyMatrix4(cible.objet.matrixWorld);
+  } else if (cible.paumeDe) {
+    // Paume contre paume : les doigts descendent un peu vers le petit doigt de l'autre, et se referment sur le bord de sa main.
+    const { sa, face } = cible.paumeDe;
+    const sien = sa === 'l' ? 1 : -1;
+    const os = autre.os.get(`hand_${sa}`);
+    const k = autre.sq.echelle * tailleMonde(autre);
+    axes = rotationOs(autre, os.name);
+    point = V(sien * CREUX, -PAUME, 0)
+      .multiplyScalar(k)
+      .applyQuaternion(axes)
+      .add(pos(os));
+    n = V(0, 1, 0).applyQuaternion(axes);
+    doigts = V(face ? -sien : sien, 0, -0.45)
+      .normalize()
+      .applyQuaternion(axes);
   } else if (cible.membre) {
     const [a, b] = [cible.membre.de, cible.membre.vers].map((nom) => pos(autre.os.get(nom)));
     axes = orient(perso.objet);
@@ -141,12 +164,20 @@ function lireCible(perso, cote, cible, travers, sens, etat) {
       const lieu = lireRepere(autre, cible.sur);
       point = lieu.p;
       if (!cible.ecart) point.addScaledVector(lieu.n, lieu.etoffe);
-      if (!cible.paume) n = lieu.n.negate();
-    } else point = cible.point.clone().add(V(...(cible.p || [0, 0, 0])).applyQuaternion(axes));
+      if (!cible.paume && !enAir) n = cible.revers ? lieu.n : lieu.n.negate();
+    } else {
+      point = cible.point.clone();
+      if (mi < 0 && !cible.entre) {
+        const l = perso.objet.worldToLocal(point);
+        l.x *= -1;
+        perso.objet.localToWorld(l);
+      }
+      point.add(place(cible.p || [0, 0, 0]).applyQuaternion(axes));
+    }
   }
   if (cible.ecart)
     point.add(
-      V(...cible.ecart)
+      place(cible.ecart)
         .multiplyScalar(perso.sq.echelle * tailleMonde(perso))
         .applyQuaternion(axes),
     );
@@ -159,34 +190,25 @@ function lireCible(perso, cote, cible, travers, sens, etat) {
     n.multiplyScalar(-etat.flanc);
     point.addScaledVector(n, -cible.entre.largeur / 2);
   }
-  if (cible.axe)
-    axe = V(...cible.axe)
-      .setLength(sens)
-      .applyQuaternion(axes);
-  if (cible.paume)
-    n = V(...cible.paume)
-      .normalize()
-      .applyQuaternion(axes);
+  if (cible.axe) axe = dir(cible.axe).setLength(sens).applyQuaternion(axes);
+  if (cible.paume) n = dir(cible.paume).normalize().applyQuaternion(axes);
+  if (cible.doigts) doigts = dir(cible.doigts).normalize().applyQuaternion(axes);
   // Autour d'une barre, sans autre consigne, la paume arrive du côté de l'épaule ; en l'air, elle regarde vers le bas et vers soi.
-  const enAir = cible.libre === 'air';
   n ??= axe ? point.clone().sub(epaule).normalize() : enAir ? V(-0.6 * s, -0.7, 0.3).applyQuaternion(rotationOs(perso, 'spine_03')) : V(0, -1, 0).applyQuaternion(axes);
   let main;
   if (axe) {
     if (Math.abs(n.dot(axe)) > 0.98) n.addScaledVector(V(1, 0, 0.3).applyQuaternion(axes), 0.5);
     main = Q().setFromRotationMatrix(base3(axe, n).multiply(base3(V(...travers), V(0, -1, 0)).transpose()));
   } else {
-    const f = cible.doigts
-      ? V(...cible.doigts)
-          .normalize()
-          .applyQuaternion(axes)
-      : point.clone().sub(epaule).normalize();
+    const f = doigts ?? point.clone().sub(epaule).normalize();
     if (Math.abs(f.dot(n)) > 0.98) f.addScaledVector(V(0, 1, 0).applyQuaternion(rotationOs(perso, 'spine_03')), 0.5);
     // Sans direction donnée, les doigts prolongent le bras, couchés sur la surface : c'est la paume qui commande.
-    if (!cible.doigts && !enAir) f.addScaledVector(n, -f.dot(n)).normalize();
+    if (!doigts && !enAir) f.addScaledVector(n, -f.dot(n)).normalize();
     main = Q().setFromRotationMatrix(base3(f, n).multiply(base3(V(s, 0, 0), V(0, -1, 0)).transpose()));
   }
   // Le coude, lui, se dit toujours dans les axes de celui qui agit.
-  return { point, main, axes: cible.objet || cible.qui || cible.axes === 'monde' ? orient(perso.objet) : axes };
+  const coude = cible.coude && dir(cible.coude).applyQuaternion(cible.objet || cible.qui || cible.axes === 'monde' ? orient(perso.objet) : axes);
+  return { point, main, coude };
 }
 
 /** Ce qui ne change pas tant que dure un contact : la forme de la main, le point qui touche, les corps à contourner, et l'autre bras s'il est déjà en place. */
@@ -196,7 +218,9 @@ function ouvrirContact(perso, cote, cible, second) {
   if (cible.membre && main?.barre === undefined) main = { ...main, barre: grosseur(autre, cible.membre.de, cible.membre.vers, cible.membre.part) * tailleMonde(autre) };
   main = aMain(main, tailleMonde(perso));
   const libre = cible.libre ?? (cible.doigts ? 'rien' : 'paume');
-  const jeu = (cible.jeu ?? JEUX[libre === 'air' && !cible.doigts ? 'detente' : libre]).map((x) => x * RAD);
+  // Sans souhait de la scène, la main en l'air suit le bras ; la paume demandée autour d'une barre est tenue, à quelques dizaines de degrés près.
+  const aise = libre === 'air' && !cible.doigts ? 'detente' : libre === 'barre' && cible.paume ? 'poing' : libre;
+  const jeu = (cible.jeu ?? JEUX[aise]).map((x) => x * RAD);
   const corps = [...new Set([perso, cible.qui, ...(cible.evite ?? [])])].filter(Boolean);
   for (const p of corps) p.tronc ??= lireTronc(p);
   const encombrement = new Encombrement(corps, second ? [cote === 'l' ? 'r' : 'l'] : []);
@@ -253,7 +277,7 @@ export function poserMain(perso, cote, cible, force = 1, second = false) {
   // Tout le calcul se fait dans les axes du buste, à la taille du corps modelé.
   const inverse = buste.clone().invert();
   const chercher = (sens) => {
-    const { point, main, axes } = lireCible(perso, cote, cible, travers, sens, etat);
+    const { point, main, coude } = lireCible(perso, cote, cible, travers, sens, etat);
     const poignet = V(...prise)
       .applyQuaternion(main)
       .multiplyScalar(-taille)
@@ -269,7 +293,7 @@ export function poserMain(perso, cote, cible, force = 1, second = false) {
       prise,
       axe: travers,
       jeu,
-      coude: (cible.coude ? V(...cible.coude).applyQuaternion(inverse.clone().multiply(axes)) : V(0.5 * s, -0.8, -0.3)).normalize(),
+      coude: (coude?.applyQuaternion(inverse) ?? V(0.5 * s, -0.8, -0.3)).normalize(),
       tenue: cible.coude ? 0.5 : 0.35,
       corps,
     });

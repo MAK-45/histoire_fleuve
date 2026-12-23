@@ -95,7 +95,7 @@ export function dansLaMain(nom, rayon, s, k) {
  * Ce qu'on tient, vu de la main : distance signée d'un point à sa surface (négative dedans).
  * barre : cylindre de ce rayon ; axe : sa direction dans la main. boule, galbe : surface bombée sous la paume.
  * plat : une surface plane. bord : le haut d'une paroi de cette épaisseur, que les doigts enjambent. debout : un objet rond posé sur la paume.
- * pince, clef : un petit objet de ce rayon, du bout des doigts (FINES).
+ * pince, clef, plume : un petit objet de ce rayon, du bout des doigts (FINES).
  */
 function surface(forme, s, k) {
   const { barre, boule, galbe, plat, bord, debout, axe = [0, 0, 1], creux = CREUX } = forme;
@@ -138,7 +138,7 @@ function surface(forme, s, k) {
     };
   if (plat) return (p) => p.y + PAUME * k;
   throw new Error(
-    `Forme inconnue : ${JSON.stringify(forme)}. Choix : barre, boule, galbe, plat, bord, debout, pince, clef, ou une main de poses.js (${Object.keys(MAINS).join(', ')})`,
+    `Forme inconnue : ${JSON.stringify(forme)}. Choix : barre, boule, galbe, plat, bord, debout, pince, clef, plume, ou une main de poses.js (${Object.keys(MAINS).join(', ')})`,
   );
 }
 /**
@@ -159,6 +159,13 @@ export const FINES = {
     axe: [0.97, -0.24, 0],
     face: [0, 0.2, 0.98],
     plis: { index: [50, 82, 44], middle: [64, 88, 48], ring: [68, 88, 48], pinky: [70, 84, 48] },
+  },
+  // Pincé entre le pouce et l'index, couché dans le creux qui les sépare : crayon, stylo, pinceau.
+  plume: {
+    lieu: [0.124, -0.07, 0.03],
+    axe: [0.6, -0.77, -0.2],
+    face: [-0.6, -0.4, 0.7],
+    plis: { index: [52, 50, 22], middle: [62, 62, 30], ring: [68, 72, 36], pinky: [70, 74, 38] },
   },
 };
 /** Celle qu'une forme demande, s'il y en a une : [nom, rayon de l'objet]. */

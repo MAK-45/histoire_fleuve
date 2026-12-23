@@ -109,9 +109,9 @@ export default {
         const vieux = await p.acteur('triestin', { moment: 'ch01-s01', tenue: 'lit', geste: 'alite', dans: lit, pos: [0.02, 0, -0.42], assise: 0.5, expression: 'fatigue' });
         vieux.regarder([0, 1.2, -4], { tete: 0.4 });
         const a = await p.acteur('triestin', { geste: 'assisSol', pos: [-0.95, 0, -0.35], rot: Math.PI - 0.35, expression: 'surprise' });
-        a.saisir('l', tendre({ point: new THREE.Vector3(-1.12, 0.6, -0.72), main: 'ouverte', doigts: [-0.3, 0.75, 0.5], paume: [0, 0.35, -1], coude: [0.7, -1, 0] }));
-        a.saisir('r', tendre({ point: new THREE.Vector3(-0.78, 0.62, -0.78), main: 'ouverte', doigts: [0.3, 0.75, 0.5], paume: [0, 0.35, -1], coude: [-0.7, -1, 0] }));
-        a.regarder([-0.95, 0.6, -0.85], { tete: 0.8 });
+        // Les deux mains levées devant lui, les paumes vers son visage.
+        a.saisir('lr', tendre({ sur: 'sternum', ecart: [0.15, 0.13, 0.27], main: 'ouverte', doigts: [-0.3, 0.95, 0.1], paume: [0, 0, -1], coude: [0.7, -1, 0] }));
+        a.regarder([-0.82, 0.72, -0.8], { tete: 0.8 });
         p.cadrer({ de: [-0.2, 1.35, -4], vers: [0.2, 0.62, 0.2], focale: 40, derive: [0.2, 0.05, 0] });
       },
     },

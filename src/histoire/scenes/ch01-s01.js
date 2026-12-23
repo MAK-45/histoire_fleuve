@@ -201,7 +201,7 @@ export default {
         lame.rotation.set(0.28, 0.5, 0.42);
         a.regarder([-1.8, 1.1, 0.6], { tete: 0.5 });
         p.action((t) => g.position.set(PORTE.a - 0.1 - 0.12 * Math.sin(t * 0.45), 0.1 + 0.025 * Math.sin(t * 0.9), SEUIL + 0.5 + 0.22 * Math.sin(t * 0.45)));
-        p.cadrer({ de: [-0.3, 0.5, 1.15], vers: [PORTE.a - 0.26, 1.44, SEUIL + 0.4], focale: 25, derive: [0.12, 0, 0] });
+        p.cadrer({ de: [-0.3, 0.5, 1.25], vers: [PORTE.a - 0.28, 1.56, SEUIL + 0.4], focale: 23.5, derive: [0.12, 0, 0] });
       },
     },
     {

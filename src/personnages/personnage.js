@@ -15,6 +15,7 @@ import { clipGeste } from './gestes.js';
 import { clipPose, POSES, tableBase } from './poses.js';
 import { mettreEnMain, poserMain, poserPied } from './contacts.js';
 import { appliquerMain } from './doigts.js';
+import { enMiroir } from './prises.js';
 import { Visage } from './visage.js';
 import { peindre } from './peinture.js';
 import { lireTronc } from './volumes.js';
@@ -514,11 +515,13 @@ export class Personnage {
   }
 
   /**
-   * Garde une main (l, r), ou les deux (lr), sur un objet, un point ou un corps. La cible vient de prises.js : barre, bord, plat, toucher, membre, porter…
+   * Garde une main (l, r) sur un objet, un point ou un corps. La cible vient de prises.js : barre, bord, plat, toucher, membre, porter…
+   * lr : les deux ; la cible est celle de la gauche, la droite fait la même chose en miroir.
    * Ex. saisir('r', barre({ objet: volant, p: [0.18, 0, 0], axe: [0, 1, 0], rayon: 0.014 })) ; saisir('lr', entre({ objet: carton, largeur: 0.4 })).
    */
   saisir(cote, cible) {
-    for (const c of cote) this.prises[c] = cible;
+    if (cote === 'lr') [this.prises.l, this.prises.r] = [cible, enMiroir(cible)];
+    else this.prises[cote] = cible;
   }
 
   /** Donne une forme à une main sans toucher au bras : 'poing', 'ouverte', 'pointe'…, ou { barre: rayon }. null : celle du geste. */
@@ -619,7 +622,8 @@ export class Personnage {
     return objet;
   }
 
-  maj(t, dt = 1 / 60) {
+  /** Met les os dans le geste du moment, sans souffle, regard ni contacts : dès l'entrée en scène, les repères du corps sont à leur place. */
+  articuler(dt = 0) {
     // Le mélangeur ne réécrit que ce qui change : on lui rend les os tels qu'il les avait laissés.
     this.avant ??= ['root', 'spine_03', 'neck_01', 'Head', ...[...this.os.keys()].filter((n) => /^(clavicle|upperarm|lowerarm|hand|thumb|index|middle|ring|pinky)_/.test(n))].map(
       (n) => ({
@@ -645,6 +649,10 @@ export class Personnage {
       this.solActuel = this.solActuel === undefined ? g.sol : this.solActuel + (g.sol - this.solActuel) * Math.min(1, dt * 8);
       this.sq.racine.position.y += this.solActuel;
     }
+  }
+
+  maj(t, dt = 1 / 60) {
+    this.articuler(dt);
     const s = this.graine;
     if (this.vivant) {
       // Respiration.

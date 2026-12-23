@@ -129,6 +129,8 @@ export class Plateau {
     }
     if (expression) a.exprimer(expression);
     dans.add(a.objet);
+    a.articuler();
+    a.objet.updateWorldMatrix(true, true);
     this.acteurs.push(a);
     return a;
   }

@@ -76,11 +76,12 @@ export default {
         versForet(p, { inconnu: false, vers: [0.2, 1.3, -2], rayon: 1.2, bois: { bambous: 2 } });
         const a = await p.acteur('triestin', { geste: 'debout', pos: [0, 0, -2], rot: Math.PI, expression: 'determination' });
         const main = V();
-        p.action((t) => main.set(-0.34, 1.62 + 0.01 * Math.sin(t * 1.5), -2.42));
-        a.saisir('l', tendre({ point: main, doigts: [-0.55, 0.1, 0.8], paume: [0, -1, 0], coude: [1, -0.5, -0.2] }));
+        // Le poignet levé, la main pend : la bande tombe à côté de l'avant-bras.
+        p.action((t) => main.set(-0.43, 1.56 + 0.01 * Math.sin(t * 1.5), -2.4));
+        a.saisir('l', tendre({ point: main, doigts: [0.3, -0.5, 0.8], paume: [-0.3, -0.8, -0.4], coude: [0, -1, 0] }));
         attacher(p, a, { vers: [-0.2, 0, -1], ballant: (t) => 0.16 * Math.sin(t * 2.6) });
-        a.regarder([-0.24, 1.36, -2.45], { tete: 0.8 });
-        p.cadrer({ de: [0.45, 1.5, -4.05], vers: [-0.09, 1.45, -2.1], focale: 47, derive: [0.08, 0.03, 0] });
+        a.regarder([-0.36, 1.3, -2.45], { tete: 0.8 });
+        p.cadrer({ de: [0.4, 1.5, -4.05], vers: [-0.13, 1.45, -2.1], focale: 46, derive: [0.08, 0.03, 0] });
       },
     },
     {

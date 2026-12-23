@@ -116,3 +116,80 @@ export function controler(plateau) {
     }
   return { mains, corps };
 }
+
+/** Au-delà, un bras se voit forcé, même si chacune de ses articulations tient dans ses limites. */
+export const FORCE = 6;
+const HAUT = V(0, 1, 0);
+const TOUR = Math.PI / 12;
+/** Ce que l'on essaie de changer à la place de quelqu'un : [vers sa gauche, en hauteur, en avant, tour], d'abord à grands pas. */
+const PAS = [0, 1, 2, 3].flatMap((k) => [1, -1].map((s) => [0, 1, 2, 3].map((j) => (j === k ? s * (k === 3 ? TOUR : 0.08) : 0))));
+
+/** Un souhait de la scène qui coûte plus qu'il ne rapporte : la même prise sans lui. Renvoie [ce qu'il faut ôter, effort sans lui]. */
+export function alleger(plateau, a, c, t = 0) {
+  const cible = a.prises[c];
+  if (!cible) return null;
+  const peser = (essai) => {
+    a.prises[c] = essai;
+    a.maj(t, 0);
+    a.objet.updateWorldMatrix(true, true);
+    const m = controler(plateau).mains.find((x) => x.a === a && x.cote === c);
+    return m.fatigue + 8 * m.maux.length;
+  };
+  const avant = peser({ ...cible });
+  const essais = [['doigts'], ['paume'], ['coude'], ['doigts', 'coude'], ['doigts', 'paume']].filter((l) => l.every((k) => cible[k]));
+  const [mieux] = essais.map((l) => [l.join(' et '), peser({ ...cible, ...Object.fromEntries(l.map((k) => [k, undefined])) })]).sort((x, y) => x[1] - y[1]);
+  peser(cible);
+  return mieux && mieux[1] < 0.6 * avant ? mieux : null;
+}
+
+/** Une place qui convient mieux à quelqu'un dont une main est mal : on tâtonne autour de la sienne, vers le moindre effort. */
+export function conseiller(plateau, a, t = 0) {
+  const { objet } = a;
+  const depart = objet.position.clone();
+  const tour = objet.rotation.y;
+  // Au-delà, ce ne serait plus la même scène.
+  const trop = ([x, y, z, r]) => Math.hypot(x, z) > 0.3 || Math.abs(y) > 0.17 || Math.abs(r) > 4.1 * TOUR;
+  const peser = ([x, y, z, r]) => {
+    objet.position
+      .copy(V(x, 0, z).applyAxisAngle(HAUT, tour))
+      .add(depart)
+      .add({ x: 0, y, z: 0 });
+    objet.rotation.y = tour + r;
+    // Ceux qui le touchent bougent avec lui : tout le monde se replace.
+    for (const b of plateau.acteurs) {
+      b.etats = new WeakMap();
+      b.objet.updateWorldMatrix(true, true);
+      b.maj(t, 0);
+      b.objet.updateWorldMatrix(true, true);
+    }
+    const { mains, corps } = controler(plateau);
+    const effort = mains.reduce((s, m) => s + (m.contact ? Math.min(60, m.fatigue) + 8 * m.maux.length : 0), 0) + 20 * corps.length;
+    return { effort, total: effort + 12 * Math.hypot(x, y, z) + Math.abs(r / TOUR) };
+  };
+  let place = [0, 0, 0, 0];
+  let ici = peser(place);
+  const avant = ici.effort;
+  for (const pas of [1, 0.5])
+    for (let essai = 0; essai < 6 && ici.effort > 1; essai++) {
+      let mieux = null;
+      for (const d of PAS) {
+        const la = place.map((x, i) => x + d[i] * pas);
+        if (trop(la)) continue;
+        const poids = peser(la);
+        if (poids.total < (mieux?.poids.total ?? ici.total) - 0.05) mieux = { la, poids };
+      }
+      if (!mieux) break;
+      place = mieux.la;
+      ici = mieux.poids;
+    }
+  peser([0, 0, 0, 0]);
+  const [x, y, z, r] = place;
+  const dits = [
+    Math.abs(z) > 0.005 && `${z > 0 ? 'avancer' : 'reculer'} de ${cm(Math.abs(z))}`,
+    Math.abs(x) > 0.005 && `aller de ${cm(Math.abs(x))} vers sa ${x > 0 ? 'gauche' : 'droite'}`,
+    Math.abs(r) > 0.01 && `tourner de ${Math.round(Math.abs(r) * (180 / Math.PI))}° vers sa ${r > 0 ? 'gauche' : 'droite'}`,
+    Math.abs(y) > 0.005 && `${y > 0 ? 'descendre' : 'monter'} de ${cm(Math.abs(y))} ce que tient la main`,
+  ].filter(Boolean);
+  const arrivee = V(x, 0, z).applyAxisAngle(HAUT, tour).add(depart);
+  return { avant, apres: ici.effort, dits, pos: [arrivee.x, arrivee.z], rot: tour + r };
+}
