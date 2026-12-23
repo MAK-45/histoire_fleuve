@@ -26,7 +26,7 @@ npm run geste -- verre table     # le code d'un geste voisin, mesuré et regard�
 npm run asset -- pagaie          # par où se tient un objet de la bibliothèque : prendre(o, 'olive')
 ```
 
-Recopier, puis changer les gens (`p.acteur`), l'objet (`p.poser`), les places. Le geste rendu est complet, et cette page dit tout ce qu'une scène peut demander à une main : ouvrir les planches d'essai en entier ou le moteur (`bras.js`, `contacts.js`, `doigts.js`, `controle.js`) coûte cher et n'apprend rien de plus.
+Recopier, puis changer les gens (`p.acteur`), l'objet (`p.poser`), les places. Avec d'autres corps, plus grands, plus petits ou plus vieux, neuf gestes sur dix sont justes du premier coup ; pour le dixième, la mesure (étape 4) dit de combien se déplacer. Le geste rendu est complet, et cette page dit tout ce qu'une scène peut demander à une main : ouvrir les planches d'essai en entier ou le moteur (`bras.js`, `contacts.js`, `doigts.js`, `controle.js`) coûte cher et n'apprend rien de plus.
 
 Aucun geste ne ressemble ? Choisir la façon de tenir ici, et ouvrir le geste cité pour le reste. Toutes viennent de `src/personnages/prises.js`, où chacune est expliquée.
 
