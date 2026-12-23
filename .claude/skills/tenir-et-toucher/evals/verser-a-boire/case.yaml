@@ -1,4 +1,4 @@
-schema_version: "1.1"
+schema_version: '1.1'
 name: verser-a-boire
 expected_outcome: |
   Une scène d'un seul plan. L'homme assis tient la bouteille par le corps ou le col, penchée, le goulot au-dessus du verre.

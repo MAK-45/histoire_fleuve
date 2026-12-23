@@ -97,8 +97,9 @@ test('la skill des mains ne cite que des gestes réglés, des prises, des poses 
   const cites = [...colonne.map((l) => l.split('|').at(-2)), ...tous(/Gestes? ((?:`\w+`(?:, )?)+)/g)].flatMap((l) => tous(/`(\w+)`/g, l));
   assert.ok(cites.length > 40, `${cites.length} gestes relus`);
   for (const g of cites) assert.ok(essais.has(g), `le geste « ${g} » n’est pas réglé`);
-  for (const f of tous(/\b(\w+)\(\{/g)) assert.ok(FACONS[f], `la prise ${f} n’existe pas`);
-  for (const g of tous(/geste: '(\w+)'/g)) assert.ok(GESTES.has(g), `la pose ${g} n’existe pas`);
+  for (const f of tous(/(?<![.\w])(\w+)\(\{/g)) assert.ok(FACONS[f], `la prise ${f} n’existe pas`);
+  const melees = tous(/\.melanger\(\{([^}]*)\}/g).flatMap((l) => tous(/(\w+):/g, l));
+  for (const g of [...tous(/geste: '(\w+)'/g), ...melees]) assert.ok(GESTES.has(g), `la pose ${g} n’existe pas`);
   for (const r of tous(/sur: '(\w+)'/g)) assert.ok(REPERES[r.replace(/D$/, 'G')], `le repère ${r} n’existe pas`);
 });
 
