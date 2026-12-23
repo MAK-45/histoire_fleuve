@@ -166,6 +166,17 @@ Tronçon de tige de métal rouge vif, lisse et droite. Bout à bout, les tronço
 
 ## effet
 
+### apparition : Apparition
+
+Haute silhouette de lumière en longue robe, sans visage, qui avance bras ouverts : dieu, ange, fantôme, vision. Peinte de face, vers +Z, origine entre les pieds ; à agrandir avec « ech ».
+
+- Mots-clés : apparition, dieu, divin, ange, fantôme, esprit, vision, lumière, silhouette, géant, robe, sacré, miracle, jugement, rêve, effet
+- Keywords: apparition, god, divine, angel, ghost, spirit, vision, light being, giant, robe, sacred, judgment, dream, effect
+- Taille : 1.35 × 2 × 0.1 m (largeur, hauteur, profondeur)
+- Paramètre `couleurs` (['#fffdf2','#fff6d8','#ffeebb','#fbe3a0']) : Tons de la lumière, du plus vif au plus doré
+- Paramètre `ombre` ('#d9a552') : Ton des plis et du contour
+- Code : src/assets/effet/apparition/ (peinture)
+
 ### champ : Champ de force
 
 Lignes de force pâles : autour d’une tige verticale, des arcs qui s’en écartent ; en cocon, une coque de filets d’air autour d’un corps couché le long de x, qui peut éclater.
@@ -323,6 +334,16 @@ Pagaie simple en bois, pale vers le bas, olive en haut du manche. Longueur 1,5 m
 - Ancres : olive [0, 1.48, 0] ; mainBasse [0, 0.72, 0] ; pale [0, 0.25, 0]
 - Code : src/assets/embarcation/pagaie/ (argile, cinema, encre, facettes, papier, peinture)
 
+### pirogue : Pirogue aérienne
+
+Vaisseau étroit en forme de pirogue, d’une matière lisse vert vif, sans moteur ni support visible. Une spirale blanche, sur la proue, éclate vers la droite. La proue pointe vers +Z.
+
+- Mots-clés : pirogue, vaisseau, aérienne, voler, volant, engin, spirale, vert, embarcation, flotter, véhicule, soucoupe
+- Keywords: airship, flying canoe, pirogue, vessel, hover, spiral, green, craft, vehicle, spaceship
+- Taille : 1 × 0.62 × 4.5 m (largeur, hauteur, profondeur)
+- Ancres : avant [0, 0.2, 0.55] ; arriere [0, 0.2, -0.65] ; spirale [0.16, 0.4, 1.76]
+- Code : src/assets/embarcation/pirogue/ (peinture)
+
 ### voilier : Voilier à deux mâts
 
 Bateau de commerce côtier en bois : coque sombre à lisse claire, deux mâts gréés, voiles serrées sur leurs vergues ou hissées. Proue vers +Z, flottaison à la hauteur de l’origine.
@@ -432,6 +453,37 @@ Table rectangulaire à tiroir, plateau en planches, avec une tasse posée dessus
 
 ## nature
 
+### arbre : Grand arbre
+
+Un arbre de la forêt, au choix : pin au tronc roux et nu jusqu’à mi-hauteur, géant inconnu à l’écorce noire et aux longues feuilles pendantes en triangle, chêne, sapin, araucaria. Le pied est peint finement, la cime à grands coups.
+
+- Mots-clés : arbre, pin, forêt, tronc, écorce, chêne, sapin, araucaria, feuille, branche, géant, bois, nature
+- Keywords: tree, pine, forest, trunk, bark, oak, fir, leaf, branch, giant, wood
+- Taille : 21 × 63 × 21 m (largeur, hauteur, profondeur)
+- Paramètre `espece` ('pin') : pin (62 m), inconnu (100 m), chene (24 m), sapin (38 m) ou araucaria (34 m)
+- Paramètre `finesse` (1) : Largeur des touches : 1 vu de près, 2 ou 3 au fond d’une forêt
+- Code : src/assets/nature/arbre/ (peinture)
+
+### bambou : Bouquet de hautes tiges
+
+Une touffe de longues tiges vertes et jaunes, à nœuds, qui se penchent vers le dehors ; de fines feuilles en haut. Rappelle le bambou.
+
+- Mots-clés : bambou, tige, touffe, bouquet, roseau, canne, plante, forêt, haut, nature
+- Keywords: bamboo, cane, reed, stem, clump, plant, forest, tall
+- Taille : 4.6 × 8.4 × 4.6 m (largeur, hauteur, profondeur)
+- Paramètre `nombre` (20) : Nombre de tiges
+- Code : src/assets/nature/bambou/ (peinture)
+
+### champignon : Rocher-champignon
+
+Gros rocher gris tacheté de rouge, en forme de champignon : un pied cylindrique épais et bas, un chapeau de quinze mètres de large.
+
+- Mots-clés : champignon, rocher, pierre, granit, roche, structure, monument, chapeau, berge, gris, rouge, nature
+- Keywords: mushroom, rock, stone, granite, boulder, structure, monument, cap, riverbank, landmark
+- Taille : 15 × 4.5 × 15 m (largeur, hauteur, profondeur)
+- Paramètre `finesse` (1) : Taille des touches : 1 de près, 2 ou 3 pour un rocher au loin
+- Code : src/assets/nature/champignon/ (peinture)
+
 ### dune : Dune
 
 Sol de désert : sable en vagues douces, crêtes éclairées et rides laissées par le vent. À poser sous un personnage, un animal ou une caravane.
@@ -460,6 +512,19 @@ Nappe d’eau peinte : fleuve, canal, port ou mer calme. Les touches se balancen
 - Paramètre `brosse` (1) : Taille des touches : 1 de près, 3 ou plus pour une grande étendue
 - Code : src/assets/nature/eau/ (peinture)
 
+### gazon : Plaine de gazon
+
+Grande plaine ronde d’herbe très courte, très verte et très drue. Fine et piquée de brins au centre, peinte plus large au loin.
+
+- Mots-clés : gazon, herbe, pelouse, plaine, pré, prairie, sol, terrain, champ, vert, nature, extérieur
+- Keywords: grass, lawn, plain, meadow, ground, field, turf, green, nature, outdoor
+- Taille : 120 × 0.1 × 120 m (largeur, hauteur, profondeur)
+- Paramètre `rayon` (60) : Rayon de la plaine, en mètres
+- Paramètre `brins` (0) : Rayon du tapis de brins dressés autour du centre, pour un gros plan ; 0 : aucun
+- Paramètre `centre` ([0,0]) : Milieu du tapis de brins et des touches fines, [x, z]
+- Paramètre `berge` (0) : Distance du centre où la plaine s’arrête du côté de -Z, au bord de l’eau ; 0 : elle ne s’arrête pas
+- Code : src/assets/nature/gazon/ (peinture)
+
 ### lointain : Lointain
 
 Toile de fond : ciel, collines, ligne d’arbres et rive au loin. À placer derrière une fenêtre ou au bout d’un paysage.
@@ -476,6 +541,20 @@ Toile de fond : ciel, collines, ligne d’arbres et rive au loin. À placer derr
 - Paramètre `courbure` (0) : Angle total de la toile en radians : 0 = plate, 3 = elle entoure la scène
 - Code : src/assets/nature/lointain/ (peinture)
 
+### vallee : Vallée du fleuve
+
+Toile de fond qui entoure la scène : d’un côté le fleuve, sa rive opposée et le soleil levant ; de l’autre la plaine, des collines aux arbres de toutes les couleurs ; partout, une muraille de montagnes turquoise et noir. Le fleuve est vers -Z.
+
+- Mots-clés : vallée, fleuve, montagnes, montagne, collines, plaine, horizon, lointain, arbres en fleurs, lichen, muraille, rive, soleil levant, aube, panorama, nature
+- Keywords: valley, river, mountains, hills, plain, horizon, backdrop, blossoming trees, lichen, cliff, sunrise, panorama, landscape
+- Taille : 120.8 × 85.8 × 63.4 m (largeur, hauteur, profondeur)
+- Paramètre `zenith` (false) : Prolonge le ciel très haut, pour qui lève la tête
+- Paramètre `vers` (0) : Direction du milieu de la toile, en radians autour de la verticale : 0, le fleuve ; Math.PI, les collines
+- Paramètre `arc` (3.2) : Angle peint, en radians ; ne peindre que ce que la caméra voit
+- Paramètre `dore` (0) : De 0 à 1 : tout le paysage se fond dans une lumière d’or, comme dans une vision
+- Paramètre `soleil` (true) : Le soleil vient de paraître au-dessus des montagnes, du côté du fleuve
+- Code : src/assets/nature/vallee/ (peinture)
+
 ### vide : Vide lumineux
 
 Fond sans fin : une voûte de grandes touches pâles qui entoure la caméra et reste derrière tout le reste. Ni ciel ni terre, ni horizon.
@@ -489,6 +568,17 @@ Fond sans fin : une voûte de grandes touches pâles qui entoure la caméra et r
 - Code : src/assets/nature/vide/ (peinture)
 
 ## objet
+
+### bracelet : Bracelet transparent
+
+Fin bracelet d’une matière transparente, prolongé par une bande de quinze centimètres. L’anneau entoure l’axe Z ; la bande descend vers -Y.
+
+- Mots-clés : bracelet, poignet, transparent, bande, lien, attache, anneau, lanière, plastique, objet
+- Keywords: bracelet, wristband, transparent, clear, strap, band, tether, ring, object
+- Taille : 0.08 × 0.23 × 0.02 m (largeur, hauteur, profondeur)
+- Ancres : bout [0, -0.187, 0]
+- Paramètre `rayon` (0.037) : Rayon de l’anneau, en mètres
+- Code : src/assets/objet/bracelet/ (peinture)
 
 ### broche : Broche
 
@@ -515,6 +605,27 @@ Gigantesque sabre à lame courbe et large, garde dorée. Origine au milieu de la
 - Paramètre `lame` ('#aebbc8') : Couleur de l’acier
 - Paramètre `or` ('#d9a03a') : Couleur de la garde et du pommeau
 - Code : src/assets/objet/cimeterre/ (peinture)
+
+### crayon : Objet de métal
+
+Petite tige de métal, grosse comme un crayon, lisse, au bout effilé. Couché le long de Z, la pointe vers +Z.
+
+- Mots-clés : crayon, stylet, métal, arme, tube, petit, pointer, viser, stylo, objet
+- Keywords: pencil, stylus, metal, weapon, rod, pen, aim, small, object
+- Taille : 0.016 × 0.016 × 0.17 m (largeur, hauteur, profondeur)
+- Code : src/assets/objet/crayon/ (peinture)
+
+### cylindre : Cylindre de métal
+
+Cylindre de métal gris, creux et très léger, fermé par un couvercle ; ouvert, on y voit des anneaux. Les scènes le montrent quatre fois plus petit (TAILLE, dans plaine.js). Une boucle de métal est fixée au bord du couvercle, du côté de -X : le bracelet s’y attache.
+
+- Mots-clés : cylindre, métal, récipient, boîte, bidon, couvercle, boucle, gris, attaché, poignet, charge, objet
+- Keywords: cylinder, metal, container, canister, lid, buckle, grey, can, wrist, object
+- Taille : 0.5 × 0.77 × 0.46 m (largeur, hauteur, profondeur)
+- Ancres : boucle [-0.24, 0.735, 0]
+- Paramètre `fin` (true) : Touches fines, pour un cylindre vu de près ; faux au milieu d’une foule
+- Paramètre `ouvert` (0) : Angle du couvercle levé, en radians ; 0 : fermé
+- Code : src/assets/objet/cylindre/ (peinture)
 
 ### drapeau : Drapeau
 
@@ -553,6 +664,25 @@ Quelques gros volumes reliés, empilés un peu de travers. Le premier est posé 
 - Paramètre `nombre` (5) : Nombre de livres
 - Paramètre `couleurs` (['#7a2d2a','#2f4a5e','#6b4a2a','#35523f','#54304a','#8a5a2c']) : Couleurs des reliures
 - Code : src/assets/objet/pileDeLivres/ (peinture)
+
+### recipient : Récipient de métal
+
+Bol, assiette ou plat rectangulaire, vide, du même métal gris que le cylindre où il se range. À la même échelle que l’asset cylindre : les scènes le réduisent d’autant.
+
+- Mots-clés : récipient, bol, assiette, plat, gamelle, métal, gris, vide, vaisselle, objet
+- Keywords: container, bowl, plate, dish, tray, metal, grey, empty, tableware
+- Taille : 0.36 × 0.085 × 0.36 m (largeur, hauteur, profondeur)
+- Paramètre `forme` ('bol') : bol, assiette, plat, ou anneau : celui qui le tient en place
+- Code : src/assets/objet/recipient/ (peinture)
+
+### tapis : Tapis volant
+
+Tapis d’Orient rouge à bordure ocre et bleue, frangé aux deux bouts, qui ondule comme sur une houle. Long de 2,4 m le long de X.
+
+- Mots-clés : tapis, tapis volant, orient, conte, mille et une nuits, voler, franges, laine, magie, persan, objet
+- Keywords: carpet, flying carpet, rug, arabian nights, persian, magic, fringe, fly, tale
+- Taille : 2.65 × 0.15 × 1.42 m (largeur, hauteur, profondeur)
+- Code : src/assets/objet/tapis/ (peinture)
 
 ### turban : Turban
 
