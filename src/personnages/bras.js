@@ -16,6 +16,8 @@ const mur = (x, seuil, force) => (x > seuil ? force * (x - seuil) * (x - seuil) 
 const ecartAngle = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 /** Coût au-delà duquel un bras qui suit sa position précédente en cherche une autre. */
 const IMPASSE = 5;
+/** Images entre deux recherches, quand c'est de pire en pire ; et quand la dernière n'a rien trouvé de mieux et que rien n'a changé. */
+const REPIT = { court: 15, long: 300 };
 
 /** Points du bras surveillés contre les corps : [part du bras (négative) ou de l'avant-bras, rayon en mètres]. */
 const SONDES = [
@@ -43,9 +45,11 @@ export class Bras {
     this.x = new Float64Array(4);
     this.plage = [0, 0];
     this.pret = false;
-    /** Quand il change d'attitude : où il va, en combien d'images ; et combien d'images avant d'en chercher une autre. */
+    /** Quand il change d'attitude : où il va, en combien d'images. */
     this.but = null;
-    this.glisse = this.repit = 0;
+    this.glisse = 0;
+    /** Dernière recherche : il y a combien d'images, et ce que coûtait le bras si elle n'a rien trouvé de mieux. */
+    this.depuis = this.vain = 0;
     /** Résultat : axes du bras (u), de l'avant-bras (f), charnière (h), orientation de la main (q), poignet visé. */
     this.u = new Float64Array(3);
     this.f = new Float64Array(3);
@@ -266,13 +270,14 @@ export class Bras {
   /**
    * Trouve l'attitude. La première fois, partout ; ensuite, en suivant la précédente : le bras ne saute jamais d'une solution à l'autre.
    * Un geste ample peut l'avoir mené dans une impasse : il cherche alors ailleurs, de temps en temps, et y glisse en quelques images.
+   * Une recherche coûte dix fois une image : tant que rien n'empire, on ne refait pas celle qui n'a rien donné.
    */
   resoudre() {
     const { x } = this;
     if (!this.pret) {
       x.set(this.chercher()[1]);
       this.pret = true;
-      this.glisse = this.repit = 0;
+      this.glisse = this.depuis = this.vain = 0;
     } else if (this.glisse) {
       for (let i = 0; i < 4; i++) x[i] += (i ? this.but[i] - x[i] : ecartAngle(this.but[0], x[0])) / this.glisse;
       this.glisse--;
@@ -280,11 +285,12 @@ export class Bras {
     } else {
       let y = this.evaluer(x);
       for (const p of [2.5, 0.8]) y = this.descendre(x, p * RAD, y);
-      this.repit--;
-      if (y > IMPASSE && this.repit <= 0) {
+      this.depuis++;
+      if (y > IMPASSE && this.depuis >= (y > 1.25 * this.vain ? REPIT.court : REPIT.long)) {
         const [autre, but] = this.chercher();
-        this.repit = 15;
-        if (autre < 0.4 * y) {
+        this.depuis = 0;
+        this.vain = autre < 0.4 * y ? 0 : y;
+        if (!this.vain) {
           this.but = but;
           this.glisse = 8;
         }
