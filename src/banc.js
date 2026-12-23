@@ -240,10 +240,10 @@ function loupe(de, vers, haut, gros, format, pres) {
 }
 
 /**
- * Gros plans des mains d'un plan, trois vues par main : telle qu'on la voit dans la planche, au téléphone, puis de côté.
+ * Gros plans des mains d'un plan, quatre vues par main : telle qu'on la voit dans la planche, au téléphone, puis de côté et de derrière.
  * toutes : aussi celles qui ne tiennent rien et n'ont pas de défaut. temps : instants contrôlés ; t : celui des images.
  */
-async function mains({ scene: id, plan: nom, t = 0.5, temps = [0, 1.3, 2.9, 5.1], toutes = false, w = 480, h = 360, gros = 0.2 }) {
+async function mains({ scene: id, plan: nom, t = 0.5, temps = [0, 1.3, 2.9, 5.1], toutes = false, w = 400, h = 320, gros = 0.2 }) {
   const style = STYLES[STYLE];
   const plan = (await chargerScene(id)).plans.find((x) => x.id === nom);
   const monter = async (prise) => {
@@ -310,13 +310,20 @@ async function mains({ scene: id, plan: nom, t = 0.5, temps = [0, 1.3, 2.9, 5.1]
     const dehors = m.lieu.clone().sub(new THREE.Vector3().setFromMatrixPosition(m.a.os.get('spine_02').matrixWorld));
     dehors.addScaledVector(vers, -dehors.dot(vers));
     if (dehors.lengthSq() < 0.01) dehors.crossVectors(vers, cam.up);
-    const de = m.lieu.clone().addScaledVector(dehors.normalize(), 1).addScaledVector(vers, -0.35).addScaledVector(cam.up, 0.3);
-    const cote = copie(photo(p, loupe(de, m.lieu, cam.up, gros, w / h, 0.62)));
+    dehors.normalize();
+    const autour = (large, devant, nom) => {
+      const de = m.lieu.clone().addScaledVector(dehors, large).addScaledVector(vers, devant).addScaledVector(cam.up, 0.3);
+      const c = copie(photo(p, loupe(de, m.lieu, cam.up, gros, w / h, 0.62)));
+      etiquette(c, [nom]);
+      return c;
+    };
+    // De derrière : ce que le lecteur ne voit pas, le pouce ou l'autre bord de la chose tenue.
+    const cote = autour(1, -0.35, 'de côté');
+    const derriere = autour(0.35, 1, 'de derrière');
     const phrases = [...maux.get(i).values()];
     const titre = `${nom} : ${m.qui}, main ${m.cote === 'l' ? 'gauche' : 'droite'}`;
     etiquette(lecteur, [titre, ...phrases], true);
-    etiquette(cote, ['de côté']);
-    vues.push({ lecteur, cote, i });
+    vues.push({ lecteur, cote, derriere, i });
     lignes.push(`${titre}${m.contact ? '' : ' (libre)'} : ${phrases.length ? phrases.join(' ; ') : 'rien à redire'}`);
   }
   p.liberer();
@@ -333,11 +340,11 @@ async function mains({ scene: id, plan: nom, t = 0.5, temps = [0, 1.3, 2.9, 5.1]
     }
     q.liberer();
   }
-  return { lignes, corps: [...corps], images: vues.map((v) => [v.lecteur, v.telephone, v.cote]) };
+  return { lignes, corps: [...corps], images: vues.map((v) => [v.lecteur, v.telephone, v.cote, v.derriere]) };
 }
 
 /** Les gros plans de plusieurs plans, rangés en feuilles : une main par ligne. */
-async function feuillesDeMains({ demandes, w = 480, h = 360, lignes: parFeuille = 5, ...o }) {
+async function feuillesDeMains({ demandes, w = 400, h = 320, lignes: parFeuille = 5, ...o }) {
   const rangs = [];
   const dits = [];
   for (const d of demandes) {
@@ -349,7 +356,7 @@ async function feuillesDeMains({ demandes, w = 480, h = 360, lignes: parFeuille 
   for (let k = 0; k < rangs.length; k += parFeuille) {
     const lot = rangs.slice(k, k + parFeuille);
     const c = document.createElement('canvas');
-    [c.width, c.height] = [3 * w, lot.length * h];
+    [c.width, c.height] = [4 * w, lot.length * h];
     const g = c.getContext('2d');
     lot.forEach((l, i) => l.forEach((image, j) => image && g.drawImage(image, j * w, i * h)));
     feuilles.push(c.toDataURL('image/png'));

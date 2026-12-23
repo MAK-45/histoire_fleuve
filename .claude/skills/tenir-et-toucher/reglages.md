@@ -35,6 +35,7 @@ En miroir (`'lr'`), x change de signe **dans les axes de l'objet** : tourner l'o
 - Le front : du dos de la main, `revers`. La bouche, le menton : gestes `stupeur`, `silence`, `menton`.
 - Son propre bras : `membre`, jamais `toucher`, l'avant-bras plié devant soi, la paume vers le ciel ; l'autre main vers `part: 0.42`. La main qui tient l'autre bras se pose d'elle-même en second.
 - Regarder ses mains : coudes bas, mains à hauteur de poitrine, `tendre({ sur: 'sternum', ecart: [0.15, 0.13, 0.27], main: 'ouverte', doigts: [-0.3, 0.95, 0.1], paume: [0, 0, -1] })`, et la caméra un peu au-dessus.
+- Montrer sa main, compter ses doigts : une main ouverte vue de dos cache son pouce ; `main: 'ecartee'` l'étale sur le côté.
 - Montrer ce qui pend au poignet : la main pas plus haut que l'épaule, les doigts vers le bas et l'avant.
 
 ## À deux

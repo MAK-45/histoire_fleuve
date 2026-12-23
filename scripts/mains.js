@@ -4,7 +4,7 @@
  *
  *   npm run mains -- ch03-s10                         le relevé de tous les plans, en quelques secondes : poignet cassé, main qui
  *                                                     n'arrive pas jusqu'à l'objet, bras dans un corps, et de combien se déplacer
- *   npm run mains -- ch03-s10 --plan cogne --images   en plus, un gros plan de chaque main : la planche, le téléphone, de côté
+ *   npm run mains -- ch03-s10 --plan cogne --images   en plus, quatre gros plans de chaque main : la planche, le téléphone, de côté, de derrière
  *
  * --plan p,p   --t 0,1.3,2.9,5.1 (instants mesurés ; les images montrent le dernier)
  * --images     --toutes (aussi les mains libres)   --gros 0.2 (demi-hauteur montrée, en mètres)   --sortie captures/mains/essai

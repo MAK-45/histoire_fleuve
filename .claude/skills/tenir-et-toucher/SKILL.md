@@ -26,23 +26,25 @@ npm run geste -- verre table     # le code d'un geste voisin, mesuré et regard�
 npm run asset -- pagaie          # par où se tient un objet de la bibliothèque : prendre(o, 'olive')
 ```
 
-Recopier, puis changer les gens (`p.acteur`), l'objet (`p.poser`), les places. Aucun geste ne ressemble ? Choisir la façon de tenir ici, et ouvrir le geste cité pour le reste. Toutes viennent de `src/personnages/prises.js`, où chacune est expliquée.
+Recopier, puis changer les gens (`p.acteur`), l'objet (`p.poser`), les places. Le geste rendu est complet, et cette page dit tout ce qu'une scène peut demander à une main : ouvrir les planches d'essai en entier ou le moteur (`bras.js`, `contacts.js`, `doigts.js`, `controle.js`) coûte cher et n'apprend rien de plus.
 
-| Ce que fait la main                                                    | Façon de tenir                                                                      | Geste à recopier                                                |
-| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Se ferme sur un manche, un barreau, une corde, un verre, une bouteille | `barre({ objet, p, axe, rayon })`                                                   | `boire`, `epee`, `baton`, `corde`, `echelle`, `rampe`, `valise` |
-| Coiffe une chose ronde, ou prend par-dessus ce qui est posé            | `boule({ objet, p, rayon, paume })`                                                 | `prendre`, `ramasser`, `lancer`, `canne`                        |
-| Pince une chose fine ; écrit ; pointe un petit objet                   | `pincer({…})` ; `plume({…})` ; `braquer({…})`                                       | `fumer` ; `ecrire` ; `braquer`                                  |
-| Prend un bord : rebord, livre, paquet, dossier                         | `bord({ objet, p, haut, dehors, epaisseur })`                                       | `lire`, `donner`, `muret`, `dossier`                            |
-| Se pose à plat sur une table, un mur, le sol                           | `plat({ point, normale })`                                                          | `mur`, `accoude`, `trancher`                                    |
-| Porte une chose debout sur la paume                                    | `porter({ objet, rayon })`                                                          | `service`                                                       |
-| À deux mains, de part et d'autre ; mains jointes                       | `a.saisir('lr', entre({ objet, p, largeur, rond }))`                                | `caisse`, `bol`, `prier`, `applaudir`                           |
-| Frappe, du poing                                                       | `cogner({ point, normale })`                                                        | `frapper`, `frapperQuelquun`                                    |
-| Se pose sur un corps, le sien ou celui de `qui`                        | `toucher({ qui, sur })` ; du dos de la main `revers` ; du bout du doigt `effleurer` | `coeur`, `consoler`, `joue`, `etreinte` ; `sueur` ; `silence`   |
-| Serre un poignet, un bras, une cheville                                | `membre({ qui, de, vers, part })`                                                   | `poignet`, `entrainer`, `sonBras`, `porterQuelquun`             |
-| Prend une main qu'on lui tend                                          | l'un `tendre({…})`, l'autre `serrerMain({ qui, sa, face })`                         | `poigneeDeMain`, `mainDansLaMain`, `enfant`, `relever`          |
-| Reste en l'air : tendue, levée, ouverte pour parler                    | `tendre({ sur, ecart })`                                                            | `montrer`, `saluer`                                             |
-| Suit un geste filmé (coup d'épée, téléphone)                           | `a.tenir('r', objet, { p, axe, paume, main })` : là, c'est l'objet qui suit         | `sabrer`, `telephoner`                                          |
+Aucun geste ne ressemble ? Choisir la façon de tenir ici, et ouvrir le geste cité pour le reste. Toutes viennent de `src/personnages/prises.js`, où chacune est expliquée.
+
+| Ce que fait la main                                                    | Façon de tenir                                                                      | Geste à recopier                                                          |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Se ferme sur un manche, un barreau, une corde, un verre, une bouteille | `barre({ objet, p, axe, rayon })`                                                   | `boire`, `verser`, `epee`, `baton`, `corde`, `echelle`, `rampe`, `valise` |
+| Coiffe une chose ronde, ou prend par-dessus ce qui est posé            | `boule({ objet, p, rayon, paume })`                                                 | `prendre`, `ramasser`, `lancer`, `canne`                                  |
+| Pince une chose fine ; écrit ; pointe un petit objet                   | `pincer({…})` ; `plume({…})` ; `braquer({…})`                                       | `fumer` ; `ecrire` ; `braquer`                                            |
+| Prend un bord : rebord, livre, paquet, dossier                         | `bord({ objet, p, haut, dehors, epaisseur })`                                       | `lire`, `donner`, `muret`, `dossier`                                      |
+| Se pose à plat sur une table, un mur, le sol                           | `plat({ point, normale })`                                                          | `mur`, `accoude`, `trancher`                                              |
+| Porte une chose debout sur la paume                                    | `porter({ objet, rayon })`                                                          | `service`                                                                 |
+| À deux mains, de part et d'autre ; mains jointes                       | `a.saisir('lr', entre({ objet, p, largeur, rond }))`                                | `caisse`, `bol`, `prier`, `applaudir`                                     |
+| Frappe, du poing                                                       | `cogner({ point, normale })`                                                        | `frapper`, `frapperQuelquun`                                              |
+| Se pose sur un corps, le sien ou celui de `qui`                        | `toucher({ qui, sur })` ; du dos de la main `revers` ; du bout du doigt `effleurer` | `coeur`, `consoler`, `joue`, `etreinte` ; `sueur` ; `silence`             |
+| Serre un poignet, un bras, une cheville                                | `membre({ qui, de, vers, part })`                                                   | `poignet`, `entrainer`, `sonBras`, `porterQuelquun`                       |
+| Prend une main qu'on lui tend                                          | l'un `tendre({…})`, l'autre `serrerMain({ qui, sa, face })`                         | `poigneeDeMain`, `mainDansLaMain`, `enfant`, `relever`                    |
+| Reste en l'air : tendue, levée, ouverte pour parler                    | `tendre({ sur, ecart })`                                                            | `montrer`, `saluer`                                                       |
+| Suit un geste filmé (coup d'épée, téléphone)                           | `a.tenir('r', objet, { p, axe, paume, main })` : là, c'est l'objet qui suit         | `sabrer`, `telephoner`                                                    |
 
 `'lr'` donne la même prise aux deux mains, en miroir. Les repères du corps (`sur`) sont dans `docs/jeu.md`. Bras croisés, mains dans le dos, sur les hanches, au menton : des poses toutes faites, `geste: 'brasCroises'`.
 
@@ -78,7 +80,7 @@ En quelques secondes, sans navigateur, à quatre instants : poignet cassé, main
 ## 5. Regarder
 
 ```bash
-npm run mains -- <scène> --plan <plan> --images     # gros plan de chaque main : planche, téléphone, de côté
+npm run mains -- <scène> --plan <plan> --images     # chaque main de près : planche, téléphone, de côté, de derrière
 ```
 
 La mesure ne voit ni un objet tourné à l'envers, ni un geste qui ne veut rien dire. Ouvrir l'image avec Read et répondre :
@@ -86,7 +88,7 @@ La mesure ne voit ni un objet tourné à l'envers, ni un geste qui ne veut rien 
 - Quelqu'un qui n'a pas lu la phrase nommerait-il le bon geste ? Un poing levé, l'autre main sur le biceps, est une insulte ; deux mains trop hautes sur un cou, un étranglement.
 - Les doigts sont-ils autour de la chose, ni dedans, ni à côté ? Le tranchant, le goulot, l'anse sont-ils du bon côté ?
 - La main se voit-elle, à l'instant zéro, sur la planche et au téléphone ? C'est l'image fixe que le lecteur voit d'abord.
-- La même main que dans les plans voisins ?
+- La même main que dans les plans voisins ? Autant de doigts visibles que la phrase en compte ?
 
 ## 6. Bouger
 
@@ -94,6 +96,7 @@ L'objet commande et la main suit : animer l'objet dans une `action`, jamais la m
 
 - **Prendre, lâcher :** garder la prise dans une variable et changer sa `force`, de 0 (le bras du geste) à 1 (la main sur la chose). À l'instant zéro, la chose est déjà en main. Geste `prendre`.
 - **Caresser, frapper, applaudir :** changer le tableau donné à `ecart`, ou `entre.largeur`. Gestes `joue`, `frapper`, `applaudir`.
+- **Verser :** le goulot reste en un point, au-dessus du verre ; `amener(bouteille, bout, goulot)` dans l'action, et la bouteille penche autour de lui. Geste `verser`.
 - **Porter à la bouche :** `amener(verre, p, positionRepere(a, 'bouche'))` dans l'action ; la main suit. Geste `boire`.
 - **Une porte, un couvercle :** tourner la pièce ; `prendre(porte, 'bouton')` suit le battant. Geste `ouvrir`.
 

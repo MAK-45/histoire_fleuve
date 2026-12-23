@@ -11,6 +11,17 @@ import { boite, elle, essai, gabarit, lui, tige } from '../gabarits.js';
 const V = (...a) => new THREE.Vector3(...a);
 const VERRE = { h: 0.12, rayon: 0.034 };
 const verre = (p, o) => gabarit(p, 'verre', tige([0, 0, 0], [0, VERRE.h, 0], VERRE.rayon, '#8fb7c2'), o);
+const BOUTEILLE = { h: 0.3, rayon: 0.037 };
+const bouteille = (p, o) =>
+  gabarit(
+    p,
+    'bouteille',
+    (k) => {
+      tige([0, 0, 0], [0, 0.19, 0], BOUTEILLE.rayon, '#2f4a35')(k);
+      tige([0, 0.18, 0], [0, BOUTEILLE.h, 0], 0.0145, '#2f4a35')(k);
+    },
+    o,
+  );
 const epee = (p, o) =>
   gabarit(
     p,
@@ -71,6 +82,28 @@ export default {
         a.regarder(v, { tete: 0.7 });
       },
       { de: [-2.1, 1.45, 1.3], vers: [0, 0.98, 0.25], focale: 38 },
+    ),
+    essai(
+      'verser',
+      'Verser à boire',
+      'verser servir remplir couler bouteille carafe cruche pichet théière cafetière arroser arrosoir vin eau thé café verre tasse bol',
+      'Un homme attablé verse à boire : la bouteille penchée dans la main droite, le verre tenu de la gauche.',
+      async (p) => {
+        const a = await attable(p, lui);
+        const v = verre(p, { pos: [0.12, DESSUS, 0.5] });
+        const b = bouteille(p);
+        // Tout part du verre : le goulot reste au-dessus de lui, la bouteille tourne autour du goulot, la main suit la bouteille.
+        const goulot = V(0.1, DESSUS + VERRE.h + 0.07, 0.5);
+        p.action((t) => {
+          b.rotation.z = -1.8 - 0.03 * Math.sin(t * 0.8);
+          amener(b, [0, BOUTEILLE.h, 0], goulot);
+        });
+        gabarit(p, 'filet', tige([0, 0, 0], [0.02, -0.12, 0], 0.003, '#8a2a3c'), { pos: goulot.toArray() });
+        a.saisir('r', barre({ objet: b, p: [0, 0.09, 0], rayon: BOUTEILLE.rayon, pouce: 1 }));
+        a.saisir('l', barre({ objet: v, p: [0, 0.05, 0], rayon: VERRE.rayon, pouce: 1 }));
+        a.regarder(v, { tete: 0.7 });
+      },
+      { de: [-0.95, 1.55, 1.75], vers: [0, 0.98, 0.35] },
     ),
     essai(
       'fumer',
