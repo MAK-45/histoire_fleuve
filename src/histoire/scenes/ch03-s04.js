@@ -242,7 +242,7 @@ export default {
         palper(deux, { l: null, r: 'crane' });
         const bras = new THREE.Vector3();
         p.action(() => bras.copy(positionRepere(trois, 'brasG')).add({ x: 0.02, y: -0.02, z: -0.05 }));
-        trois.saisir('r', { point: bras, doigts: [-0.9, 0.2, 0], paume: [0, 0, 1], coude: [0.7, -0.8, 0] });
+        trois.saisir('r', { point: bras, doigts: [-0.9, 0.2, 0], paume: [0, 0, 1], coude: [0.7, -0.6, -0.9] });
         p.cadrer({ de: [0.1, 1.45, -3.4], vers: [0, 1.22, 0], focale: 37, derive: [0.2, 0.03, 0] });
         await semerGens(p, { zone: [-20, 20, 3.8, 40], pas: 2.8, poses: LEVES, cylindres: true });
       },

@@ -1,4 +1,4 @@
-/** Chapitre 3, p. 12. À son poignet, un bracelet transparent ; au bout, un gros cylindre de métal gris. Tous en ont un. */
+/** Chapitre 3, p. 12. À son poignet, un bracelet transparent ; au bout, un cylindre de métal gris, qui tient dans une main. Tous en ont un. */
 import * as THREE from 'three';
 import { attacher, COLLINES, FLEUVE, GENS, plaine, present, semerGens } from '../plaine.js';
 import { assis } from './ch03-s02.js';
@@ -37,11 +37,11 @@ export default {
       nom: 'La boucle',
       format: 0.85,
       page: 12,
-      alt: 'La bande s’accroche par une boucle de métal au couvercle d’un gros cylindre gris, posé dans l’herbe à côté de lui.',
+      alt: 'La bande s’accroche par une boucle de métal au couvercle d’un cylindre gris, à peine plus grand que la main.',
       async tourner(p) {
         plaine(p, { vues: [[COLLINES, 1.8]], gazon: { brins: 1.4, centre: [0.5, -0.3] }, vers: [0.5, 0.4, -0.3], rayon: 1, soleil: [1.4, 4, -3] });
         await poignet(p);
-        p.cadrer({ de: [0.45, 1.35, -2.1], vers: [0.55, 0.47, -0.2], focale: 38, derive: [0.05, 0.04, 0] });
+        p.cadrer({ de: [0.62, 0.72, -1.25], vers: [0.47, 0.42, -0.22], focale: 48, derive: [0.05, 0.04, 0] });
       },
     },
     {
@@ -49,23 +49,24 @@ export default {
       nom: 'Si léger',
       format: 1,
       page: 12,
-      alt: 'L’air absent, il soulève l’énorme cylindre à deux mains comme s’il ne pesait rien.',
+      alt: 'L’air absent, il soupèse le cylindre au creux de sa main droite, comme s’il ne pesait rien.',
       async tourner(p) {
         plaine(p, { vues: [[-1.4, 2.4]], vers: [0.2, 0.6, 0], rayon: 1.4, soleil: [4, 4, -3] });
         const a = await assis(p, { expression: 'fatigue' });
-        // Couché en travers de ses mains, le couvercle à sa gauche.
+        // Debout sur sa paume droite, la boucle du côté de la main gauche qui le suit.
         const m = new THREE.Matrix4();
-        const mains = [V(0.4, 0, -0.17), V(0.4, 0, 0.17)];
+        const [paume, garde] = [V(), V()];
         p.action((t) => {
-          const y = 0.52 + 0.05 * Math.sin(t * 1.7);
-          m.makeBasis(V(1, 0, 0), V(0, 0, -1), V(0, 1, 0)).setPosition(0.46, y, 0.375);
-          for (const q of mains) q.y = y - 0.235;
+          const y = 0.6 + 0.035 * Math.sin(t * 1.7);
+          m.makeRotationY(-Math.PI / 2).setPosition(0.44, y, 0.05);
+          paume.set(0.44, y - 0.004, 0.05);
+          garde.set(0.4, y + 0.1, -0.2);
         });
-        a.saisir('l', { point: mains[0], doigts: [1, 0.1, 0], paume: [0, 1, 0], coude: [0.2, -1, -0.8] });
-        a.saisir('r', { point: mains[1], doigts: [1, 0.1, 0], paume: [0, 1, 0], coude: [0.2, -1, 0.8] });
+        a.saisir('r', { point: paume, bout: 0.55, doigts: [1, 0.05, -0.15], paume: [0, 1, 0], coude: [0.1, -1, 0.8] });
+        a.saisir('l', { point: garde, doigts: [0.95, 0.2, 0.2], paume: [0, -0.6, 0.8], coude: [0.1, -1, -0.8] });
         attacher(p, a, { fixe: () => m });
         a.regarder([3, 0.4, 1], { tete: 0.4 });
-        p.cadrer({ de: [2.5, 1.35, -1.5], vers: [0.2, 0.55, 0], focale: 46, derive: [0.08, 0.04, 0.08] });
+        p.cadrer({ de: [1.75, 1.05, -1.1], vers: [0.2, 0.68, 0], focale: 46, derive: [0.08, 0.04, 0.08] });
         await semerGens(p, { zone: [-34, -3, -14, 14], pas: 2.7, poses: { allonge: 4, assisSol: 2 } });
       },
     },
@@ -74,13 +75,17 @@ export default {
       nom: 'Sa taille',
       format: 1.2,
       page: 12,
-      alt: 'Debout dans l’herbe, le cylindre arrive presque à l’épaule de Burton, assis à côté.',
+      alt: 'Burton tient le cylindre dans sa main, devant ses yeux, et le mesure du regard.',
       async tourner(p) {
         plaine(p, { vues: [[COLLINES, 2]], vers: [0, 0.5, 0], rayon: 1.6 });
         const a = await p.acteur('triestin', { geste: 'assisSol', rot: Math.PI, pos: [-0.35, 0, 0], expression: 'mefiance' });
-        attacher(p, a, { fixe: () => place([-0.98, 0, -0.1], [0, Math.PI + 0.5, 0]) });
-        a.regarder([-0.95, 0.5, -0.3], { tete: 0.8 });
-        p.cadrer({ de: [-0.35, 0.85, -3], vers: [-0.62, 0.52, 0], focale: 45, derive: [0.15, 0.03, 0] });
+        // La main droite tient le cylindre par le milieu ; la gauche, tout près, suit la bande.
+        const m = place([-0.12, 0.74, -0.4], [0.1, 0.2, -0.1]);
+        a.saisir('r', { point: V(-0.05, 0.83, -0.42), bout: 0.6, epaisseur: 0.012, doigts: [-0.25, 0.25, -0.9], paume: [-1, 0, 0.2], coude: [1, -0.8, 0.2] });
+        a.saisir('l', { point: V(-0.36, 0.72, -0.38), bout: 0.7, doigts: [0.5, 0.55, -0.5], paume: [0.7, 0, 0.6], coude: [-1, -0.8, 0.2] });
+        attacher(p, a, { fixe: () => m });
+        a.regarder([-0.12, 0.84, -0.42], { tete: 0.8 });
+        p.cadrer({ de: [-0.75, 1.05, -1.8], vers: [-0.27, 0.84, -0.1], focale: 46, derive: [0.1, 0.03, 0] });
         await semerGens(p, { zone: [-22, 22, 3.5, 40], pas: 2.6, poses: { allonge: 4, assisSol: 2 } });
       },
     },
@@ -90,7 +95,7 @@ export default {
       format: 1.9,
       cadence: 60,
       page: 12,
-      alt: 'Dans toute la plaine, jusqu’au fleuve, chacun a le même cylindre gris couché près de lui dans l’herbe.',
+      alt: 'Dans toute la plaine, jusqu’au fleuve, chacun a le même petit cylindre gris près de lui dans l’herbe.',
       async tourner(p) {
         plaine(p, { vues: [[FLEUVE, 2.8]], eau: 32, vers: [0, 0.4, -2], rayon: 5, soleil: [-4, 6, 1] });
         for (const [qui, geste, pos, rot] of [

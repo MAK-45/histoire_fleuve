@@ -141,7 +141,7 @@ export default {
       nom: 'Dans ses jambes',
       format: 1.1,
       page: 13,
-      alt: 'Au ras du sol : ses jambes lancées en pleine course et le gros cylindre qui cogne et rebondit contre elles.',
+      alt: 'Au ras du sol : ses jambes lancées en pleine course et le cylindre qui cogne et rebondit contre elles.',
       async tourner(p) {
         const { semer } = await course(p, { bras: false, rayon: 1.8, soleil: [4, 4, 2] });
         p.cadrer({ de: [2.7, 0.45, 1.5], vers: [0.14, 0.52, 0], focale: 42, derive: [0.1, 0.05, 0.15] });

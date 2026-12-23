@@ -24,6 +24,7 @@ export default {
   dimensions: { l: 120.8, h: 85.8, p: 63.4 },
   vue: { az: 0, el: 0.02 },
   params: {
+    zenith: { defaut: false, role: 'Prolonge le ciel très haut, pour qui lève la tête' },
     vers: { defaut: 0, role: 'Direction du milieu de la toile, en radians autour de la verticale : 0, le fleuve ; Math.PI, les collines' },
     arc: { defaut: 3.2, role: 'Angle peint, en radians ; ne peindre que ce que la caméra voit' },
     dore: { defaut: 0, role: 'De 0 à 1 : tout le paysage se fond dans une lumière d’or, comme dans une vision' },

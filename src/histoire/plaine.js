@@ -13,6 +13,12 @@ import { materiaux } from '../styles/peinture/kit.js';
 
 /** Direction d'où vient le soleil : bas, au-dessus de la rive opposée. */
 const SOLEIL = [-3.2, 4.6, -5];
+/**
+ * Taille du cylindre, par rapport à l'asset. L'auteur le veut assez petit pour tenir dans une main (10,6 cm sur 18) :
+ * tout passe par ce nombre. Son aspect définitif attend la description plus détaillée que le livre donnera plus loin.
+ */
+export const TAILLE = 0.24;
+const BOUCLE = [-0.24 * TAILLE, 0.735 * TAILLE, 0];
 export const FLEUVE = 0;
 export const COLLINES = Math.PI;
 /** Tourne quelqu'un couché sur le dos ou assis : tête vers -X, pieds vers +X. */
@@ -47,17 +53,35 @@ const FIGURANTS = [GENS.blonde, GENS.brun, GENS.noire, GENS.grand, GENS.coreen, 
 
 /**
  * Le décor. vues : les moitiés de la vallée que la caméra voit, [direction, angle] ; gazon : paramètres de l'herbe ;
- * dans : groupe qui porte tout le décor, pour le faire tourner sous qui court ; eau : distance du bord de l'eau, si la scène est près de la rive ; soleil : d'où vient la lumière, relativement à vers.
+ * dans : groupe qui porte tout le décor, pour le faire tourner sous qui court ; eau : distance du bord de l'eau, si la scène est près de la rive ; soleil : d'où vient la lumière, relativement à vers ; zenith : le ciel monte très haut.
  */
 export function plaine(
   p,
-  { vues = [[FLEUVE, 3.4]], gazon = {}, eau = 0, vers = [0, 0.8, 0], soleil = SOLEIL, rayon = 3, carte = 2048, disque = true, dore = 0, bas = 0, dans = p.scene, ...tons } = {},
+  {
+    vues = [[FLEUVE, 3.4]],
+    gazon = {},
+    eau = 0,
+    vers = [0, 0.8, 0],
+    soleil = SOLEIL,
+    rayon = 3,
+    carte = 2048,
+    disque = true,
+    dore = 0,
+    zenith = false,
+    bas = 0,
+    dans = p.scene,
+    ...tons
+  } = {},
 ) {
   p.ambiance({ lumiere: '#fff3d6', ombre: '#5f77a6', penombre: 0.42, diffus: 0.2, ...tons });
   p.fond(dore ? { haut: '#fbe3a4', bas: '#f3cf86' } : { haut: '#7fb8d8', bas: '#cfe3df' });
   p.lumiere({ depuis: soleil.map((x, i) => x + vers[i]), vers, rayon, carte });
   p.poser('gazon', { dans, ...gazon, ...(eau ? { berge: eau } : {}) });
-  for (const [v, arc] of vues) p.poser('vallee', { dans, pos: [0, bas, 0], vers: v, arc, soleil: disque, dore });
+  if (zenith) {
+    p.camera.far = 320; // sinon le haut du ciel serait coupé
+    p.camera.updateProjectionMatrix();
+  }
+  for (const [v, arc] of vues) p.poser('vallee', { dans, pos: [0, bas, 0], vers: v, arc, soleil: disque, dore, zenith });
   if (eau)
     p.poser('eau', {
       dans,
@@ -72,7 +96,7 @@ export function plaine(
 }
 
 /** Tourne un motif posé une seule fois en autant d'exemplaires qu'il y a de places : [Matrix4, …]. */
-function semerObjet(p, id, params, places, dans = p.scene) {
+export function semerObjet(p, id, params, places, dans = p.scene) {
   if (!places.length) return;
   const modele = p.poser(id, { ...params, dans: new THREE.Group() });
   modele.updateMatrixWorld(true);
@@ -88,19 +112,20 @@ function semerObjet(p, id, params, places, dans = p.scene) {
   });
 }
 
+const GRANDEUR = new THREE.Vector3(TAILLE, TAILLE, TAILLE);
 /** Repère d'un cylindre pendu par sa boucle en B, le bas écarté vers h (horizontal) ; il se couche à mesure que B descend. */
 function pendre(m, B, h, haut = 0) {
-  const c = Math.min(1, Math.max(0, (B.y - haut) / 0.735));
+  const c = Math.min(1, Math.max(0, (B.y - haut) / BOUCLE[1]));
   const s = Math.sqrt(1 - c * c);
   const y = new THREE.Vector3(-s * h.x, c, -s * h.z);
   const x = new THREE.Vector3(c * h.x, s, c * h.z);
   const z = new THREE.Vector3().crossVectors(x, y);
   m.makeBasis(x, y, z);
-  return m.setPosition(B.clone().addScaledVector(x, 0.24).addScaledVector(y, -0.735));
+  return m.setPosition(B.clone().addScaledVector(x, -BOUCLE[0]).addScaledVector(y, -BOUCLE[1])).scale(GRANDEUR);
 }
 
 /** Hauteur du poignet gauche selon la pose : le cylindre pend plus ou moins couché. */
-const POIGNET = { allonge: 0, platVentre: 0, dormirCote: 0, surUnCoude: 0.05, assisSol: 0.22, genouxContreSoi: 0.25, aGenoux: 0.45, plainte: 0.35, implorer: 0.735 };
+const POIGNET = { allonge: 0, platVentre: 0, dormirCote: 0, surUnCoude: 0.05, assisSol: 0.22, genouxContreSoi: 0.25, aGenoux: 0.45, plainte: 0.35, implorer: 0.95 };
 
 /**
  * Sème des gens immobiles, peints comme les acteurs mais légers. A plus de quatre mètres de la caméra : leurs yeux sont clos.
@@ -155,7 +180,7 @@ export async function semerGens(
       if (cylindres) {
         const w = POIGNET[pose] ?? 0.6;
         const cote = new THREE.Vector3(Math.cos(rot), 0, -Math.sin(rot));
-        boites.push(pendre(new THREE.Matrix4(), new THREE.Vector3(px, w, pz).addScaledVector(cote, 0.42), cote));
+        boites.push(pendre(new THREE.Matrix4(), new THREE.Vector3(px, w, pz).addScaledVector(cote, w > 0.5 ? 0.3 : 0.42), cote));
       }
     }
   const tour = new THREE.Matrix4();
@@ -189,10 +214,10 @@ export async function semerGens(
  * Attache le cylindre au poignet gauche de quelqu'un : le bracelet suit la main, le cylindre pend au bout de sa bande et
  * traîne au sol dès que le poignet est bas. vers(t) : direction où il s'écarte ; par défaut, vers le dehors du corps.
  * fixe(t) : place du cylindre, une Matrix4, quand il est tenu ou posé : la bande va alors du poignet à sa boucle.
- * ballant(t) : angle ajouté, en radians, quand il est secoué ; sol : hauteur du sol ; fin : touches fines.
+ * ballant(t) : angle ajouté, en radians, quand il est secoué ; sol : hauteur du sol ; fin : touches fines ; ouvert : angle du couvercle.
  */
-export function attacher(p, a, { vers = null, ballant = null, sol = 0, fin = true, fixe = null } = {}) {
-  const cylindre = p.poser('cylindre', { fin });
+export function attacher(p, a, { vers = null, ballant = null, sol = 0, fin = true, fixe = null, ouvert = 0 } = {}) {
+  const cylindre = p.poser('cylindre', { fin, ouvert });
   const bracelet = p.poser('bracelet');
   cylindre.matrixAutoUpdate = false;
   bracelet.matrixAutoUpdate = false;
@@ -213,7 +238,7 @@ export function attacher(p, a, { vers = null, ballant = null, sol = 0, fin = tru
       const chute = Math.min(bras, Math.max(0, main.y - sol - 0.012));
       B.copy(main).addScaledVector(h, Math.sqrt(bras * bras - chute * chute));
       B.y -= chute;
-      if (fixe) B.set(-0.24, 0.735, 0).applyMatrix4(m.copy(fixe(t)));
+      if (fixe) B.set(-0.24, 0.735, 0).applyMatrix4(m.copy(fixe(t)).scale(GRANDEUR));
       else pendre(m, B, h, sol);
       if (ballant) {
         const b = ballant(t);
@@ -240,6 +265,13 @@ export async function present(p, qui, { cylindre = true, ...o } = {}) {
   const a = await p.acteur(qui, o);
   if (cylindre) attacher(p, a, cylindre === true ? { fin: false } : cylindre);
   return a;
+}
+
+/** Referme les doigts d'une main (l, r) sur ce qu'elle tient ; sauf : ceux qui restent tendus. */
+export function serrer(p, a, cote, { force = 0.6, sauf = [] } = {}) {
+  const angle = (cote === 'r' ? 1 : -1) * force;
+  const os = ['index', 'middle', 'ring', 'pinky'].filter((d) => !sauf.includes(d)).flatMap((d) => [1, 2, 3].map((i) => a.os.get(`${d}_0${i}_${cote}`)));
+  p.action(() => os.forEach((o) => o?.rotateZ(angle)), { apres: true });
 }
 
 const JOUE = (s) => ({

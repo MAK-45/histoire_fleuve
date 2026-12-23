@@ -18,7 +18,7 @@ const EAU = ['#4fa58c', '#69b79c', '#3d9280', '#8accb0', '#2f8074'];
 export const AZIMUT = -0.42;
 
 /** Vallée peinte : tout se règle sur l'angle a, compté depuis le fleuve ; les deux moitiés se raccordent donc toujours. */
-export default function valleePeinture(k, { vers, arc, soleil, dore }) {
+export default function valleePeinture(k, { vers, arc, soleil, dore, zenith }) {
   const A = k.alea;
   const rive = (a) => Math.cos(a); // 1 : face au fleuve ; -1 : face aux collines
   const eau = (a) => 2.1 * Math.sqrt(borne(rive(a) + 0.12));
@@ -50,13 +50,13 @@ export default function valleePeinture(k, { vers, arc, soleil, dore }) {
   const distanceSoleil = (a, y) => Math.hypot(Math.atan2(Math.sin(a - AZIMUT), Math.cos(a - AZIMUT)) * R, (y - crete(AZIMUT)) * 1.3);
 
   // Ciel, plus clair vers l'horizon, doré autour du soleil.
-  for (let y = 11; y < 82; y += y < 45 ? 1.7 : 2.6)
+  for (let y = 11; y < (zenith ? 230 : 82); y += y < 45 ? 1.7 : y < 82 ? 2.6 : 4)
     balayer(4.6, (a) => {
       const pres = soleil ? lisse(26, 4, distanceSoleil(a, y)) : 0;
       const c = new THREE.Color(A.choix(CIELS)).lerp(new THREE.Color('#dfeae0'), 0.5 * lisse(34, 14, y));
       const nuage = boucle(a, 5, y * 0.09) > 0.22 && A.chance(0.6);
       if (nuage) c.set(A.choix(['#f4efe4', '#ffffff', '#dde6ea']));
-      trait(a, y + A.entre(-0.4, 0.4), A.entre(6, 9), false, A.entre(2.2, 3) * (y < 45 ? 1 : 1.5), c.lerp(new THREE.Color(A.choix(AUBE)), pres * 0.85), 0, {
+      trait(a, y + A.entre(-0.4, 0.4), A.entre(6, 9), false, A.entre(2.2, 3) * (y < 45 ? 1 : y < 82 ? 1.5 : 2.4), c.lerp(new THREE.Color(A.choix(AUBE)), pres * 0.85), 0, {
         poils: 4,
         pente: A.entre(-0.08, 0.08),
         franc: 0.5,

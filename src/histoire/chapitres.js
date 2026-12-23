@@ -25,5 +25,5 @@ export const CHAPITRES = [
     ],
   },
   // Le livre reçu passe du chapitre 1 au chapitre 3 : l'auteur a écarté le court passage qui les sépare.
-  { titre: 'Chapitre 3', scenes: ['ch03-s01', 'ch03-s02', 'ch03-s03', 'ch03-s04', 'ch03-s05', 'ch03-s06', 'ch03-s07'] },
+  { titre: 'Chapitre 3', scenes: ['ch03-s01', 'ch03-s02', 'ch03-s03', 'ch03-s04', 'ch03-s05', 'ch03-s06', 'ch03-s07', 'ch03-s08', 'ch03-s09', 'ch03-s10', 'ch03-s11'] },
 ];
