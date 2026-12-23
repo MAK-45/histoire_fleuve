@@ -1,0 +1,32 @@
+export default {
+  nom: 'Vallée du fleuve',
+  description:
+    'Toile de fond qui entoure la scène : d’un côté le fleuve, sa rive opposée et le soleil levant ; de l’autre la plaine, des collines aux arbres de toutes les couleurs ; partout, une muraille de montagnes turquoise et noir. Le fleuve est vers -Z.',
+  motsCles: [
+    'vallée',
+    'fleuve',
+    'montagnes',
+    'montagne',
+    'collines',
+    'plaine',
+    'horizon',
+    'lointain',
+    'arbres en fleurs',
+    'lichen',
+    'muraille',
+    'rive',
+    'soleil levant',
+    'aube',
+    'panorama',
+    'nature',
+  ],
+  keywords: ['valley', 'river', 'mountains', 'hills', 'plain', 'horizon', 'backdrop', 'blossoming trees', 'lichen', 'cliff', 'sunrise', 'panorama', 'landscape'],
+  dimensions: { l: 120.8, h: 85.8, p: 63.4 },
+  vue: { az: 0, el: 0.02 },
+  params: {
+    vers: { defaut: 0, role: 'Direction du milieu de la toile, en radians autour de la verticale : 0, le fleuve ; Math.PI, les collines' },
+    arc: { defaut: 3.2, role: 'Angle peint, en radians ; ne peindre que ce que la caméra voit' },
+    dore: { defaut: 0, role: 'De 0 à 1 : tout le paysage se fond dans une lumière d’or, comme dans une vision' },
+    soleil: { defaut: true, role: 'Le soleil vient de paraître au-dessus des montagnes, du côté du fleuve' },
+  },
+};
