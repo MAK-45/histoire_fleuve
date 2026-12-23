@@ -9,22 +9,15 @@ import { join } from 'node:path';
 import { atelier } from '../scripts/atelier.js';
 import { RACINE } from '../scripts/fiches.js';
 
-/** Ce que l'on a regardé et accepté : scène, plan, début de la phrase, et pourquoi. */
+/** Ce que l'on a regardé et accepté : scène, plan, début de la phrase, et pourquoi. Une exception qui ne sert plus se retire. */
 const ADMIS = {
   'ch01-s01': [
     ['etreinte', 'le corps d', 'un corps à corps : ils se serrent l’un contre l’autre'],
     ['cri', 'le corps d', 'un corps à corps'],
     ['porte', 'le corps d', 'un corps à corps'],
     ['mort', 'le corps d', 'un corps à corps'],
-    ['*', 'les doigts de la main droite entrent', 'ses doigts s’enfoncent dans la manche'],
   ],
   'ch01-s05': [['mains', 'le corps d', 'deux fois le même homme, en surimpression']],
-  'ch01-s07': [['trieste', '', 'il se débat, à demi couché sur ses bras']],
-  'ch03-s07': [['court', 'la main', 'un bras jeté en l’air dans la course, qui ne tient rien']],
-  'ch03-s11': [
-    ['religions', 'les doigts', 'les doigts dans les plis du pagne'],
-    ['monde', '', 'la même attitude que ch01-s07'],
-  ],
 };
 const INSTANTS = [0, 1.3, 2.9];
 const COTES = { l: 'gauche', r: 'droite' };
@@ -42,10 +35,15 @@ export function surveiller(rang, parts) {
     test(`${id} : bras et mains tiennent debout`, async () => {
       const scene = await A.lireScene(id);
       const maux = [];
+      const admis = ADMIS[id] ?? [];
+      const servis = new Set();
       for (const plan of scene.plans) {
         const p = await A.monter(id, plan);
-        const admis = (ADMIS[id] ?? []).filter(([nom]) => nom === plan.id || nom === '*').map(([, debut]) => debut);
-        const noter = (qui, phrase, t) => admis.some((debut) => phrase.startsWith(debut)) || maux.push(`${plan.id}, à ${t} s : ${qui}${phrase}`);
+        const noter = (qui, phrase, t) => {
+          const permis = admis.find(([nom, debut]) => nom === plan.id && phrase.startsWith(debut));
+          if (permis) servis.add(permis);
+          else maux.push(`${plan.id}, à ${t} s : ${qui}${phrase}`);
+        };
         let avant = 0;
         for (const t of INSTANTS) {
           A.avancer(p, avant, t, 0.2);
@@ -57,5 +55,7 @@ export function surveiller(rang, parts) {
         p.liberer();
       }
       assert.deepEqual(maux, [], `npm run mains -- ${id} dit comment y remédier (skill tenir-et-toucher)`);
+      const inutiles = admis.filter((x) => !servis.has(x)).map(([nom, debut]) => `${nom} : ${debut}`);
+      assert.deepEqual(inutiles, [], `${id} : exception devenue inutile, à retirer`);
     });
 }

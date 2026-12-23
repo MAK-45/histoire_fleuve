@@ -103,9 +103,9 @@ export const POSES = {
     Head: [6, 0, 4],
     ...sym({ upperarm_l: [-40, 0, -68], lowerarm_l: [0, -100, 0] }),
     vise: {
-      // Un bras en travers du ventre ; le coude de l'autre s'appuie sur la main.
-      l: { sur: 'poitrineD', ecart: [-0.06, -0.122, 0.012], doigts: [-0.95, 0.05, -0.2], paume: [0.15, 0, -1], coude: [0.7, -1, 0.1], main: 'detendue' },
-      r: { sur: 'menton', axes: 'Head', ecart: [0, -0.03, 0.012], bout: 1.25, epaisseur: 0.02, doigts: [0.45, 0.75, -0.15], paume: [0.1, 0.35, -1], coude: [0.1, -1, 0.5] },
+      // Un bras en travers des côtes, le coude de l'autre posé sur sa main ; le menton repose au creux de la main droite, détendue.
+      l: { sur: 'poitrineD', ecart: [-0.06, -0.035, 0.004], doigts: [-0.9, 0.15, -0.35], paume: [0.2, 0, -1], coude: [0.7, -1, 0.1], main: 'detendue' },
+      r: { sur: 'menton', axes: 'Head', ecart: [0, -0.03, 0.045], main: 'detendue', jointures: true, doigts: [0.35, 0.9, -0.2], paume: [0, 0.2, -1], coude: [0.4, -1, 0.5] },
     },
   },
   telephone: {
