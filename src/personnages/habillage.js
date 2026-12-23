@@ -60,6 +60,9 @@ function indexUnique(piece) {
   return piece.indexUnique;
 }
 
+/** Sens du tissu en chaque sommet d'une pièce ajustée. */
+export const sensPiece = (piece, q) => normales(q, indexUnique(piece));
+
 /**
  * Géométries d'une pièce, une par panneau (elles partagent leurs sommets).
  * @param {object} o  osFixe : numéro d'os unique (yeux) ; normales : (q, n) => void pour les retoucher (cheveux)

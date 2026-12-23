@@ -1,6 +1,6 @@
 /** Chapitre 1, p. 7. La chambre : il meurt dans les bras de sa femme, et la Mort entre par la porte. */
 import * as THREE from 'three';
-import { positionRepere } from '../../personnages/contacts.js';
+import { barre, toucher } from '../../personnages/prises.js';
 
 const PORTE = { a: 1.35, l: 1, h: 2.15 };
 const PIECE = {
@@ -57,16 +57,8 @@ async function couple(p, { expression = 'douleur', plainte = 'tristesse', regard
   const elle = await p.acteur('epouse', { tenue: 'maison', geste: 'bercer', dans: lit, pos: [-0.06, 0, -0.64], assise: 0.56, expression: plainte });
   if (regard) lui.regarder(regard, { tete: 0.5 });
   // Une main sur son cœur, l'autre autour de son épaule.
-  const [coeur, bras] = [new THREE.Vector3(), new THREE.Vector3()];
-  p.action(
-    () => {
-      coeur.copy(positionRepere(lui, 'sternum'));
-      bras.copy(positionRepere(lui, 'brasG'));
-    },
-    { apres: false },
-  );
-  elle.saisir('r', { point: coeur, doigts: [0.9, 0.4, 0.05], paume: [0.05, -0.5, -0.85], coude: [-0.8, -0.5, 0.35], ecart: [0.05, 0.02, 0.01] });
-  elle.saisir('l', { point: bras, doigts: [-0.25, -0.5, 0.8], paume: [-1, -0.1, -0.1], coude: [1, -0.4, 0.1], ecart: [0.01, 0.02, 0] });
+  elle.saisir('r', toucher({ qui: lui, sur: 'sternum', doigts: [0.9, 0.35, 0] }));
+  elle.saisir('l', toucher({ qui: lui, sur: 'brasG', doigts: [-0.3, -0.5, 0.8] }));
   return { lui, elle, lit };
 }
 
@@ -83,7 +75,7 @@ async function eunuque(p, { ech = 1.28, geste = 'glisser', sabre = true, nuee = 
   if (sabre) {
     a.objet.add(lame);
     p.poser('cimeterre', { dans: lame });
-    a.saisir('r', { objet: lame, p: [0, 0, 0], doigts: [0.2, 0, 1], paume: [1, 0, -0.1], epaisseur: 0.03, bout: 0.8 });
+    a.saisir('r', barre({ objet: lame, rayon: 0.024 * ech }));
   }
   if (nuee) p.poser('nuee', { dans: g, rayon: 0.75 * ech, hauteur: 0.3 * ech, couleurs: ['#e8d3c4', '#cdb0ab', '#f7e6cf', '#a98d9c'] });
   return { a, g, lame, turban };
@@ -205,11 +197,11 @@ export default {
         p.lumiere({ depuis: [-0.9, 3.1, 1.4], vers: [1, 1.2, -2], rayon: 2.6, carte: 2048 });
         chambre(p, { porte: 1.5, dehors: true });
         const { a, g, lame } = await eunuque(p, { ech: 1.12, rot: -0.35 });
-        lame.position.set(-0.36, 1.08, 0.34);
-        lame.rotation.set(0.1, 0.5, 0.12);
+        lame.position.set(-0.36, 1.24, 0.4);
+        lame.rotation.set(0.28, 0.5, 0.42);
         a.regarder([-1.8, 1.1, 0.6], { tete: 0.5 });
         p.action((t) => g.position.set(PORTE.a - 0.1 - 0.12 * Math.sin(t * 0.45), 0.1 + 0.025 * Math.sin(t * 0.9), SEUIL + 0.5 + 0.22 * Math.sin(t * 0.45)));
-        p.cadrer({ de: [-0.3, 0.5, 1.15], vers: [PORTE.a - 0.22, 1.3, SEUIL + 0.4], focale: 26, derive: [0.12, 0, 0] });
+        p.cadrer({ de: [-0.3, 0.5, 1.15], vers: [PORTE.a - 0.26, 1.44, SEUIL + 0.4], focale: 25, derive: [0.12, 0, 0] });
       },
     },
     {
@@ -225,8 +217,9 @@ export default {
         await couple(p, { expression: 'peur', regard: [0, 1.9, -0.95] });
         const { a, g, lame } = await eunuque(p, { ech: 1.02, geste: 'reclamer', rot: -Math.PI / 2 });
         g.position.set(-0.12, 0.1, -1.02);
-        lame.position.set(-0.46, 0.96, 0.02);
-        lame.rotation.set(-0.5, 0.2, -0.3);
+        // La lame repose sur l'épaule, prête.
+        lame.position.set(-0.25, 1.62, 0.43);
+        lame.rotation.set(-0.77, 0.1, -0.12);
         a.regarder(VISAGE, { tete: 0.7 });
         p.action((t) => (g.position.y = 0.1 + 0.02 * Math.sin(t * 0.9)));
         p.cadrer({ de: [1.05, 1.55, 1.0], vers: [-1.18, 1.2, -0.85], focale: 30, derive: [0.1, 0, 0.05] });

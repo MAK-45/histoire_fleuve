@@ -10,6 +10,7 @@ import { demesures } from './moteur/demesure.js';
 import { STYLES } from './styles/index.js';
 import { ASSETS, construireAsset } from './assets/registre.js';
 import { creerAdn, decrire, retoucher } from './personnages/adn.js';
+import { controler } from './personnages/controle.js';
 import { creerPersonnage } from './personnages/personnage.js';
 import { Plateau } from './histoire/plateau.js';
 import { CHAPITRES, chargerScene, ESSAIS, STYLE } from './histoire/livre.js';
@@ -226,8 +227,139 @@ async function rouleau({ largeur = 390, colonnes = 4, ...quoi }) {
   );
 }
 
+/** Une caméra qui regarde un point de tout près ; gros : demi-hauteur de ce qu'elle montre, en mètres. */
+function loupe(de, vers, haut, gros, format, pres) {
+  const c = new THREE.PerspectiveCamera(20, format, pres, 200);
+  c.position.copy(de);
+  c.up.copy(haut);
+  c.lookAt(vers);
+  c.fov = (2 * Math.atan(gros / de.distanceTo(vers)) * 180) / Math.PI;
+  c.updateProjectionMatrix();
+  c.updateMatrixWorld();
+  return c;
+}
+
+/**
+ * Gros plans des mains d'un plan, trois vues par main : telle qu'on la voit dans la planche, au téléphone, puis de côté.
+ * toutes : aussi celles qui ne tiennent rien et n'ont pas de défaut. temps : instants contrôlés ; t : celui des images.
+ */
+async function mains({ scene: id, plan: nom, t = 0.5, temps = [0, 1.3, 2.9, 5.1], toutes = false, w = 480, h = 360, gros = 0.2 }) {
+  const style = STYLES[STYLE];
+  const plan = (await chargerScene(id)).plans.find((x) => x.id === nom);
+  const monter = async (prise) => {
+    const p = prise ? await tourner(plan, { scene: id, style, prise }) : new Plateau(style, { format: plan.format, scene: id });
+    if (!prise) {
+      await plan.tourner(p);
+      p.camera.aspect = plan.format;
+      for (let i = 0; i < 4; i++) p.maj(0, 0.3);
+    }
+    return p;
+  };
+  const suivre = (p, de, a) => {
+    for (let x = de; x < a - 1e-6; x += 0.1) p.maj(x, 0.1);
+    p.maj(a, 0.05);
+    p.scene.updateMatrixWorld();
+  };
+  const p = await monter(null);
+  // Le relevé d'abord, à tous les instants, puis les images à celui que l'on a demandé.
+  const maux = new Map();
+  const corps = new Set();
+  const noter = (r, x) => {
+    r.mains.forEach((m, i) => {
+      if (!maux.has(i)) maux.set(i, new Map());
+      for (const phrase of m.maux) {
+        const cle = phrase.replace(/\d+/g, '#');
+        if (!maux.get(i).has(cle)) maux.get(i).set(cle, `${phrase} — à ${String(x).replace('.', ',')} s`);
+      }
+    });
+    for (const c of r.corps) corps.add(c);
+  };
+  let avant = 0;
+  for (const x of [...new Set([...temps, t])].sort((a, b) => a - b)) {
+    suivre(p, avant, x);
+    avant = x;
+    noter(controler(p), x);
+  }
+  suivre(p, t, t);
+  const r = controler(p);
+  const choix = r.mains.map((m, i) => ({ m, i })).filter(({ m, i }) => m.visible && (toutes ? m.taille > 0.015 : m.contact || maux.get(i).size));
+  const lignes = [];
+  const vues = [];
+  const photo = (q, camera) => st.photographier({ scene: q.scene, camera, style, w, h, t });
+  const etiquette = (c, textes, rouge = false) => {
+    const g = c.getContext('2d');
+    g.font = '15px sans-serif';
+    textes.forEach((x, k) => {
+      g.fillStyle = 'rgb(255 255 255 / 0.82)';
+      g.fillRect(0, 20 * k, g.measureText(x).width + 12, 20);
+      g.fillStyle = rouge && k ? '#b00000' : '#111';
+      g.fillText(x, 6, 20 * k + 15);
+    });
+  };
+  const copie = (image) => {
+    const c = document.createElement('canvas');
+    [c.width, c.height] = [w, h];
+    c.getContext('2d').drawImage(image, 0, 0, w, h);
+    return c;
+  };
+  for (const { m, i } of choix) {
+    const cam = p.camera;
+    const vers = m.lieu.clone().sub(cam.position).normalize();
+    const lecteur = copie(photo(p, loupe(cam.position, m.lieu, cam.up, gros, w / h, cam.near)));
+    // De côté : la caméra tourne vers le dehors du corps ; ce qui passe devant la main est coupé.
+    const dehors = m.lieu.clone().sub(new THREE.Vector3().setFromMatrixPosition(m.a.os.get('spine_02').matrixWorld));
+    dehors.addScaledVector(vers, -dehors.dot(vers));
+    if (dehors.lengthSq() < 0.01) dehors.crossVectors(vers, cam.up);
+    const de = m.lieu.clone().addScaledVector(dehors.normalize(), 1).addScaledVector(vers, -0.35).addScaledVector(cam.up, 0.3);
+    const cote = copie(photo(p, loupe(de, m.lieu, cam.up, gros, w / h, 0.62)));
+    const phrases = [...maux.get(i).values()];
+    const titre = `${nom} : ${m.qui}, main ${m.cote === 'l' ? 'gauche' : 'droite'}`;
+    etiquette(lecteur, [titre, ...phrases], true);
+    etiquette(cote, ['de côté']);
+    vues.push({ lecteur, cote, i });
+    lignes.push(`${titre}${m.contact ? '' : ' (libre)'} : ${phrases.length ? phrases.join(' ; ') : 'rien à redire'}`);
+  }
+  p.liberer();
+  if (vues.length) {
+    const prise = (await prisesDe(id, [plan]))[nom];
+    const q = await monter(prise);
+    suivre(q, 0, t);
+    const debout = controler(q);
+    for (const v of vues) {
+      const m = debout.mains[v.i];
+      if (!m?.visible) continue;
+      v.telephone = copie(photo(q, loupe(q.camera.position, m.lieu, q.camera.up, gros, w / h, q.camera.near)));
+      etiquette(v.telephone, ['au téléphone']);
+    }
+    q.liberer();
+  }
+  return { lignes, corps: [...corps], images: vues.map((v) => [v.lecteur, v.telephone, v.cote]) };
+}
+
+/** Les gros plans de plusieurs plans, rangés en feuilles : une main par ligne. */
+async function feuillesDeMains({ demandes, w = 480, h = 360, lignes: parFeuille = 5, ...o }) {
+  const rangs = [];
+  const dits = [];
+  for (const d of demandes) {
+    const r = await mains({ ...o, ...d, w, h });
+    rangs.push(...r.images);
+    dits.push(...r.lignes, ...r.corps.map((c) => `${d.plan} : ${c}`));
+  }
+  const feuilles = [];
+  for (let k = 0; k < rangs.length; k += parFeuille) {
+    const lot = rangs.slice(k, k + parFeuille);
+    const c = document.createElement('canvas');
+    [c.width, c.height] = [3 * w, lot.length * h];
+    const g = c.getContext('2d');
+    lot.forEach((l, i) => l.forEach((image, j) => image && g.drawImage(image, j * w, i * h)));
+    feuilles.push(c.toDataURL('image/png'));
+  }
+  return { dits, feuilles };
+}
+
 window.banc = {
   affiches,
+  mains: feuillesDeMains,
   rouleau,
   styles: Object.keys(STYLES),
   assets: [...ASSETS.keys()],

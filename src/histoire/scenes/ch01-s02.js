@@ -29,10 +29,10 @@ export default {
         p.poser('lit', { dans: lit, bois: '#5a3524', clair: '#7b4c31', couverture: laine, etoiles: false, corps: { x: -0.36, large: 0.34, haut: 0.15, fin: 0.66, pieds: 0.05 } });
         const lui = await p.acteur('triestin', { moment: 'ch01-s01', tenue: 'lit', geste: 'alite', dans: lit, pos: [-0.34, 0, -0.3], assise: 0.5, expression: 'sommeil' });
         const main = new THREE.Vector3();
-        lui.saisir('r', { point: main, doigts: [0.1, -1, 0.25], paume: [0.3, 0.1, -1], coude: [-0.4, 0.6, 0.5], ecart: [0, 0, 0] });
+        lui.saisir('r', { point: main, doigts: [-0.2, -1, 0.2], paume: [0.5, 0, -1], coude: [-0.4, 0.6, 0.5] });
         p.action((t) => {
           const f = lisse(0, 1.8, t);
-          main.set(-1.78 - 0.06 * f, 0.68 - 0.19 * f, -0.06 + 0.12 * f);
+          main.set(-1.78 - 0.06 * f, 0.7 - 0.185 * f, -0.03 + 0.1 * f);
           // Le noir se referme sur elle, et y reste.
           const nuit = lisse(1.4, 7, t);
           p.scene.fog.near = mix(1.1, 0.2, nuit);

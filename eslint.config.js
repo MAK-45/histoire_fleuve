@@ -26,5 +26,8 @@ export default [
   // Seul endroit où le hasard est permis : la graine tirée est ensuite affichée et gardée.
   { files: ['src/moteur/alea.js'], rules: { 'no-restricted-properties': 'off' } },
   { files: ['scripts/**', 'tests/**', '*.config.js', '.claude/hooks/**'], languageOptions: { globals: { ...globals.node } } },
-  { files: ['scripts/affiches.js', 'scripts/capture.js', 'scripts/controle.js', 'scripts/rouleau.js'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
+  {
+    files: ['scripts/affiches.js', 'scripts/capture.js', 'scripts/controle.js', 'scripts/mains.js', 'scripts/rouleau.js'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
 ];

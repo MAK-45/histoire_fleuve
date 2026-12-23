@@ -1,7 +1,7 @@
 /** Chapitre 1, p. 8. Il découvre son propre corps, jeune ; et la peur le prend à la gorge. */
 import * as THREE from 'three';
 import { lisse } from '../../moteur/geo.js';
-import { positionRepere } from '../../personnages/contacts.js';
+import { toucher } from '../../personnages/prises.js';
 import { battement, BRUME, eclairerVide, suspendre } from '../chambre.js';
 
 const LIN = { bas: { piece: 'calecon', couleur: '#d3d4cc' } };
@@ -46,20 +46,20 @@ export default {
       page: 8,
       alt: 'Ses deux mains levées devant lui : sur la gauche courent encore de grosses veines et des taches ; la droite est jeune et lisse.',
       async tourner(p) {
-        eclairerVide(p, { depuis: [0.5, 1.2, -1.4], vers: [0, 1.32, 0.55], rayon: 0.6 });
+        eclairerVide(p, { depuis: [0.5, 1.2, -1.4], vers: [0, 1.46, 0.5], rayon: 0.6 });
         p.fond(BRUME, [BRUME, 0.8, 2.4]);
         // Ses deux mains levées devant ses yeux : la gauche est encore celle d'avant, la droite est celle d'aujourd'hui.
         const lever = async (cote, o) => {
           const a = await p.acteur('triestin', { geste: 'debout', pos: [0, 0, -0.16], ...o });
           const s = cote === 'l' ? 1 : -1;
           const but = new THREE.Vector3();
-          p.action((t) => but.set(0.12 * s, 1.3 + 0.01 * Math.sin(t * 0.8 + s), 0.34));
-          a.saisir(cote, { point: but, doigts: [-0.1 * s, 1, 0.12], paume: [0, 0.12, 1], coude: [0.8 * s, -1, 0], ecart: [0, 0, 0] });
+          p.action((t) => but.set(0.115 * s, 1.47 + 0.01 * Math.sin(t * 0.8 + s), 0.32));
+          a.saisir(cote, { point: but, doigts: [-0.25 * s, 1, 0.1], paume: [0, 0.1, 1], coude: [0.6 * s, -1, 0] });
           return a;
         };
         await lever('l', { moment: 'ch01-s01', tenue: LIN });
         await lever('r', {});
-        p.cadrer({ de: [0, 1.44, -0.06], vers: [0, 1.305, 0.34], focale: 38, pres: 0.1 });
+        p.cadrer({ de: [0, 1.6, -0.08], vers: [0, 1.46, 0.32], focale: 34, pres: 0.1 });
       },
     },
     {
@@ -116,10 +116,8 @@ export default {
         const { a, axe } = await suspendre(p, 'triestin', { geste: 'suspendu', angle: (t) => 0.05 * Math.sin(t * 0.7), expression: 'cri' });
         a.regarder(null);
         // Ses deux mains à sa gorge ; derrière lui, la peur en traits sombres qui se referment.
-        const gorge = new THREE.Vector3();
-        p.action(() => gorge.copy(positionRepere(a, 'menton')).lerp(positionRepere(a, 'nuque'), 0.45));
-        a.saisir('r', { point: gorge, doigts: [0.75, 0.45, -0.1], paume: [0.35, 0.1, -1], coude: [-1, -0.6, 0.4], ecart: [-0.045, -0.03, 0.055] });
-        a.saisir('l', { point: gorge, doigts: [-0.75, 0.3, -0.1], paume: [-0.35, 0.1, -1], coude: [1, -0.6, 0.4], ecart: [0.045, -0.055, 0.06] });
+        a.saisir('r', toucher({ sur: 'gorge', doigts: [0.85, 0.5, -0.3], coude: [-1, -0.7, 0.4] }));
+        a.saisir('l', toucher({ sur: 'gorge', doigts: [-0.85, 0.35, -0.3], coude: [1, -0.7, 0.4], ecart: [0.01, -0.04, 0.03] }));
         const peur = battement(p, a, 'front', { interieur: 0.2, exterieur: 0.95, nombre: 75, largeur: 0.03, couleurs: NUIT, rythme: 0, recul: 0.3 });
         p.action((t) => {
           const serre = 0.5 + 0.5 * Math.sin(t * 1.4);

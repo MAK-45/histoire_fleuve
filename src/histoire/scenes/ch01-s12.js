@@ -95,12 +95,12 @@ export default {
       async tourner(p) {
         eclairerVide(p, { depuis: [-0.4, 1.8, 2], vers: [0.85, 0.7, 0], rayon: 1 });
         p.fond(BRUME, [BRUME, 2.6, 14]);
-        const { a, axe } = await dresser(p, 'triestin', { pos: [0.68, 0, 0.12], geste: 'chuteUneMain', expression: 'effort', etat: TREMPE });
+        const { a, axe } = await dresser(p, 'triestin', { pos: [0.73, 0, 0.12], geste: 'chuteUneMain', expression: 'effort', etat: TREMPE });
         p.action((t) => {
           ballotter(axe, t, 0.7);
           a.regarder([1.1, 1.4, 0], { tete: 0.7 });
         });
-        empoigner(p, a, 'l', { y: (t) => 1.02 + 0.008 * Math.sin(t * 9) });
+        empoigner(p, a, 'l', { y: (t) => 0.95 + 0.008 * Math.sin(t * 9) });
         p.cadrer({ de: [0.05, 0.92, -1.75], vers: [0.84, 0.72, 0.02], focale: 40, derive: [0.08, 0.04, 0] });
         await chute(p, (t) => 4.2 * t, { portee: 15 });
         p.poser('vitesse', { rayon: 1.6, vide: 0.75, hauteur: 4.5, nombre: 46, vitesse: 6, trait: 0.009, pos: [0.8, -1.6, 0] });
@@ -122,11 +122,11 @@ export default {
         p.action((t) => {
           // Il balance au bout de son bras, et le bassin vient frapper la tige.
           const v = choc(t);
-          axe.position.set(0.72 + 0.17 * v, 0, 0.02);
-          axe.rotation.set(0.06 * Math.sin(t * 2), 0.12 * Math.sin(t * 1.3), -0.24 + 0.33 * v);
+          axe.position.set(0.72 + 0.23 * v, 0, -0.1);
+          axe.rotation.set(0.05 * Math.sin(t * 2), 0.3 + 0.08 * Math.sin(t * 1.3), -0.02 + 0.27 * v);
           a.exprimer('douleur', 0.35 + 0.65 * v);
         });
-        empoigner(p, a, 'l', { y: 1 });
+        empoigner(p, a, 'l', { y: 0.72 });
         const coup = battement(p, a, 'hancheG', {
           interieur: 0.05,
           exterieur: 0.24,
@@ -151,7 +151,7 @@ export default {
       async tourner(p) {
         eclairerVide(p, { depuis: [0.2, 1.4, 1.2], vers: [1.05, 0, 0], rayon: 0.4 });
         p.fond(BRUME, [BRUME, 1.4, 8]);
-        const { a, axe } = await dresser(p, 'triestin', { pos: [0.7, -1, 0.1], geste: 'chuteUneMain', expression: 'douleur', etat: TREMPE });
+        const { a, axe } = await dresser(p, 'triestin', { pos: [0.75, -1, 0.1], geste: 'chuteUneMain', expression: 'douleur', etat: TREMPE });
         p.action((t) => axe.rotation.set(0, 0.03 * Math.sin(t * 7), 0.02 * Math.sin(t * 9)));
         const point = empoigner(p, a, 'l', { y: (t) => 0.004 * Math.sin(t * 21) });
         const feu = p.poser('eclat', { interieur: 0.04, exterieur: 0.17, nombre: 54, largeur: 0.0052, couleurs: FEU, rythme: 190 });

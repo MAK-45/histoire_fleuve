@@ -29,7 +29,7 @@ Tenues sans bouger, à part la respiration ; elles se demandent comme les gestes
 
 `positionRepere(a, 'sternum')`, de `src/personnages/contacts.js`, donne ce point dans la pose du moment. Un nom qui finit par G existe aussi avec D.
 
-- `menton`, `bouche`, `nez`, `front`, `nuque`, `sternum`, `ventre`, `reins`, `joueG`, `oreilleG`, `epauleG`, `brasG`, `coudeG`, `hancheG`, `cuisseG`, `genouG`
+- `menton`, `bouche`, `nez`, `front`, `crane`, `gorge`, `nuque`, `sternum`, `ventre`, `dos`, `reins`, `joueG`, `tempeG`, `oreilleG`, `couG`, `gorgeG`, `epauleG`, `omoplateG`, `poitrineG`, `brasG`, `coudeG`, `avantBrasG`, `poignetG`, `mainG`, `flancG`, `hancheG`, `cuisseG`, `genouG`, `tibiaG`, `molletG`, `chevilleG`, `piedG`
 
 ## Vêtements, coiffures, barbes
 

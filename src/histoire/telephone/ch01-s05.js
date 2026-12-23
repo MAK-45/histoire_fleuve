@@ -21,7 +21,7 @@ export default {
   },
   mains: {
     format: 1,
-    cadre: { vers: [0, 1.31, 0.34], focale: 25 },
+    cadre: { vers: [0, 1.47, 0.32], focale: 24 },
     texte: { haut: 8, x: 8, l: 82 },
   },
   // Le jeune et le vieux, debout côte à côte dans le vide.

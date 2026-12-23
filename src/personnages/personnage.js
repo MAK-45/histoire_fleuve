@@ -13,9 +13,11 @@ import { creerSquelette, indexOs } from './squelette.js';
 import { ajuster, rentrer, superposer } from './habillage.js';
 import { clipGeste } from './gestes.js';
 import { clipPose, POSES, tableBase } from './poses.js';
-import { poserMain, poserPied } from './contacts.js';
+import { mettreEnMain, poserMain, poserPied } from './contacts.js';
+import { appliquerMain } from './doigts.js';
 import { Visage } from './visage.js';
 import { peindre } from './peinture.js';
+import { lireTronc } from './volumes.js';
 import { realiser } from './realiste.js';
 
 /** Un personnage est modelé dans le style de son décor. */
@@ -52,6 +54,10 @@ export class Personnage {
     this.doublures = 0;
     this.original = this.copies = null;
     this.prises = {};
+    /** Forme donnée à chaque main, quand ce n'est ni celle du geste ni celle de la prise. */
+    this.mains = {};
+    /** Attitude trouvée pour chaque contact, main par main : voir contacts.js. */
+    this.etats = new WeakMap();
     this.base = tableBase(paquet.corps.os);
     this.taille = this.neutre[this.paquet.corps.joints.sommet[0] * 3 + 1] - this.sq.sol;
   }
@@ -79,6 +85,11 @@ export class Personnage {
     const portees = this.ajusterTenue(tenue);
     const caches = new Set();
     for (const { piece, cache } of portees) for (const v of piece.caches) if (!cache || cache(corps.sommets, v)) caches.add(v);
+    // Ce qu'une main trouve en touchant ce corps : son volume habillé, et l'étoffe qui couvre sa peau.
+    this.tronc = lireTronc(this, portees);
+    this.habits = { portees, caches };
+    this.lieux = null;
+    this.etats = new WeakMap();
     const rendre = STYLES[this.style];
     if (!rendre) throw new Error(`Les personnages n’existent pas dans le style « ${this.style} ». Choix : ${Object.keys(STYLES).join(', ')}`);
     const { geo, fixes, mobiles = [] } = await rendre(this, { portees, caches, coiffure: this.ajusterCoiffure() });
@@ -132,6 +143,9 @@ export class Personnage {
     d.visage.maj(0);
     d.tenue = this.tenue;
     d.contacts = this.contacts;
+    d.tronc = this.tronc;
+    d.habits = this.habits;
+    d.formes = this.formes ??= new Map();
     d.original = this;
     d.copies = [...copies.values()];
     this.doublures++;
@@ -493,9 +507,17 @@ export class Personnage {
     return this.base.get(nom).q.clone();
   }
 
-  /** Garde une main (l, r) sur un objet ou un point : voir contacts.js. Ex. saisir('r', { objet: volant, p: [0.18, 0, 0], doigts: [0, 1, 0], paume: [-1, 0, 0] }). */
+  /**
+   * Garde une main (l, r) sur un objet, un point ou un corps. La cible vient de prises.js : barre, bord, plat, toucher, membre, porter.
+   * Ex. saisir('r', barre({ objet: volant, p: [0.18, 0, 0], axe: [0, 1, 0], rayon: 0.014 })).
+   */
   saisir(cote, cible) {
     this.prises[cote] = cible;
+  }
+
+  /** Donne une forme à une main sans toucher au bras : 'poing', 'ouverte', 'pointe'…, ou { barre: rayon }. null : celle du geste. */
+  former(cote, forme) {
+    this.mains[cote] = forme;
   }
 
   /** Pose un pied (l, r) sur un objet ou un point. */
@@ -518,22 +540,33 @@ export class Personnage {
     }
     if (!this.parts) this.enCours = (this.enCours || []).filter((g) => g === this.geste || g.action.getEffectiveWeight() > 0.01);
     const prises = Object.entries(this.prises);
-    if (!poses.length && !prises.length) return;
-    this.sq.racine.updateWorldMatrix(true, true);
-    for (const [c, v, force] of poses) if (!this.prises[c]) poserMain(this, c, v, force);
-    for (const [c, v] of prises) {
-      if (c.startsWith('pied_')) poserPied(this, c.slice(-1), v);
-      else poserMain(this, c, v);
+    if (poses.length || prises.length) {
+      this.sq.racine.updateWorldMatrix(true, true);
+      for (const [c, v, force] of poses) if (!this.prises[c]) poserMain(this, c, v, force);
+      for (const [c, v] of prises) {
+        if (c.startsWith('pied_')) poserPied(this, c.slice(-1), v);
+        else poserMain(this, c, v);
+      }
     }
+    for (const c of ['l', 'r']) if (this.mains[c]) appliquerMain(this, c, this.mains[c]);
   }
 
-  /** Attache un accessoire à un os : lea.tenir(tasse, 'hand_r'). */
-  tenir(objet, os = 'hand_r') {
+  /**
+   * Met un objet dans une main (l, r) : il la suit, et les doigts se referment dessus. À préférer à saisir() pour ce que l'on porte sur soi.
+   * p, axe : le point tenu et la direction du manche, dans les axes de l'objet ; paume : vers où elle regarde, dans les mêmes axes.
+   */
+  tenir(cote, objet, { main = { barre: 0.016 }, ...ou } = {}) {
+    mettreEnMain(this, cote, objet, { main, ...ou });
+    this.former(cote, main);
+    return objet;
+  }
+
+  /** Attache un accessoire à un os, sans le tenir : un carquois à 'spine_03', un anneau à 'lowerarm_l'. Sa place se règle ensuite, dans les axes de cet os. */
+  accrocher(objet, os) {
     this.os.get(os).add(objet);
     return objet;
   }
 
-  /** Pose un chapeau, un turban, une couronne : l'objet suit la tête, son origine au milieu du crâne à hauteur du front. ajuste : demi-largeur et demi-profondeur prévues par l'objet. */
   /** Attache pour de bon un objet à la tête : une partie du corps que la peau ne dessine pas. pos : dans les axes du corps au repos ; lacet : angle autour de la verticale. */
   greffer(objet, pos, lacet = 0) {
     const { p: o, q } = this.sq.pose.get('Head');
@@ -548,6 +581,8 @@ export class Personnage {
     this.greffes.push(objet);
     return objet;
   }
+
+  /** Pose un chapeau, un turban, une couronne : l'objet suit la tête, son origine au milieu du crâne à hauteur du front. ajuste : demi-largeur et demi-profondeur prévues par l'objet. */
   coiffer(objet, { ajuste = [0.082, 0.102], hauteur = 0.045 } = {}) {
     const p = this.neutre;
     const y0 = this.sq.joints.eye_l.y + hauteur * this.sq.echelle;
@@ -572,12 +607,14 @@ export class Personnage {
 
   maj(t, dt = 1 / 60) {
     // Le mélangeur ne réécrit que ce qui change : on lui rend les os tels qu'il les avait laissés.
-    this.avant ??= ['root', 'spine_03', 'neck_01', 'Head', 'clavicle_l', 'clavicle_r', ...['l', 'r'].flatMap((c) => [`upperarm_${c}`, `lowerarm_${c}`, `hand_${c}`])].map((n) => ({
-      b: this.os.get(n),
-      p: V(),
-      q: new THREE.Quaternion(),
-      pret: false,
-    }));
+    this.avant ??= ['root', 'spine_03', 'neck_01', 'Head', ...[...this.os.keys()].filter((n) => /^(clavicle|upperarm|lowerarm|hand|thumb|index|middle|ring|pinky)_/.test(n))].map(
+      (n) => ({
+        b: this.os.get(n),
+        p: V(),
+        q: new THREE.Quaternion(),
+        pret: false,
+      }),
+    );
     for (const a of this.avant)
       if (a.pret) {
         a.b.position.copy(a.p);

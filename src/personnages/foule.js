@@ -24,6 +24,7 @@ import { touchesParticulieres } from './particularites.js';
 import { brosseTete, couvert, lecteurPeau, peauParZones, pigment, tissuOriente, varier } from './peinture.js';
 import { Personnage } from './personnage.js';
 import { EXPRESSIONS } from './visage.js';
+import { lireTronc } from './volumes.js';
 
 /** Brosses de la foule : [largeur, longueur] par zone, pour les deux finesses peintes touche par touche. */
 const BROSSES = [
@@ -194,6 +195,8 @@ async function modeler({ adn, tenue = adn.tenue, pose = 'dormeur' }) {
   const portees = perso.ajusterTenue(tenue);
   const caches = new Set();
   for (const { piece, cache } of portees) for (const v of piece.caches) if (!cache || cache(corps.sommets, v)) caches.add(v);
+  perso.tronc = lireTronc(perso, portees);
+  perso.habits = { portees, caches };
   perso.jouer(pose, { fondu: 0 });
   // Le corps sera centré entre la tête et les pieds : sa hauteur au sol ne compte pas, et ne se mesure pas sans mailles.
   perso.geste.sol = perso.solActuel = 0;

@@ -11,6 +11,7 @@ import { creerAdn, retoucher } from '../personnages/adn.js';
 import { Foule, modelerFoule } from '../personnages/foule.js';
 import { sansFin } from '../styles/peinture/kit.js';
 import { positionRepere } from '../personnages/contacts.js';
+import { barre } from '../personnages/prises.js';
 import { convoquer } from './personnages.js';
 
 /** Pas de la grille : vingt centimètres entre la tête ou les pieds et la tige ; deux mètres d'un corps à celui du dessus. */
@@ -20,6 +21,7 @@ export const TOUR = 10;
 export const BRUME = '#bcc4c8';
 /** La tige la plus proche de la tête du héros : à vingt centimètres, dans l'axe de son corps. */
 export const TIGE = [1.1, 0, 0];
+const RAYON_TIGE = 0.017;
 /** Couleurs de la force invisible, quand il faut la montrer. */
 export const FORCE = ['#ffffff', '#e8f2f6', '#cfe0ea'];
 
@@ -230,7 +232,7 @@ export async function tendreVers(p, qui, { ecart, cote = 'r', vers = TIGE, geste
       s.axe.updateWorldMatrix(true, true);
       doigt.getWorldPosition(bout);
       // Rayon de la tige, puis longueur de la dernière phalange.
-      s.axe.position.x += vers[0] - 0.017 - 0.024 - ecart(t) - bout.x;
+      s.axe.position.x += vers[0] - RAYON_TIGE - 0.024 - ecart(t) - bout.x;
       s.axe.position.y += vers[1] - bout.y;
       s.axe.position.z += vers[2] - bout.z;
       s.axe.updateWorldMatrix(true, true);
@@ -271,12 +273,12 @@ export async function dresser(p, qui, { pos, rot = Math.PI / 2, ...o }) {
   return s;
 }
 
-/** Ferme une main sur une tige verticale. x, z : la tige ; y : hauteur de la main, un nombre ou une fonction du temps. */
+/** Ferme une main sur une tige verticale. x, z : la tige ; y : hauteur de la main, un nombre ou une fonction du temps ; coude : vers où il pointe, le même pour les deux bras. */
 export function empoigner(p, a, cote, { x = TIGE[0], z = TIGE[2], y, coude = [1, -0.8, -0.2] }) {
   const s = cote === 'l' ? 1 : -1;
   const point = new THREE.Vector3(x, 0, z);
   const hauteur = typeof y === 'function' ? y : () => y;
   p.action((t) => (point.y = hauteur(t)));
-  a.saisir(cote, { point, doigts: [-0.1 * s, 0.35, 1], paume: [-s, 0, 0.1], coude: [coude[0] * s, coude[1], coude[2]], epaisseur: 0.03 });
+  a.saisir(cote, barre({ point, axes: 'monde', rayon: RAYON_TIGE, coude: [coude[0] * s, coude[1], coude[2]] }));
   return point;
 }
