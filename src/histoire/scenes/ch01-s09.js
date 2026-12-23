@@ -98,7 +98,7 @@ export default {
         a.exprimer('sommeil');
         // La main dérive au-dessus du vide, le dos vers nous, les doigts ouverts.
         const but = new THREE.Vector3();
-        a.saisir('l', { point: but, doigts: [0.35, -1, 0.1], paume: [0, 0.05, -1], coude: [1, 0, -0.4] });
+        a.saisir('l', { point: but, main: 'ecartee', doigts: [0.35, -1, 0.1], paume: [0, 0.05, -1], coude: [1, 0, -0.4] });
         p.action((t) => but.set(x + 0.16, y + 0.1 + 0.012 * Math.sin(t * 0.8), z + 0.5));
         await chambre(p, { portee: 13, paliers: [4.2, 7, 9], sauf: [PLACES['quatre-doigts'], [0, 0, 4], [0, 0, 6]], tiges: false });
         tiges(p, [

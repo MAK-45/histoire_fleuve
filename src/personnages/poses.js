@@ -31,10 +31,11 @@ const doigts = (index, majeur, annulaire, auriculaire, pouce = [0, 8, -6]) => {
   }
   return r;
 };
-/** Main au repos, main ouverte, poing, prise d'un manche, main arrondie autour d'une tasse. */
+/** Main au repos, main ouverte, main grande ouverte (le pouce à plat sur le côté : on compte les doigts), poing, prise d'un manche, main arrondie autour d'une tasse. */
 export const MAINS = {
   detendue: sym(doigts(12, 17, 22, 27)),
   ouverte: sym(doigts(2, 2, 3, 5, [0, -10, 0])),
+  ecartee: sym({ ...doigts(2, 1, 2, 3, [-20, -40, 0]), index_01_l: [0, -9, -2], ring_01_l: [0, 7, -2], pinky_01_l: [0, 16, -3] }),
   poing: sym(doigts(62, 66, 68, 70, [0, 35, -20])),
   prise: sym(doigts(48, 52, 55, 58, [0, 26, -14])),
   tasse: sym(doigts(20, 22, 25, 29, [-10, -20, 25])),
