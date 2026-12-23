@@ -21,7 +21,7 @@ export default {
       nom: 'La vague de terreur',
       format: 1.1,
       page: 13,
-      alt: 'Burton, debout parmi les gens prosternés, fléchit, les mains jointes malgré lui.',
+      alt: 'Burton, au milieu des gens prosternés, est tombé à genoux, les mains jointes malgré lui.',
       async tourner(p) {
         plaine(p, { vues: [[COLLINES, 2.2]], vers: [0, 1, 0], rayon: 1.8 });
         const a = await p.acteur('triestin', { geste: 'aGenoux', rot: Math.PI + 0.2, expression: 'peur' });

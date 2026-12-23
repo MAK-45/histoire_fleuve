@@ -152,6 +152,7 @@ Le livre ne donne que la ville, l'empire et l'année. Notre choix : un quai au s
 - Le contenu du cylindre se montre en vue éclatée : les six récipients flottent au-dessus, un étage chacun (`ch03-s10`, case `ouvre`).
 - Pour montrer un arbre entier, `zenith` prolonge le ciel peint.
 - Quand quelqu'un court, il reste sur place et la plaine tourne sous lui (`course`, dans `ch03-s07.js`) : pas de coupure.
+- La même main d'une page à l'autre (notre choix, sauf mention du texte). Burton porte le cylindre au poignet gauche et s'en sert de la main droite : il le soupèse, le mesure, le cogne, l'ouvre. La Mort tient son cimeterre de la main droite ; l'homme de la pirogue, son petit objet de métal aussi.
 - Une force invisible se montre par des traits clairs peints ; un battement de cœur, par des traits chauds autour de la poitrine ou de la tempe.
 - Le décor des souvenirs a sa propre lumière, chaude, contre le gris bleu de la chambre des dormeurs.
 

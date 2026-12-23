@@ -77,6 +77,15 @@ test('corps, squelette et vêtements restent des nombres pour toutes les morphol
   }
 });
 
+test('aucun vêtement n’efface un morceau de main', () => {
+  const doigt = (v) =>
+    [0, 1, 2, 3].reduce((n, k) => n + (/^(thumb|index|middle|ring|pinky)_/.test(corps.os[corps.peau.os[v * 4 + k]]?.nom) ? corps.peau.poids[v * 4 + k] : 0), 0) > 127;
+  for (const [nom, piece] of [...Object.entries(garderobe.hauts), ...Object.entries(garderobe.bas)]) {
+    const effaces = [...piece.caches].filter(doigt).length;
+    assert.equal(effaces, 0, `${nom} : ${effaces} points de doigts seraient cachés`);
+  }
+});
+
 test('poses et expressions n’utilisent que des os et des muscles qui existent', () => {
   const os = new Set(corps.os.map((o) => o.nom));
   for (const [nom, pose] of Object.entries(POSES)) for (const [k, v] of Object.entries(pose)) if (Array.isArray(v) && k !== 'bassin') assert.ok(os.has(k), `${nom} : ${k}`);

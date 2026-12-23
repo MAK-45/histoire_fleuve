@@ -136,6 +136,7 @@ export function controler(plateau) {
       // En l'air, quelques centimètres de moins ne se voient pas.
       if (etat?.bras.manque > (contact?.libre === 'air' ? 0.08 : 0.012))
         maux.unshift(`la main ${COTES[c]} n’arrive pas jusqu’à ce qu’elle tient : il manque ${cm(etat.bras.manque)}`);
+      if (etat?.bras.dos > 0.03) maux.push(`la main ${COTES[c]} passe derrière son dos pour prendre ce qui est devant`);
       const t = traversees(a, c, volumes);
       if (t?.d > 0.028) maux.push(`${t.nom} de ${cm(t.d)} dans ${t.b === a ? 'son propre corps' : `le corps ${de(nomDe(t.b))}`}`);
       const place = lieu(a, `middle_01_${c}`);

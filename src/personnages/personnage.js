@@ -13,7 +13,7 @@ import { creerSquelette, indexOs } from './squelette.js';
 import { ajuster, rentrer, superposer } from './habillage.js';
 import { clipGeste } from './gestes.js';
 import { clipPose, POSES, tableBase } from './poses.js';
-import { mettreEnMain, poserMain, poserPied } from './contacts.js';
+import { mettreEnMain, poserMain, poserPied, surAutreBras } from './contacts.js';
 import { appliquerMain } from './doigts.js';
 import { enMiroir } from './prises.js';
 import { Visage } from './visage.js';
@@ -31,12 +31,6 @@ const V = () => new THREE.Vector3();
 const hasard = (i) => {
   const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
-};
-
-/** Vrai si la main c, en suivant cette cible, tient ou touche l'autre bras du même corps. */
-const surAutreBras = (c, { qui, membre, sur }) => {
-  const [os, lieu] = c === 'l' ? ['_r', 'D'] : ['_l', 'G'];
-  return !qui && !!(membre ? /arm_|hand_/.test(membre.vers) && membre.vers.endsWith(os) : sur && /^(bras|coude|avantBras|poignet|main)[GD]$/.test(sur) && sur.endsWith(lieu));
 };
 
 export class Personnage {

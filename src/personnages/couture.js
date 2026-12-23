@@ -13,6 +13,8 @@ import { normales } from '../moteur/surface.js';
 const manche = (d) => (x, y) => Math.max(d - ((Math.abs(x) - 0.168) * 0.636 - (y - 0.525) * 0.772), 0.185 + 0.25 * Math.max(0, 0.3 - y) - Math.abs(x));
 /** Positive au-dessous d'une encolure ronde de rayon r, ouverte devant jusqu'à la hauteur `bas`. */
 const encolure = (r, bas) => (x, y, z) => Math.min(0.61 - y, Math.max(bas - y, Math.hypot(x, (z - 0.012) * 0.95) - r));
+/** Une main dépasse toujours de sa manche : sans cela, le pouce, tout près de la hanche, passerait pour caché par le tissu. */
+const MAIN = /^(hand|thumb|index|middle|ring|pinky)_/;
 /** Positive à l'écart des mains, qui descendent à la hauteur des hanches. */
 const horsMains = (x) => 0.33 - Math.abs(x);
 
@@ -140,8 +142,14 @@ function coudre(corps, nom, famille, { faces, finesse, ampleur, garder, entier =
   const caches = [];
   const p = corps.sommets;
   const dedans = (i, marge) => garder.every((f) => f(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]) > marge);
+  const { os, poids: part } = corps.peau;
+  const dansLaMain = (i) => {
+    let somme = 0;
+    for (let k = i * 4; k < i * 4 + 4; k++) if (MAIN.test(corps.os[os[k]]?.nom)) somme += part[k];
+    return somme > 127;
+  };
   // La jupe enveloppe les deux jambes sans les épouser : elle ne cache que ce qui est au-dessous de la taille.
-  for (const i of new Set(corps.faces)) if (dedans(i, 0.032) && (faces !== 'jupe' || p[i * 3 + 1] < 0.12)) caches.push(i);
+  for (const i of new Set(corps.faces)) if (dedans(i, 0.032) && !dansLaMain(i) && (faces !== 'jupe' || p[i * 3 + 1] < 0.12)) caches.push(i);
   return {
     nom,
     famille,

@@ -241,7 +241,9 @@ export default {
         ]);
         palper(un, { l: null, r: 'joue' });
         palper(deux, { l: null, r: 'crane' });
-        trois.saisir('r', membre({ de: 'upperarm_l', vers: 'lowerarm_l', part: 0.6 }));
+        // L'avant-bras qu'elle tâte est plié devant elle.
+        trois.saisir('l', tendre({ sur: 'sternum', ecart: [-0.01, -0.17, 0.25], doigts: [-0.8, 0.2, 0.5], paume: [0, 0.95, 0.2], coude: [0.8, -1, -0.2] }));
+        trois.saisir('r', membre({ de: 'lowerarm_l', vers: 'hand_l', part: 0.5 }));
         p.cadrer({ de: [0.1, 1.45, -3.4], vers: [0, 1.22, 0], focale: 37, derive: [0.2, 0.03, 0] });
         await semerGens(p, { zone: [-20, 20, 3.8, 40], pas: 2.8, poses: LEVES, cylindres: true });
       },

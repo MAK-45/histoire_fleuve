@@ -70,6 +70,7 @@ En quelques secondes, sans navigateur, à quatre instants : poignet cassé, main
 | « bras forcé, effort N »                                    | Possible, mais cela se voit : même remède                                                                      |
 | « le coude entre dans son propre corps »                    | `coude: [±0.7, -1, 0]` vers l'extérieur ; éloigner la chose de la poitrine                                     |
 | « le bras entre dans le corps de… »                         | La main de l'autre côté ; `evite: [b]` ; reculer d'un pas                                                      |
+| « passe derrière son dos »                                  | Plier devant soi le bras que l'on tient (geste `poignet`) ; avancer la chose                                   |
 | « ce que tient X entre de N cm »                            | Écarter l'objet du corps, l'incliner, le prendre plus loin de son bout                                         |
 | « regarde à N° de ce qu'on lui montre »                     | Tourner le corps ; `regarder(b)` pour les yeux de quelqu'un, `regarder([x, y, z])` pour un point plus haut     |
 | « aucune place voisine n'arrange ce geste »                 | Le geste est impossible ainsi : changer de prise, de pose, ou la direction de l'objet                          |

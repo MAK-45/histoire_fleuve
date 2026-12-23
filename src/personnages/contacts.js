@@ -76,6 +76,12 @@ const PARTS = { bras: 0.6, avant: 0.5 };
 /** Une barre traverse la paume en biais, du bas de l'index au talon de la main. */
 const BIAIS = 12 * RAD;
 
+/** Vrai si la main c, en suivant cette cible, tient ou touche l'autre bras du même corps. */
+export const surAutreBras = (c, { qui, membre, sur }) => {
+  const [os, lieu] = c === 'l' ? ['_r', 'D'] : ['_l', 'G'];
+  return !qui && !!(membre ? /arm_|hand_/.test(membre.vers) && membre.vers.endsWith(os) : sur && /^(bras|coude|avantBras|poignet|main)[GD]$/.test(sur) && sur.endsWith(lieu));
+};
+
 /** L'épaule accompagne le bras : elle avance vers une cible lointaine, ou quand le bras passe devant le corps. Cinq centimètres au plus. */
 function avancerEpaule(perso, cote, but, portee, buste) {
   const s = cote === 'l' ? 1 : -1;
@@ -231,6 +237,7 @@ function ouvrirContact(perso, cote, cible, second) {
     ...lieuPrise(perso, cote, { ...cible, main }),
     corps: encombrement,
     doigts: null,
+    autreBras: surAutreBras(cote, cible),
     sens: cible.axe || cible.membre ? cible.pouce : 1,
   };
 }
@@ -295,6 +302,7 @@ export function poserMain(perso, cote, cible, force = 1, second = false) {
       jeu,
       coude: (coude?.applyQuaternion(inverse) ?? V(0.5 * s, -0.8, -0.3)).normalize(),
       tenue: cible.coude ? 0.5 : 0.35,
+      autreBras: etat.autreBras,
       corps,
     });
     bras.resoudre();

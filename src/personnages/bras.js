@@ -52,16 +52,16 @@ export class Bras {
     this.h = new Float64Array(3);
     this.q = new Float64Array(4);
     this.poignet = new Float64Array(3);
-    this.torsion = this.epaule = this.flexion = this.deviation = this.manque = this.cout = 0;
+    this.torsion = this.epaule = this.flexion = this.deviation = this.manque = this.dos = this.cout = 0;
   }
 
   /**
    * Pose le problème. epaule, point : lieux dans les axes du buste ; main : orientation voulue (quaternion) ;
    * prise : le point de la main qui touche, dans la main ; axe : la barre tenue, dans la main (le pouce, par défaut) ;
    * jeu : écarts permis en radians, autour de la paume, de la barre et des doigts ; coude : direction souhaitée ;
-   * corps : l'Encombrement à éviter, déjà placé dans ces axes.
+   * autreBras : c'est l'autre bras du même corps que l'on tient ; corps : l'Encombrement à éviter, déjà placé dans ces axes.
    */
-  viser({ epaule, point, main, prise, axe, jeu, coude, tenue = 0.5, corps = null }) {
+  viser({ epaule, point, main, prise, axe, jeu, coude, tenue = 0.5, autreBras = false, corps = null }) {
     this.P = epaule;
     this.C = point;
     this.H = main;
@@ -70,6 +70,7 @@ export class Bras {
     this.jeu = jeu;
     this.pole = coude;
     this.tenue = tenue;
+    this.autreBras = autreBras;
     this.corps = corps;
   }
 
@@ -175,11 +176,11 @@ export class Bras {
     cout += mur(-uz, 0.72, 30) + mur(-s * ux - 0.55 * Math.max(0, uz), 0.24, 30);
     // Un coude levé plus haut que l'épaule fatigue : on ne le lève que s'il le faut.
     cout += mur(uy, -0.15, 1.6);
-    // On ne passe pas la main dans son dos pour prendre ce que l'on a devant soi.
-    if (C.z > -0.03 * k) {
-      const [ax, az] = [P.x + ux * l1 + 0.5 * l2 * fx, P.z + uz * l1 + 0.5 * l2 * fz];
-      if (Math.abs(ax) < 0.2 * k) cout += mur(-az, 0.02 * k, 1100);
-    }
+    // On ne passe pas la main dans son dos pour prendre ce que l'on a devant soi, ni l'autre bras quand il pend, un peu en arrière.
+    const devant = this.autreBras && Math.abs(C.x) > 0.12 * k ? -0.1 : -0.03;
+    let dos = 0;
+    if (C.z > devant * k && Math.abs(P.x + ux * l1 + 0.5 * l2 * fx) < 0.2 * k) dos = Math.max(0, -(P.z + uz * l1 + 0.5 * l2 * fz) - 0.02 * k);
+    cout += 1100 * dos * dos;
     cout += this.tenue * (1 - cp);
     const plie = Math.acos(Math.min(1, Math.max(-1, (d * d - l1 * l1 - l2 * l2) / (2 * l1 * l2)))) * DEG;
     cout += mur(plie, LIMITES.coude.aise, 0.014);
@@ -204,6 +205,7 @@ export class Bras {
     this.flexion = flexion;
     this.deviation = deviation;
     this.manque = manque;
+    this.dos = dos;
     return (this.cout = cout);
   }
 
