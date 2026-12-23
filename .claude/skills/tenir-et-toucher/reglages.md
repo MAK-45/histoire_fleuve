@@ -43,6 +43,7 @@ En miroir (`'lr'`), x change de signe **dans les axes de l'objet** : tourner l'o
 - L'ordre d'entrée en scène compte : celui que l'on touche d'abord, celui qui touche ensuite. Les corps se mettent en place dans cet ordre.
 - **Une étreinte :** le plus grand passe par-dessus, mains sur les omoplates ; l'autre par-dessous, mains sur les côtes.
 - **Tirer par le poignet :** tous deux du même côté, gauche sur gauche, celui qui tire à demi tourné, à 56 cm. Sinon son bras passe derrière son dos.
+- **Soutenir quelqu'un qui marche :** flanc contre flanc, les bassins à 41 cm, celui qui aide un demi-pas en arrière et tourné de 10° vers l'autre. Le bras du blessé passe derrière la nuque et retombe devant l'épaule d'en face ; on le tient par le poignet, l'autre main au flanc. Geste `soutenir`.
 - **Se tenir la main :** bras bout à bout (saluer, relever, un enfant), `serrerMain({ qui, sa })` ; bras qui pendent côte à côte, `face: false`.
 - **Relever quelqu'un :** `geste: 'reclamer'` avance déjà le bras gauche ; les deux tendent la gauche.
 - **Donner :** l'objet commande. Celui qui donne le tient par les côtés, l'autre le prend par le bord d'en face. Pour qu'il change de mains, monter la `force` de celui qui prend, bouger l'objet, puis baisser celle de celui qui donne.
@@ -51,7 +52,7 @@ En miroir (`'lr'`), x change de signe **dans les axes de l'objet** : tourner l'o
 
 ## Le reste du corps
 
-- **Choisir d'abord la pose**, dans `docs/jeu.md` : elle fait les neuf dixièmes de l'attitude, les mains le reste. Une pose filmée (`marche`, `coupEpee`) garde ses mains en mouvement ; pour une main précise, partir d'une pose tenue.
+- **Choisir d'abord la pose**, dans `docs/jeu.md` : elle fait les neuf dixièmes de l'attitude, les mains le reste. Entre deux poses, les mélanger : `a.melanger({ marche: 0.5, penche: 0.35, debout: 0.15 })` ; pencher tout le corps d'un côté : `a.objet.rotation.z = 0.12`. Une pose filmée (`marche`, `coupEpee`) garde ses mains en mouvement ; pour une main précise, partir d'une pose tenue.
 - **Les pieds** touchent le sol tout seuls. Sur une marche, un barreau, un étrier : `a.appuyer('l', { objet, p })`.
 - **Le siège :** `assise` est la hauteur où l'on s'assoit. Trop haut, on flotte ; trop bas, on s'enfonce : cela ne se mesure pas, le regarder de côté.
 - **Le regard :** `regarder(b)` suit les yeux de quelqu'un, `regarder(objet)` le milieu d'une chose, `regarder([x, y, z])` un point. `tete`, de 0 à 1 : la part que prend la tête, 0.6 si l'on ne dit rien. La tête tourne de 50° au plus, les yeux de 30° ; au-delà de 109°, le regard est perdu : tourner le corps. Quelqu'un qui agit regarde ce qu'il fait, ou celui à qui il le fait.

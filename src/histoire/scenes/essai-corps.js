@@ -348,6 +348,26 @@ export default {
       { de: [-0.8, 1.6, 3], vers: [0, 1.1, 0.1], focale: 36 },
     ),
     essai(
+      'soutenir',
+      'Soutenir un blessé',
+      'soutenir soutien blessé aider marcher boiter malade ivre épuisé évanoui appuyer bras épaules taille porter traîner',
+      'Une femme soutient un homme qui marche mal : il a un bras passé autour de ses épaules, elle le tient par le poignet et par la taille.',
+      async (p) => {
+        // Flanc contre flanc, elle un demi-pas derrière et tournée vers lui. Le bras passe derrière la nuque, la main retombe devant l'épaule d'en face.
+        const b = await lui(p, { geste: 'marche', pos: [0.21, 0, 0], rot: 0.08, expression: 'douleur' });
+        const a = await elle(p, { geste: 'marche', pos: [-0.2, 0, -0.06], rot: 0.245, expression: 'effort' });
+        // Des pas courts, penchés ; et lui s'incline de tout son corps sur elle.
+        b.melanger({ marche: 0.5, penche: 0.35, debout: 0.15 });
+        a.melanger({ marche: 0.4, penche: 0.35, debout: 0.25 });
+        b.objet.rotation.z = 0.12;
+        b.saisir('r', tendre({ qui: a, sur: 'epauleD', ecart: [0, -0.1, 0.19], coude: [-0.6, 0.4, -1] }));
+        a.saisir('r', membre({ qui: b, de: 'lowerarm_r', vers: 'hand_r', part: 0.9, coude: [-1, -0.8, 0] }));
+        a.saisir('l', toucher({ qui: b, sur: 'flancG', coude: [0.3, -0.6, -1] }));
+        b.regarder([0.2, 0.3, 1.9], { tete: 0.5 });
+      },
+      { de: [0.9, 1.45, 2.9], vers: [0, 1.05, 0], focale: 40 },
+    ),
+    essai(
       'guider',
       'Une main dans le dos',
       'guider dos pousser accompagner conduire diriger marcher escorter épaule',

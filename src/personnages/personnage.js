@@ -662,6 +662,17 @@ export class Personnage {
     }
   }
 
+  /** Sa pose et ses prises, sans que le temps passe. */
+  prendrePlace() {
+    this.articuler();
+    this.appliquerContacts();
+  }
+
+  /** Ses mains gardent ce qu'elles tiennent, mais chercheront de nouveau comment. */
+  oublierPrises() {
+    this.etats = new WeakMap();
+  }
+
   maj(t, dt = 1 / 60) {
     this.articuler(dt);
     const s = this.graine;

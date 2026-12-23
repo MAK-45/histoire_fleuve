@@ -192,6 +192,11 @@ export class Plateau {
   maj(t, dt) {
     for (const f of this.actions) f(t, dt);
     this.scene.updateMatrixWorld();
+    if (!this.enPlace) {
+      // Au premier instant, chacun se met en place avant que les mains se cherchent : on peut toucher quelqu'un qui n'entre en scène qu'après soi.
+      this.enPlace = true;
+      if (this.acteurs.length > 1) for (const suite of ['prendrePlace', 'oublierPrises']) for (const a of this.acteurs) a[suite]();
+    }
     for (const a of this.acteurs) a.maj(t, dt);
     for (const f of this.suites) f(t, dt);
     this.placer(t);
