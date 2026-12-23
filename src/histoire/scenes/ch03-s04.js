@@ -1,6 +1,6 @@
 /** Chapitre 3, p. 13. Tous se lèvent, hagards, la bouche ouverte, dans un silence presque complet. */
 import * as THREE from 'three';
-import { positionRepere } from '../../personnages/contacts.js';
+import { membre, tendre, toucher } from '../../personnages/prises.js';
 import { attacher, COLLINES, FLEUVE, GENS, palper, plaine, present, semerGens } from '../plaine.js';
 import { rochers } from './ch03-s02.js';
 
@@ -39,8 +39,8 @@ export default {
           g.set(-0.5, 0.98 + u, -0.22);
           d.set(0.52, 1.02 - u, -0.1);
         });
-        a.saisir('l', { point: g, doigts: [-0.7, -0.4, -0.4], paume: [0, -1, 0], coude: [-0.6, -0.2, 0.9] });
-        a.saisir('r', { point: d, doigts: [0.7, -0.4, -0.4], paume: [0, -1, 0], coude: [0.6, -0.2, 0.9] });
+        a.saisir('l', tendre({ point: g, doigts: [0.9, -0.45, 0.2], paume: [0, -1, 0.1], coude: [0.4, -0.5, -0.8] }));
+        a.saisir('r', tendre({ point: d, doigts: [-0.9, -0.45, 0.2], paume: [0, -1, 0.1], coude: [-0.4, -0.5, -0.8] }));
         attacher(p, a);
         a.regarder([0.4, 0.8, -3], { tete: 0.6 });
         p.cadrer({ de: [0.5, 0.45, -3.6], vers: [-0.14, 0.98, 0], focale: 42, derive: [0.15, 0.05, 0] });
@@ -134,13 +134,13 @@ export default {
           [GENS.brun, 'debout', [-0.55, 0, 0.5], Math.PI - 0.2, 'peur', [-0.7, 0.9, -1]],
         ]);
         femme.exprimer({ 'bouche.avancee': 0.9, 'bouche.parle': 0.3, 'oeilG.grand': 0.6, 'oeilD.grand': 0.6, 'sourcilG.interne': 0.9, 'sourcilD.interne': 0.9 });
-        const main = new THREE.Vector3();
+        const ecart = [0, 0, 0];
         p.action((t) => {
           const u = (t * 0.7) % 1;
-          const leve = u < 0.75 ? Math.sin((u / 0.75) * Math.PI * 0.5) : 1 - (u - 0.75) / 0.12;
-          main.copy(positionRepere(homme, 'cuisseD')).add({ x: 0.06 + 0.16 * Math.max(0, leve), y: 0.02 + 0.2 * Math.max(0, leve), z: -0.1 });
+          const leve = Math.max(0, u < 0.75 ? Math.sin((u / 0.75) * Math.PI * 0.5) : 1 - (u - 0.75) / 0.12);
+          [ecart[0], ecart[1], ecart[2]] = [-0.02 - 0.16 * leve, 0.2 * leve, 0.05 * leve];
         });
-        homme.saisir('r', { point: main, doigts: [-0.4, -0.8, -0.3], paume: [-0.8, -0.1, 0.5], coude: [0.8, 0.2, 0.7] });
+        homme.saisir('r', toucher({ sur: 'cuisseD', axes: 'root', ecart, doigts: [0.25, -0.9, 0.45], jeu: [40, 40, 40], coude: [-0.8, 0, -0.7], main: 'ouverte' }));
         p.cadrer({ de: [0.2, 1.4, -3.1], vers: [0.02, 1.16, 0], focale: 40, derive: [0.1, 0.03, 0] });
         await semerGens(p, { zone: [-20, 20, 3.8, 40], pas: 2.8, poses: LEVES, cylindres: true });
       },
@@ -173,12 +173,13 @@ export default {
       async tourner(p) {
         plaine(p, { vues: [[FLEUVE, 2]], vers: [0, 1.1, 0], rayon: 1.6, soleil: [-3, 4.6, 4] });
         const [lui, elle] = await groupe(p, [
-          [GENS.coreen, 'debout', [-0.27, 0, 0], Math.PI / 2, 'surprise', [0.4, 1.5, 0]],
-          [GENS.noire, 'debout', [0.27, 0, 0], -Math.PI / 2, 'peur', [-0.4, 1.55, 0]],
+          [GENS.coreen, 'debout', [-0.21, 0, 0], Math.PI / 2, 'surprise', [0.4, 1.5, 0]],
+          [GENS.noire, 'debout', [0.21, 0, 0], -Math.PI / 2, 'peur', [-0.4, 1.55, 0]],
         ]);
-        const main = new THREE.Vector3();
-        p.action((t) => main.copy(positionRepere(elle, 'epauleG')).add({ x: 0.02 - 0.09 * Math.max(0, Math.sin(t * 1.1)), y: 0.05, z: 0.02 }));
-        lui.saisir('r', { point: main, doigts: [0.85, 0.5, 0.1], paume: [0.6, -0.7, 0], coude: [-0.2, -1, -0.4] });
+        // Il touche, il retire la main, il y revient.
+        const ecart = [0, 0, 0];
+        p.action((t) => (ecart[2] = 0.09 * Math.max(0, Math.sin(t * 1.1))));
+        lui.saisir('r', toucher({ qui: elle, sur: 'epauleG', ecart }));
         p.cadrer({ de: [-0.25, 1.4, 3], vers: [0, 1.15, 0], focale: 40, derive: [0.2, 0.03, 0] });
         await semerGens(p, { zone: [-20, 20, -40, -3.5], pas: 2.8, poses: LEVES, cylindres: true });
       },
@@ -240,9 +241,7 @@ export default {
         ]);
         palper(un, { l: null, r: 'joue' });
         palper(deux, { l: null, r: 'crane' });
-        const bras = new THREE.Vector3();
-        p.action(() => bras.copy(positionRepere(trois, 'brasG')).add({ x: 0.02, y: -0.02, z: -0.05 }));
-        trois.saisir('r', { point: bras, doigts: [-0.9, 0.2, 0], paume: [0, 0, 1], coude: [0.7, -0.6, -0.9] });
+        trois.saisir('r', membre({ de: 'upperarm_l', vers: 'lowerarm_l', part: 0.6 }));
         p.cadrer({ de: [0.1, 1.45, -3.4], vers: [0, 1.22, 0], focale: 37, derive: [0.2, 0.03, 0] });
         await semerGens(p, { zone: [-20, 20, 3.8, 40], pas: 2.8, poses: LEVES, cylindres: true });
       },

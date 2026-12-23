@@ -1,11 +1,9 @@
 /** Chapitre 3, p. 14. À bout de forces, Burton tombe au pied d'un arbre ; de là, il regarde la foule qui s'apaise, et les enfants perdus. */
-import * as THREE from 'three';
-import { positionRepere } from '../../personnages/contacts.js';
+import { toucher } from '../../personnages/prises.js';
 import { ADOSSE, BAVARDS, versForet, versPlaine } from '../foret.js';
-import { anonyme, attacher, COLLINES, FLEUVE, GENS, palper, plaine, semerGens } from '../plaine.js';
+import { anonyme, attacher, COLLINES, FLEUVE, GENS, plaine, semerGens } from '../plaine.js';
 import { groupe } from './ch03-s04.js';
 
-const V = (...a) => new THREE.Vector3(...a);
 const PETITS = {
   fille: anonyme('petit-1', 'f', { age: 6, clarte: 0.8 }),
   garcon: anonyme('petit-2', 'h', { age: 7, clarte: 0.3, origine: 'afrique' }),
@@ -100,19 +98,11 @@ export default {
           [GENS.pleureuse, 'debout', [-0.17, 0, -0.05], Math.PI / 2, 'sourire', null, [-0.3, 0, -1]],
         ]);
         for (const a of [lui, elle]) a.exprimer({ 'paupiereG.fermee': 0.9, 'paupiereD.fermee': 0.9, 'bouche.sourire': 0.8, 'sourcilG.interne': 0.6, 'sourcilD.interne': 0.6 });
-        const m = Array.from({ length: 4 }, () => V());
-        p.action((t) => {
-          const u = 0.012 * Math.sin(t * 2);
-          m[0].copy(positionRepere(elle, 'nuque')).add({ x: -0.07, y: -0.3 + u, z: 0.02 });
-          m[1].copy(positionRepere(elle, 'nuque')).add({ x: -0.07, y: -0.16 + u, z: -0.03 });
-          m[2].copy(positionRepere(lui, 'nuque')).add({ x: 0.08, y: -0.26 - u, z: -0.09 });
-          m[3].copy(positionRepere(lui, 'nuque')).add({ x: 0.08, y: -0.36 - u, z: 0.09 });
-        });
-        // Il regarde vers -x : sa gauche est vers +z… et la caméra vers -z voit sa main droite.
-        lui.saisir('l', { point: m[0], doigts: [0, 0.2, -1], paume: [1, 0, 0], coude: [0.2, -0.4, 1] });
-        lui.saisir('r', { point: m[1], doigts: [0, 0.2, 1], paume: [1, 0, 0], coude: [0.2, -0.4, -1] });
-        elle.saisir('l', { point: m[2], doigts: [0, 0.3, 1], paume: [-1, 0, 0], coude: [-0.2, -0.3, -1] });
-        elle.saisir('r', { point: m[3], doigts: [0, 0.3, -1], paume: [-1, 0, 0], coude: [-0.2, -0.3, 1] });
+        // Le plus grand entoure les épaules ; elle passe les bras sous les siens, autour des côtes.
+        lui.saisir('r', toucher({ qui: elle, sur: 'omoplateG' }));
+        lui.saisir('l', toucher({ qui: elle, sur: 'omoplateD' }));
+        elle.saisir('l', toucher({ qui: lui, sur: 'cotesD' }));
+        elle.saisir('r', toucher({ qui: lui, sur: 'cotesG' }));
         p.cadrer({ de: [-0.35, 1.5, -2.9], vers: [0, 1.28, 0], focale: 42, derive: [0.15, 0.03, 0] });
         await semerGens(p, { zone: [-20, 20, 3.4, 40], pas: 2.7, poses: BAVARDS, cylindres: true });
       },
@@ -144,7 +134,11 @@ export default {
       async tourner(p) {
         plaine(p, { vues: [[COLLINES, 1.8]], vers: [0, 0.7, 0], rayon: 1.2 });
         const [a] = await groupe(p, [[PETITS.fille, 'debout', [0, 0, 0], Math.PI - 0.1, 'tristesse', [0.1, 0.9, -3]]]);
-        palper(a, { l: null, r: 'joue' });
+        for (const [c, joue, s] of [
+          ['l', 'joueG', 1],
+          ['r', 'joueD', -1],
+        ])
+          a.saisir(c, toucher({ sur: joue, main: 'poing', epaisseur: 0.045, coude: [0.6 * s, -1, 0.3] }));
         p.action((t) => {
           const v = Math.abs(Math.sin(t * 3.1));
           a.exprimer({ ...PLEURE, 'bouche.ouverte': 0.2 + 0.2 * v });

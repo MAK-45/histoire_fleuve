@@ -1,5 +1,6 @@
 /** Chapitre 3, p. 14. Burton se relève et regarde la forêt : un pin familier, un géant inconnu, des bambous, et pas une bête. */
 import * as THREE from 'three';
+import { tendre } from '../../personnages/prises.js';
 import { foret, INCONNU, versForet } from '../foret.js';
 import { attacher, COLLINES, plaine } from '../plaine.js';
 
@@ -127,7 +128,10 @@ export default {
         const a = await p.acteur('triestin', { geste: 'debout', pos: [1.9, 0, -0.9], rot: Math.PI - 0.4, expression: 'mefiance' });
         attacher(p, a, { fin: false });
         const main = new THREE.Vector3();
-        a.saisir('r', { sur: 'oreilleD', axes: 'Head', ecart: [-0.05, 0.01, 0.0], doigts: [0.1, 0.95, 0.2], paume: [0.6, 0, 0.8], coude: [-0.9, -0.6, 0.2] });
+        a.saisir(
+          'r',
+          tendre({ sur: 'oreilleD', axes: 'Head', ecart: [-0.045, 0, -0.035], main: 'tasse', doigts: [0.35, 0.93, 0.05], paume: [0.25, 0, 0.97], coude: [-0.9, -0.6, 0.2] }),
+        );
         p.action((t) => a.regarder(main.set(2 + 5 * Math.sin(t * 0.5), 2.2, -6), { tete: 0.7 }));
         p.cadrer({ de: [0.1, 0.32, -5.4], vers: [0.5, 1.15, 0], focale: 27, derive: [0.25, 0.03, 0] });
       },

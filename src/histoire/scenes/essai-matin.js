@@ -1,6 +1,7 @@
 /** Scène d'essai, hors récit : elle sert à juger si les personnages et les objets peints vont ensemble. */
 import * as THREE from 'three';
 import { creerAdn, retoucher } from '../../personnages/adn.js';
+import { entre } from '../../personnages/prises.js';
 
 // La fenêtre est à gauche ; la pièce se prolonge derrière la caméra pour que le jour n'entre que par là.
 const PIECE = { largeur: 4.4, profondeur: 5.6, hauteur: 2.6, murs: ['fond', 'gauche'], ouverture: { mur: 'gauche', a: 0.85, y: 0.92, l: 1.3, h: 1.35 } };
@@ -37,19 +38,8 @@ async function attablee(p, { regard = [-3.6, 1.25, 1.2], tete = 0.8, expression 
   p.scene.add(tasse);
   p.poser('tasse', { dans: tasse, rot: Math.PI * 0.8, ech: 1.06 });
   a.regarder(regard, { tete });
-  // La main longe la tasse, les doigts en font le tour.
-  for (const [c, s] of [
-    ['l', 1],
-    ['r', -1],
-  ])
-    a.saisir(c, {
-      objet: tasse,
-      p: [s * 0.0535, 0.037 - s * 0.002, -0.006],
-      doigts: [-s * 0.02, 0.05, 1],
-      paume: [-s, 0, -0.02],
-      coude: [s * 0.75, -0.75, -0.3],
-      epaisseur: 0.013,
-    });
+  // Une paume de chaque côté de la tasse, les doigts en font le tour.
+  a.saisir('lr', entre({ objet: tasse, p: [0, 0.04, 0], largeur: 0.088, rond: true }));
   for (const [c, s] of [
     ['l', 1],
     ['r', -1],

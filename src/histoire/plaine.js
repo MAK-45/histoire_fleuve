@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { creerAlea } from '../moteur/alea.js';
 import { creerAdn, retoucher } from '../personnages/adn.js';
 import { modelerFoule } from '../personnages/foule.js';
+import { tendre, toucher } from '../personnages/prises.js';
 import { materiaux } from '../styles/peinture/kit.js';
 
 /** Direction d'où vient le soleil : bas, au-dessus de la rive opposée. */
@@ -19,6 +20,10 @@ const SOLEIL = [-3.2, 4.6, -5];
  */
 export const TAILLE = 0.24;
 const BOUCLE = [-0.24 * TAILLE, 0.735 * TAILLE, 0];
+/** De la main du bracelet à la boucle, en mètres. */
+const BANDE = 0.185;
+/** Le cylindre à pleine main, par le milieu : a.saisir('r', barre({ objet: cylindre, ...PLEINE_MAIN })). */
+export const PLEINE_MAIN = { p: [0, 0.36, 0], rayon: 0.22 * TAILLE };
 export const FLEUVE = 0;
 export const COLLINES = Math.PI;
 /** Tourne quelqu'un couché sur le dos ou assis : tête vers -X, pieds vers +X. */
@@ -213,7 +218,8 @@ export async function semerGens(
 /**
  * Attache le cylindre au poignet gauche de quelqu'un : le bracelet suit la main, le cylindre pend au bout de sa bande et
  * traîne au sol dès que le poignet est bas. vers(t) : direction où il s'écarte ; par défaut, vers le dehors du corps.
- * fixe(t) : place du cylindre, une Matrix4, quand il est tenu ou posé : la bande va alors du poignet à sa boucle.
+ * fixe(t) : place du cylindre, une Matrix4, quand il est tenu ou posé : il s'y met avant les corps, une main peut donc le saisir ;
+ * la bande va alors du poignet à sa boucle.
  * ballant(t) : angle ajouté, en radians, quand il est secoué ; sol : hauteur du sol ; fin : touches fines ; ouvert : angle du couvercle.
  */
 export function attacher(p, a, { vers = null, ballant = null, sol = 0, fin = true, fixe = null, ouvert = 0 } = {}) {
@@ -223,7 +229,11 @@ export function attacher(p, a, { vers = null, ballant = null, sol = 0, fin = tru
   bracelet.matrixAutoUpdate = false;
   const [main, coude, B, h, y, z, x] = Array.from({ length: 7 }, () => new THREE.Vector3());
   const m = new THREE.Matrix4();
-  const bras = 0.185;
+  if (fixe)
+    p.action((t) => {
+      cylindre.matrix.copy(fixe(t)).scale(GRANDEUR);
+      cylindre.matrixWorldNeedsUpdate = true;
+    });
   p.action(
     (t) => {
       a.os.get('hand_l').getWorldPosition(main);
@@ -235,29 +245,44 @@ export function attacher(p, a, { vers = null, ballant = null, sol = 0, fin = tru
       h.y = 0;
       h.normalize();
       // La bande tire vers le bas, sauf tout près du sol, où elle part de côté.
-      const chute = Math.min(bras, Math.max(0, main.y - sol - 0.012));
-      B.copy(main).addScaledVector(h, Math.sqrt(bras * bras - chute * chute));
+      const chute = Math.min(BANDE, Math.max(0, main.y - sol - 0.012));
+      B.copy(main).addScaledVector(h, Math.sqrt(BANDE * BANDE - chute * chute));
       B.y -= chute;
-      if (fixe) B.set(-0.24, 0.735, 0).applyMatrix4(m.copy(fixe(t)).scale(GRANDEUR));
-      else pendre(m, B, h, sol);
-      if (ballant) {
-        const b = ballant(t);
-        m.premultiply(new THREE.Matrix4().makeTranslation(-B.x, -B.y, -B.z));
-        m.premultiply(new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(h.z, 0, -h.x), b));
-        m.premultiply(new THREE.Matrix4().makeTranslation(B.x, B.y, B.z));
+      if (fixe) B.set(-0.24, 0.735, 0).applyMatrix4(cylindre.matrix);
+      else {
+        pendre(m, B, h, sol);
+        if (ballant) {
+          const b = ballant(t);
+          m.premultiply(new THREE.Matrix4().makeTranslation(-B.x, -B.y, -B.z));
+          m.premultiply(new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(h.z, 0, -h.x), b));
+          m.premultiply(new THREE.Matrix4().makeTranslation(B.x, B.y, B.z));
+        }
+        cylindre.matrix.copy(m);
       }
-      cylindre.matrix.copy(m);
       // L'anneau entoure l'avant-bras (axe Z), la bande descend vers la boucle (-Y).
       y.subVectors(main, B).normalize();
       x.crossVectors(y, z).normalize();
       z.crossVectors(x, y);
       m.makeBasis(x, y, z).setPosition(main);
+      // Quand le cylindre est tenu, elle se tend ou se détend un peu pour toujours finir à la boucle.
+      if (fixe) m.scale(h.set(1, Math.min(1.25, Math.max(0.8, main.distanceTo(B) / BANDE)), 1));
       bracelet.matrix.copy(m);
       cylindre.matrixWorldNeedsUpdate = bracelet.matrixWorldNeedsUpdate = true;
     },
     { apres: true },
   );
   return { cylindre, bracelet };
+}
+
+/**
+ * La main du bracelet, pendant que l'autre tient le cylindre : son poignet reste au bout de la bande, du côté `vers` de la boucle
+ * (dans le monde) ; doigts, paume : comme pour tendre(), dans les axes de la personne.
+ */
+export function suivre(p, a, cylindre, { vers = [0, -1, 0], doigts = [0, 0.2, 1], paume = [-1, -0.3, 0], ...o } = {}) {
+  const point = new THREE.Vector3();
+  const pas = new THREE.Vector3(...vers).setLength(BANDE - 0.01);
+  p.action(() => point.set(-0.24, 0.735, 0).applyMatrix4(cylindre.matrix).add(pas));
+  a.saisir('l', tendre({ point, bout: 0, epaisseur: 0, doigts, paume, ...o }));
 }
 
 /** Quelqu'un debout, assis ou couché dans la plaine, avec son cylindre. Mêmes options que p.acteur, plus celles d'attacher. */
@@ -267,35 +292,16 @@ export async function present(p, qui, { cylindre = true, ...o } = {}) {
   return a;
 }
 
-/** Referme les doigts d'une main (l, r) sur ce qu'elle tient ; sauf : ceux qui restent tendus. */
-export function serrer(p, a, cote, { force = 0.6, sauf = [] } = {}) {
-  const angle = (cote === 'r' ? 1 : -1) * force;
-  const os = ['index', 'middle', 'ring', 'pinky'].filter((d) => !sauf.includes(d)).flatMap((d) => [1, 2, 3].map((i) => a.os.get(`${d}_0${i}_${cote}`)));
-  p.action(() => os.forEach((o) => o?.rotateZ(angle)), { apres: true });
-}
-
-const JOUE = (s) => ({
-  sur: s > 0 ? 'joueG' : 'joueD',
-  axes: 'Head',
-  ecart: [0.012 * s, 0.01, 0],
-  doigts: [-0.1 * s, 0.95, -0.15],
-  paume: [-s, 0, -0.15],
-  coude: [0.7 * s, -1, 0.35],
-});
-const CRANE = (s) => ({
-  sur: 'front',
-  axes: 'Head',
-  ecart: [0.055 * s, 0.06, -0.04],
-  doigts: [-0.45 * s, 0.5, -0.75],
-  paume: [-0.35 * s, -0.85, -0.4],
-  coude: [0.9 * s, -0.4, 0.3],
-});
-
+/** Les mains sur le visage ou sur le crâne. s : 1 à gauche, -1 à droite. */
+const VISAGE = {
+  joue: (s) => toucher({ sur: s > 0 ? 'joueG' : 'joueD', coude: [0.7 * s, -1, 0.35] }),
+  crane: (s) => toucher({ sur: 'crane', coude: [0.9 * s, -0.4, 0.3] }),
+};
 /** Pose les mains de quelqu'un sur son visage ou sur son crâne : 'joue', 'crane', ou rien. */
 export function palper(a, { l = 'joue', r = 'crane' } = {}) {
   for (const [c, ou, s] of [
     ['l', l, 1],
     ['r', r, -1],
   ])
-    if (ou) a.saisir(c, ou === 'joue' ? JOUE(s) : CRANE(s));
+    if (ou) a.saisir(c, VISAGE[ou](s));
 }

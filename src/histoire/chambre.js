@@ -274,7 +274,7 @@ export async function dresser(p, qui, { pos, rot = Math.PI / 2, ...o }) {
 }
 
 /** Ferme une main sur une tige verticale. x, z : la tige ; y : hauteur de la main, un nombre ou une fonction du temps ; coude : vers où il pointe, le même pour les deux bras. */
-export function empoigner(p, a, cote, { x = TIGE[0], z = TIGE[2], y, coude = [1, -0.8, -0.2] }) {
+export function empoigner(p, a, cote, { x = TIGE[0], z = TIGE[2], y, coude = [0.6, -1, 0.1] }) {
   const s = cote === 'l' ? 1 : -1;
   const point = new THREE.Vector3(x, 0, z);
   const hauteur = typeof y === 'function' ? y : () => y;

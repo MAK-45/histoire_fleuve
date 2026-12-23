@@ -85,14 +85,30 @@ function deplier(pas, tours, lieu) {
 }
 const creerLieu = () => ({ p: [V(), V(), V(), V()], r: [Q(), Q(), Q()] });
 
+/** Direction et place, dans la main, d'un objet tenu du bout des doigts. */
+export function dansLaMain(nom, rayon, s, k) {
+  const { lieu, axe } = FINES[nom];
+  return [V(s * axe[0], axe[1], axe[2]).normalize(), V(s * lieu[0] * k, lieu[1] * k, lieu[2] * k + (nom === 'clef' ? rayon : 0))];
+}
+
 /**
  * Ce qu'on tient, vu de la main : distance signée d'un point à sa surface (négative dedans).
  * barre : cylindre de ce rayon ; axe : sa direction dans la main. boule, galbe : surface bombée sous la paume.
  * plat : une surface plane. bord : le haut d'une paroi de cette épaisseur, que les doigts enjambent. debout : un objet rond posé sur la paume.
+ * pince, clef : un petit objet de ce rayon, du bout des doigts (FINES).
  */
 function surface(forme, s, k) {
   const { barre, boule, galbe, plat, bord, debout, axe = [0, 0, 1], creux = CREUX } = forme;
   const x0 = s * creux * k;
+  const fine = fineDe(forme);
+  if (fine) {
+    const [a, c] = dansLaMain(...fine, s, k);
+    const w = V();
+    return (p) => {
+      w.copy(p).sub(c);
+      return w.addScaledVector(a, -w.dot(a)).length() - fine[1];
+    };
+  }
   if (barre !== undefined) {
     const a = V(...axe).normalize();
     const c = V(x0, -PAUME * k - barre, 0);
@@ -121,8 +137,38 @@ function surface(forme, s, k) {
       return Math.hypot(Math.max(r, 0), Math.max(y, 0)) + Math.min(0, Math.max(r, y));
     };
   if (plat) return (p) => p.y + PAUME * k;
-  throw new Error(`Forme inconnue : ${JSON.stringify(forme)}. Choix : barre, boule, galbe, plat, bord, debout, ou une main de poses.js (${Object.keys(MAINS).join(', ')})`);
+  throw new Error(
+    `Forme inconnue : ${JSON.stringify(forme)}. Choix : barre, boule, galbe, plat, bord, debout, pince, clef, ou une main de poses.js (${Object.keys(MAINS).join(', ')})`,
+  );
 }
+/**
+ * Prises du bout des doigts. lieu : où est l'objet dans la main ; axe : sa direction ; face : de quel côté le pouce appuie ;
+ * plis : jusqu'où plie chaque doigt, moins fermé qu'un poing.
+ */
+export const FINES = {
+  // Entre la pulpe du pouce et celles de l'index et du majeur : cigarette, aiguille, bague, pièce.
+  pince: {
+    lieu: [0.109, -0.079, 0.014],
+    axe: [0, 0, 1],
+    face: [-0.95, -0.3, 0],
+    plis: { index: [56, 62, 34], middle: [58, 64, 34], ring: [64, 64, 34], pinky: [66, 62, 34] },
+  },
+  // Couché sur le côté de l'index replié, le pouce dessus : clef, stylet, baguette, télécommande.
+  clef: {
+    lieu: [0.108, -0.026, 0.031],
+    axe: [0.97, -0.24, 0],
+    face: [0, 0.2, 0.98],
+    plis: { index: [50, 82, 44], middle: [64, 88, 48], ring: [68, 88, 48], pinky: [70, 84, 48] },
+  },
+};
+/** Celle qu'une forme demande, s'il y en a une : [nom, rayon de l'objet]. */
+export const fineDe = (forme) =>
+  (typeof forme === 'object' &&
+    Object.keys(FINES)
+      .map((n) => [n, forme[n]])
+      .find(([, r]) => r !== undefined)) ||
+  null;
+
 /** Où un bord passe sous la main, depuis le poignet. */
 export const LISIERE = 0.099;
 
@@ -145,6 +191,7 @@ function refermer(perso, c, forme, distance = null) {
   // Sur une surface bombée vers eux, les doigts peuvent se relever.
   const depart = distance ? -26 : -12;
   distance ??= surface(forme, s, k);
+  const plisMax = FINES[fineDe(forme)?.[0]]?.plis ?? PLIS;
   const main = {};
   const z = V(0, 0, 1);
   const y = V(0, 1, 0);
@@ -183,7 +230,7 @@ function refermer(perso, c, forme, distance = null) {
     };
     // Le doigt descend souple, puis chaque phalange continue seule quand la précédente touche.
     if (forme.sauf?.includes(d)) plis.splice(0, 3, 6, 8, 5);
-    else for (const [i, max] of PLIS[d].entries()) while (plis[i] < max && !touche(i)) plis[i] += 2;
+    else for (const [i, max] of plisMax[d].entries()) while (plis[i] < max && !touche(i)) plis[i] += 2;
     poser();
     places.push(lieu);
     tours.forEach((q, i) => (main[`${d}_0${i + 1}_${c}`] = q));
@@ -207,8 +254,14 @@ function opposer(perso, c, forme, distance, places, ouvert) {
   const essai = Q();
   const tours = [Q(), Q(), Q()];
   const lieu = creerLieu();
-  const axe = forme.barre !== undefined ? V(...(forme.axe ?? [0, 0, 1])).normalize() : null;
-  const coeur = axe && V(s * (forme.creux ?? CREUX) * k, -PAUME * k - forme.barre, 0);
+  // Il se referme en face de la paume, pas du côté des doigts : c'est lui qui verrouille la prise.
+  const fine = fineDe(forme);
+  let [axe, coeur, face] = [null, null, V(-0.35 * s, -0.94, 0)];
+  if (fine) {
+    [axe, coeur] = dansLaMain(...fine, s, k);
+    const [x, y, z] = FINES[fine[0]].face;
+    face = V(s * x, y, z);
+  } else if (forme.barre !== undefined) [axe, coeur] = [V(...(forme.axe ?? [0, 0, 1])).normalize(), V(s * (forme.creux ?? CREUX) * k, -PAUME * k - forme.barre, 0)];
   const repos = ouvert ? POUCE.ouvert : POUCE.serre;
   const poser = (x) => {
     tours[0].setFromAxisAngle(y, x[1] * RAD).multiply(essai.setFromAxisAngle(z, x[0] * RAD));
@@ -252,11 +305,12 @@ function opposer(perso, c, forme, distance, places, ouvert) {
     const vide = Math.abs(autour(point, 0)) / 0.006;
     cout += (3 * vide * vide) / (1 + (vide * vide) / 12);
     if (axe) {
-      cout += 5 * bout.copy(lieu.p[3]).sub(lieu.p[2]).normalize().dot(axe) ** 2;
-      // Il se referme en face de la paume, pas du côté des doigts : c'est lui qui verrouille la prise.
+      if (!fine) cout += 5 * bout.copy(lieu.p[3]).sub(lieu.p[2]).normalize().dot(axe) ** 2;
       point.copy(lieu.p[2]).lerp(lieu.p[3], 0.6).sub(coeur);
+      // Du bout des doigts, il appuie là où est l'objet, pas plus loin.
+      if (fine) cout += (point.dot(axe) / 0.012) ** 2;
       point.addScaledVector(axe, -point.dot(axe)).normalize();
-      cout += 3 * (1 + 0.35 * s * point.x + 0.94 * point.y) ** 2;
+      cout += (fine ? 6 : 3) * (1 - point.dot(face)) ** 2;
     }
     x.forEach((v, i) => {
       const [bas, haut] = POUCE.bornes[i];

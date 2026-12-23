@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { lisse } from '../../moteur/geo.js';
 import { BRUME, chambre, dresser, eclairerVide, empoigner, FORCE, MAILLE, suspendre } from '../chambre.js';
+import { braquer } from '../../personnages/prises.js';
 import { COULOIR, pirogue } from '../pirogue.js';
 import { agrippe, colonne, TREMPE } from './ch01-s14.js';
 
@@ -176,7 +177,7 @@ export default {
       async tourner(p) {
         eclairerVide(p, { depuis: [2.6, 2.4, -2.4], vers: [X + 0.4, 1, Z], rayon: 1.4, penombre: 0.52 });
         p.fond(BRUME, [BRUME, 4, 18]);
-        await pirogue(p, { place: () => [X, 0, Z], regard: () => [1.5, 1.6, -0.9], expressions: ['neutre', 'neutre'] });
+        await pirogue(p, { place: () => [X, 0.32, Z], regard: () => [1.5, 1.6, -0.9], expressions: ['neutre', 'neutre'] });
         p.cadrer({ de: [1.75, 1.35, -1.6], vers: [0.92, 0.88, 1.1], focale: 46, derive: [0.12, 0.03, 0] });
         await chambre(p, {
           portee: 16,
@@ -200,14 +201,14 @@ export default {
         eclairerVide(p, { depuis: [2.4, 2, -2.4], vers: [X, 1, Z - 0.3], rayon: 1, penombre: 0.52 });
         p.fond(BRUME, [BRUME, 4, 18]);
         const cible = [1.0, 1.5, -1.9];
-        const { deux } = await pirogue(p, { place: () => [X, 0, Z], regard: () => cible, expressions: ['neutre', 'determination'] });
+        const { deux } = await pirogue(p, { place: () => [X, 0.32, Z], penche: 0.15, regard: () => cible, expressions: ['neutre', 'determination'] });
+        // Le bras se tend vers lui, et l'objet le prolonge.
         const arme = p.poser('crayon', { ech: 1.15 });
         p.action((t) => {
-          arme.position.set(0.85, 1.14 + 0.05 * lisse(0, 0.8, Math.min(1, t)) + 0.004 * Math.sin(t * 3), 0.42);
+          arme.position.set(0.83, 1.13 + 0.05 * lisse(0, 0.8, Math.min(1, t)) + 0.004 * Math.sin(t * 3), 0.66);
           arme.lookAt(...cible);
         });
-        deux.jouer('viser', { fondu: 0 });
-        deux.saisir('r', { objet: arme, p: [0, 0.008, -0.05], doigts: [-1, -0.1, 0.1], paume: [0, -1, 0], coude: [-0.9, -0.6, 0], epaisseur: 0.02, bout: 0.75 });
+        deux.saisir('r', braquer({ objet: arme, p: [0, 0.008, -0.035], rayon: 0.008 }));
         p.cadrer({ de: [1.62, 1.35, -0.5], vers: [0.72, 1.12, 0.75], focale: 42, derive: [0.05, 0.02, 0] });
         await chambre(p, {
           portee: 16,

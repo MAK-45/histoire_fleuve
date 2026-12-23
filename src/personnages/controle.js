@@ -19,21 +19,23 @@ export function contactDe(a, c) {
   return (!a.parts && g && POSES[g.nom]?.vise?.[c]) || null;
 }
 
-/** De combien un bras entre dans un corps. Les points : [os de départ, os d'arrivée, part du chemin, rayon, nom]. */
+/** De combien un bras entre dans un corps. Les points : [os de départ, os d'arrivée, part du chemin, rayon, ce qui entre à gauche, à droite]. */
 const SONDES = [
-  ['lowerarm', 'hand', 0, 0.03, 'le coude'],
-  ['lowerarm', 'hand', 0.5, 0.028, 'l’avant-bras'],
-  ['lowerarm', 'hand', 1, 0.018, 'le poignet'],
-  ['hand', 'middle_01', 1, 0.006, 'la main'],
-  ['hand', 'middle_03', 1, 0, 'les doigts'],
+  ['lowerarm', 'hand', 0, 0.03, 'le coude gauche entre', 'le coude droit entre'],
+  ['lowerarm', 'hand', 0.5, 0.028, 'l’avant-bras gauche entre', 'l’avant-bras droit entre'],
+  ['lowerarm', 'hand', 1, 0.018, 'le poignet gauche entre', 'le poignet droit entre'],
+  ['hand', 'middle_01', 1, 0.006, 'la main gauche entre', 'la main droite entre'],
+  ['hand', 'middle_03', 1, 0, 'les doigts de la main gauche entrent', 'les doigts de la main droite entrent'],
 ];
+/** Les gestes filmés plient un peu plus le poignet que nos limites : sur une main libre, cela ne se voit pas. */
+const LIBRE = 1.35;
 function traversees(a, c, corps) {
   let pire = null;
-  for (const [de, vers, part, rayon, nom] of SONDES) {
+  for (const [de, vers, part, rayon, ...noms] of SONDES) {
     const p = lieu(a, `${de}_${c}`).lerp(lieu(a, `${vers}_${c}`), part);
     for (const [b, e] of corps) {
       const d = e.profondeur(p.x, p.y, p.z, rayon * a.sq.echelle);
-      if (d > (pire?.d ?? 0)) pire = { d, nom, b };
+      if (d > (pire?.d ?? 0)) pire = { d, nom: noms[c === 'l' ? 0 : 1], b };
     }
   }
   return pire;
@@ -60,8 +62,12 @@ const NOYAUX = [
 export function controler(plateau) {
   const { camera, acteurs } = plateau;
   const vue = new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-  const noms = acteurs.map((a) => a.objet.name);
-  const nomDe = (a) => (noms.filter((n) => n === a.objet.name).length > 1 ? `${a.objet.name} ${acteurs.indexOf(a) + 1}` : a.objet.name);
+  const noms = acteurs.map((a) => a.qui ?? 'un figurant');
+  const nomDe = (a) => {
+    const i = acteurs.indexOf(a);
+    const rang = noms.slice(0, i + 1).filter((n) => n === noms[i]).length;
+    return noms.filter((n) => n === noms[i]).length > 1 ? `${noms[i]} (${rang})` : noms[i];
+  };
   const volumes = acteurs.map((a) => {
     a.tronc ??= lireTronc(a);
     const e = new Encombrement([a]);
@@ -72,12 +78,14 @@ export function controler(plateau) {
   for (const a of acteurs)
     for (const c of ['l', 'r']) {
       const m = lireBras(a, c);
-      const maux = m.maux.map((x) => `${x.ou} ${x.quoi} : ${x.valeur}° (possible : ${x.max}°)`);
       const contact = contactDe(a, c);
+      const maux = m.maux.filter((x) => contact || !x.ou.startsWith('poignet') || m.tension > LIBRE).map((x) => `${x.ou} ${x.quoi} : ${x.valeur}° (possible : ${x.max}°)`);
       const etat = contact && a.etats.get(contact)?.[c];
-      if (etat?.bras.manque > 0.012) maux.unshift(`la main ${COTES[c]} n’arrive pas jusqu’à ce qu’elle tient : il manque ${cm(etat.bras.manque)}`);
+      // En l'air, quelques centimètres de moins ne se voient pas.
+      if (etat?.bras.manque > (contact?.libre === 'air' ? 0.08 : 0.012))
+        maux.unshift(`la main ${COTES[c]} n’arrive pas jusqu’à ce qu’elle tient : il manque ${cm(etat.bras.manque)}`);
       const t = traversees(a, c, volumes);
-      if (t?.d > 0.028) maux.push(`${t.nom} ${c === 'l' ? 'gauche' : 'droit'} entre de ${cm(t.d)} dans ${t.b === a ? 'son propre corps' : `le corps de ${nomDe(t.b)}`}`);
+      if (t?.d > 0.028) maux.push(`${t.nom} de ${cm(t.d)} dans ${t.b === a ? 'son propre corps' : `le corps de ${nomDe(t.b)}`}`);
       const place = lieu(a, `middle_01_${c}`);
       const e = place.clone().applyMatrix4(vue);
       const d = place.distanceTo(camera.position);

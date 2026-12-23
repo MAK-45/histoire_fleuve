@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { axesBras, rotationOs } from './anatomie.js';
 import { Bras } from './bras.js';
-import { appliquerMain, CREUX, epouser, LISIERE, PAUME, poserDoigts, pulpe } from './doigts.js';
+import { appliquerMain, CREUX, dansLaMain, epouser, fineDe, LISIERE, PAUME, poserDoigts, pulpe } from './doigts.js';
 import { grosseur, lireRepere, positionRepere, releverPeau, REPERES } from './peau.js';
 import { Encombrement, lireTronc, tailleMonde } from './volumes.js';
 
@@ -66,6 +66,8 @@ const JEUX = {
   paume: [150, 12, 12],
   barre: [6, 170, 8],
   bord: [32, 26, 12],
+  air: [45, 35, 35],
+  detente: [170, 80, 120],
 };
 /** Part de la torsion prise par l'os du bras et par celui de l'avant-bras ; le reste se fait à l'épaule et au poignet. */
 const PARTS = { bras: 0.6, avant: 0.5 };
@@ -97,20 +99,26 @@ function avancerEpaule(perso, cote, but, portee, buste) {
 const aMain = (main, taille) => (typeof main === 'object' ? Object.fromEntries(Object.entries(main).map(([k, v]) => [k, typeof v === 'number' ? v / taille : v])) : main);
 
 /** Point de la main qui vient sur la cible, et direction de la barre dans la main, selon ce qu'elle tient. */
-function lieuPrise(perso, cote, { main, avec, bout = 0.85, epaisseur = 0.024 }) {
+function lieuPrise(perso, cote, { main, avec, jointures, bout = 0.85, epaisseur = 0.024 }) {
   const s = cote === 'l' ? 1 : -1;
   const k = perso.sq.echelle;
   const travers = [s * Math.sin(BIAIS), 0, Math.cos(BIAIS)];
   if (avec) return { prise: pulpe(perso, cote, main ?? 'detendue', avec), travers: [0, 0, 1] };
+  if (fineDe(main)) {
+    const [axe, lieu] = dansLaMain(...fineDe(main), s, k);
+    return { prise: lieu.toArray(), travers: axe.toArray() };
+  }
   if (main?.barre !== undefined || main?.boule !== undefined) return { prise: [s * CREUX * k, -PAUME * k - (main.barre ?? main.boule), 0], travers };
   if (main?.bord !== undefined) return { prise: [s * (LISIERE * k - main.bord / 2), -PAUME * k, 0], travers: [0, 0, 1] };
   if (typeof main === 'object') return { prise: [s * CREUX * k, -PAUME * k, 0], travers: [0, 0, 1] };
   const { [`hand_${cote}`]: poignet, [`middle_01_${cote}`]: majeur } = perso.sq.joints;
-  return { prise: [s * poignet.distanceTo(majeur) * bout, -epaisseur * k, 0], travers: [0, 0, 1] };
+  const paume = poignet.distanceTo(majeur);
+  if (jointures) return { prise: [s * (paume + 0.014 * k), -0.004 * k, 0], travers: [0, 0, 1] };
+  return { prise: [s * paume * bout, -epaisseur * k, 0], travers: [0, 0, 1] };
 }
 
-/** Ce que demande un contact, dans le monde : le point touché, et l'orientation voulue de la main. */
-function lireCible(perso, cote, cible, travers) {
+/** Ce que demande un contact, dans le monde : le point touché, et l'orientation voulue de la main. sens : 1, le pouce du côté où va la barre ; -1, de l'autre ; etat : ce que ce contact retient. */
+function lireCible(perso, cote, cible, travers, sens, etat) {
   const s = cote === 'l' ? 1 : -1;
   const autre = cible.qui ?? perso;
   const epaule = pos(perso.os.get(`upperarm_${cote}`));
@@ -125,11 +133,7 @@ function lireCible(perso, cote, cible, travers) {
   } else if (cible.membre) {
     const [a, b] = [cible.membre.de, cible.membre.vers].map((nom) => pos(autre.os.get(nom)));
     axes = orient(perso.objet);
-    axe = b
-      .clone()
-      .sub(a)
-      .normalize()
-      .multiplyScalar(cible.pouce ?? 1);
+    axe = b.clone().sub(a).normalize().multiplyScalar(sens);
     point = a.lerp(b, cible.membre.part);
   } else {
     axes = cible.axes === 'monde' ? Q() : cible.point && !cible.axes ? orient(perso.objet) : rotationOs(autre, cible.axes || 'spine_03');
@@ -138,7 +142,7 @@ function lireCible(perso, cote, cible, travers) {
       point = lieu.p;
       if (!cible.ecart) point.addScaledVector(lieu.n, lieu.etoffe);
       if (!cible.paume) n = lieu.n.negate();
-    } else point = cible.point.clone();
+    } else point = cible.point.clone().add(V(...(cible.p || [0, 0, 0])).applyQuaternion(axes));
   }
   if (cible.ecart)
     point.add(
@@ -146,16 +150,26 @@ function lireCible(perso, cote, cible, travers) {
         .multiplyScalar(perso.sq.echelle * tailleMonde(perso))
         .applyQuaternion(axes),
     );
+  if (cible.entre) {
+    // À deux mains, chacune prend le côté qui est le sien au premier instant, et le garde.
+    n = V(...cible.entre.axe)
+      .normalize()
+      .applyQuaternion(axes);
+    etat.flanc ??= n.dot(epaule.clone().sub(pos(perso.os.get(`upperarm_${cote === 'l' ? 'r' : 'l'}`)))) < 0 ? -1 : 1;
+    n.multiplyScalar(-etat.flanc);
+    point.addScaledVector(n, -cible.entre.largeur / 2);
+  }
   if (cible.axe)
     axe = V(...cible.axe)
-      .normalize()
+      .setLength(sens)
       .applyQuaternion(axes);
   if (cible.paume)
     n = V(...cible.paume)
       .normalize()
       .applyQuaternion(axes);
-  // Autour d'une barre, sans autre consigne, la paume arrive du côté de l'épaule.
-  n ??= axe ? point.clone().sub(epaule).normalize() : V(0, -1, 0).applyQuaternion(axes);
+  // Autour d'une barre, sans autre consigne, la paume arrive du côté de l'épaule ; en l'air, elle regarde vers le bas et vers soi.
+  const enAir = cible.libre === 'air';
+  n ??= axe ? point.clone().sub(epaule).normalize() : enAir ? V(-0.6 * s, -0.7, 0.3).applyQuaternion(rotationOs(perso, 'spine_03')) : V(0, -1, 0).applyQuaternion(axes);
   let main;
   if (axe) {
     if (Math.abs(n.dot(axe)) > 0.98) n.addScaledVector(V(1, 0, 0.3).applyQuaternion(axes), 0.5);
@@ -168,23 +182,33 @@ function lireCible(perso, cote, cible, travers) {
       : point.clone().sub(epaule).normalize();
     if (Math.abs(f.dot(n)) > 0.98) f.addScaledVector(V(0, 1, 0).applyQuaternion(rotationOs(perso, 'spine_03')), 0.5);
     // Sans direction donnée, les doigts prolongent le bras, couchés sur la surface : c'est la paume qui commande.
-    if (!cible.doigts) f.addScaledVector(n, -f.dot(n)).normalize();
+    if (!cible.doigts && !enAir) f.addScaledVector(n, -f.dot(n)).normalize();
     main = Q().setFromRotationMatrix(base3(f, n).multiply(base3(V(s, 0, 0), V(0, -1, 0)).transpose()));
   }
   // Le coude, lui, se dit toujours dans les axes de celui qui agit.
   return { point, main, axes: cible.objet || cible.qui || cible.axes === 'monde' ? orient(perso.objet) : axes };
 }
 
-/** Ce qui ne change pas tant que dure un contact : la forme de la main, le point qui touche, les corps à contourner. */
-function ouvrirContact(perso, cote, cible) {
+/** Ce qui ne change pas tant que dure un contact : la forme de la main, le point qui touche, les corps à contourner, et l'autre bras s'il est déjà en place. */
+function ouvrirContact(perso, cote, cible, second) {
   let { main } = cible;
   const autre = cible.qui ?? perso;
   if (cible.membre && main?.barre === undefined) main = { ...main, barre: grosseur(autre, cible.membre.de, cible.membre.vers, cible.membre.part) * tailleMonde(autre) };
   main = aMain(main, tailleMonde(perso));
-  const jeu = (cible.jeu ?? JEUX[cible.libre ?? (cible.doigts ? 'rien' : 'paume')]).map((x) => x * RAD);
+  const libre = cible.libre ?? (cible.doigts ? 'rien' : 'paume');
+  const jeu = (cible.jeu ?? JEUX[libre === 'air' && !cible.doigts ? 'detente' : libre]).map((x) => x * RAD);
   const corps = [...new Set([perso, cible.qui, ...(cible.evite ?? [])])].filter(Boolean);
   for (const p of corps) p.tronc ??= lireTronc(p);
-  return { bras: new Bras(perso, cote), jeu, main, ...lieuPrise(perso, cote, { ...cible, main }), corps: new Encombrement(corps), doigts: null };
+  const encombrement = new Encombrement(corps, second ? [cote === 'l' ? 'r' : 'l'] : []);
+  return {
+    bras: new Bras(perso, cote),
+    jeu,
+    main,
+    ...lieuPrise(perso, cote, { ...cible, main }),
+    corps: encombrement,
+    doigts: null,
+    sens: cible.axe || cible.membre ? cible.pouce : 1,
+  };
 }
 
 /** Les doigts d'une main posée sur un corps en suivent le relief, là où elle vient d'arriver. */
@@ -206,10 +230,11 @@ function epouserPeau(perso, cote, cible) {
  * ecart : décalage en mètres ; doigts, paume : direction des doigts et de la paume ; coude : direction du coude ;
  * tout est exprimé dans les axes de l'objet, sinon dans ceux du buste (axes : autre os).
  * Sans paume, sur un repère : à plat sur la peau. Sans doigts : la main se tourne comme il lui est le plus facile.
- * axe : direction de la barre serrée ; main : forme des doigts (voir doigts.js) ; evite : personnages que le bras contourne ;
+ * axe : direction de la barre serrée ; pouce : 1, il va du côté où va l'axe, -1 de l'autre, rien : au plus facile ; main : forme des doigts (voir doigts.js) ; evite : personnages que le bras contourne ;
  * libre : 'paume' (la main peut tourner à plat), 'barre' (elle peut tourner autour de ce qu'elle serre), 'bord'.
+ * second : l'autre bras est déjà en place, celui-ci le contourne.
  */
-export function poserMain(perso, cote, cible, force = 1) {
+export function poserMain(perso, cote, cible, force = 1, second = false) {
   if (force <= 0.001) return;
   const [haut, milieu, bout] = ['upperarm', 'lowerarm', 'hand'].map((n) => perso.os.get(`${n}_${cote}`));
   const clavicule = haut.parent;
@@ -219,42 +244,51 @@ export function poserMain(perso, cote, cible, force = 1) {
 
   let etat = perso.etats.get(cible)?.[cote];
   if (!etat) {
-    etat = ouvrirContact(perso, cote, cible);
+    etat = ouvrirContact(perso, cote, cible, second);
     if (!perso.etats.has(cible)) perso.etats.set(cible, {});
     perso.etats.get(cible)[cote] = etat;
   }
   const { bras, jeu, prise, travers, corps } = etat;
-  const { point, main, axes } = lireCible(perso, cote, cible, travers);
   const taille = tailleMonde(perso);
-  avancerEpaule(
-    perso,
-    cote,
-    point.clone().sub(
-      V(...prise)
-        .applyQuaternion(main)
-        .multiplyScalar(taille),
-    ),
-    (bras.l1 + bras.l2) * taille,
-    buste,
-  );
-
   // Tout le calcul se fait dans les axes du buste, à la taille du corps modelé.
-  const lieu = new THREE.Matrix4().compose(pos(perso.os.get('spine_03')), buste, V().setScalar(taille));
-  const retour = lieu.clone().invert();
   const inverse = buste.clone().invert();
-  corps.placer(lieu);
-  bras.viser({
-    epaule: pos(haut).applyMatrix4(retour),
-    point: point.applyMatrix4(retour),
-    main: inverse.clone().multiply(main),
-    prise,
-    axe: travers,
-    jeu,
-    coude: (cible.coude ? V(...cible.coude).applyQuaternion(inverse.clone().multiply(axes)) : V(0.5 * s, -0.8, -0.3)).normalize(),
-    tenue: cible.coude ? 0.5 : 0.35,
-    corps,
-  });
-  bras.resoudre();
+  const chercher = (sens) => {
+    const { point, main, axes } = lireCible(perso, cote, cible, travers, sens, etat);
+    const poignet = V(...prise)
+      .applyQuaternion(main)
+      .multiplyScalar(-taille)
+      .add(point);
+    avancerEpaule(perso, cote, poignet, (bras.l1 + bras.l2) * taille, buste);
+    const lieu = new THREE.Matrix4().compose(pos(perso.os.get('spine_03')), buste, V().setScalar(taille));
+    const retour = lieu.clone().invert();
+    corps.placer(lieu);
+    bras.viser({
+      epaule: pos(haut).applyMatrix4(retour),
+      point: point.applyMatrix4(retour),
+      main: inverse.clone().multiply(main),
+      prise,
+      axe: travers,
+      jeu,
+      coude: (cible.coude ? V(...cible.coude).applyQuaternion(inverse.clone().multiply(axes)) : V(0.5 * s, -0.8, -0.3)).normalize(),
+      tenue: cible.coude ? 0.5 : 0.35,
+      corps,
+    });
+    bras.resoudre();
+    return bras.cout;
+  };
+  if (!etat.sens) {
+    // Une barre se prend dans les deux sens : le pouce va du côté où elle va, sauf si le bras y est mal et que l'autre sens le soulage.
+    const [droit, inverse] = [1, -1].map((sens) => {
+      bras.pret = false;
+      const cout = chercher(sens);
+      clavicule.quaternion.copy(avant[0]);
+      clavicule.updateWorldMatrix(false, true);
+      return cout;
+    });
+    etat.sens = inverse < (cible.membre ? droit : Math.min(0.4 * droit, droit - 1.5)) ? -1 : 1;
+    bras.pret = false;
+  }
+  chercher(etat.sens);
 
   // Des axes trouvés aux os. Le bras et l'avant-bras ne prennent qu'une part de la torsion : la chair la répartit sur sa longueur.
   const { bras: a0, avant: b0, plisBras, plisAvant } = axesBras(perso, cote);

@@ -1,6 +1,5 @@
 /** Chapitre 3, p. 13. Une femme gémit, une autre lui répond au loin, et des milliers de voix éclatent. */
-import * as THREE from 'three';
-import { positionRepere } from '../../personnages/contacts.js';
+import { toucher } from '../../personnages/prises.js';
 import { COLLINES, FLEUVE, GENS, palper, plaine, semerGens } from '../plaine.js';
 import { groupe } from './ch03-s04.js';
 
@@ -113,9 +112,9 @@ export default {
         ]);
         homme.exprimer({ 'paupiereG.fermee': 0.8, 'paupiereD.fermee': 0.8, 'sourcilG.interne': 1, 'sourcilD.interne': 1, 'bouche.ouverte': 0.45, 'bouche.triste': 0.5 });
         palper(femme, { l: 'joue', r: 'joue' });
-        const poing = new THREE.Vector3();
-        p.action((t) => poing.copy(positionRepere(homme, 'sternum')).add({ x: 0.02, y: 0.03, z: -0.05 - 0.17 * Math.abs(Math.sin(t * 4.2)) }));
-        homme.saisir('r', { point: poing, doigts: [-0.9, 0.2, 0.2], paume: [0, 0, 1], coude: [0.8, -0.6, 0] });
+        const elan = [0, 0, 0];
+        p.action((t) => (elan[2] = 0.17 * Math.abs(Math.sin(t * 4.2))));
+        homme.saisir('r', toucher({ sur: 'sternum', main: 'poing', epaisseur: 0.05, ecart: elan, coude: [-0.8, -0.6, 0] }));
         p.cadrer({ de: [0.1, 1.05, -3.7], vers: [0, 1.02, 0], focale: 36, derive: [0.2, 0.05, 0] });
         await semerGens(p, { zone: [-22, 22, 3.8, 42], pas: 2.6, poses: TERREUR, cylindres: true });
       },

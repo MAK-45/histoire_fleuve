@@ -12,6 +12,11 @@ const DEG = 180 / Math.PI;
 /** Barrière douce : nulle jusqu'à `seuil`, puis de plus en plus raide. */
 const mur = (x, seuil, force) => (x > seuil ? force * (x - seuil) * (x - seuil) : 0);
 
+/** Du tour a au tour b par le plus court : b + ecartAngle(a, b) est a, à un tour près. */
+const ecartAngle = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+/** Coût au-delà duquel un bras qui suit sa position précédente en cherche une autre. */
+const IMPASSE = 5;
+
 /** Points du bras surveillés contre les corps : [part du bras (négative) ou de l'avant-bras, rayon en mètres]. */
 const SONDES = [
   [-0.62, 0.045],
@@ -38,6 +43,9 @@ export class Bras {
     this.x = new Float64Array(4);
     this.plage = [0, 0];
     this.pret = false;
+    /** Quand il change d'attitude : où il va, en combien d'images ; et combien d'images avant d'en chercher une autre. */
+    this.but = null;
+    this.glisse = this.repit = 0;
     /** Résultat : axes du bras (u), de l'avant-bras (f), charnière (h), orientation de la main (q), poignet visé. */
     this.u = new Float64Array(3);
     this.f = new Float64Array(3);
@@ -165,6 +173,13 @@ export class Bras {
     cout += 0.3 * roule * roule + mur(roule, 0.86, 26);
     // Bras rejeté trop loin en arrière, ou ramené trop loin en travers du buste.
     cout += mur(-uz, 0.72, 30) + mur(-s * ux - 0.55 * Math.max(0, uz), 0.24, 30);
+    // Un coude levé plus haut que l'épaule fatigue : on ne le lève que s'il le faut.
+    cout += mur(uy, -0.15, 1.6);
+    // On ne passe pas la main dans son dos pour prendre ce que l'on a devant soi.
+    if (C.z > -0.03 * k) {
+      const [ax, az] = [P.x + ux * l1 + 0.5 * l2 * fx, P.z + uz * l1 + 0.5 * l2 * fz];
+      if (Math.abs(ax) < 0.2 * k) cout += mur(-az, 0.02 * k, 1100);
+    }
     cout += this.tenue * (1 - cp);
     const plie = Math.acos(Math.min(1, Math.max(-1, (d * d - l1 * l1 - l2 * l2) / (2 * l1 * l2)))) * DEG;
     cout += mur(plie, LIMITES.coude.aise, 0.014);
@@ -215,43 +230,63 @@ export class Bras {
     return y;
   }
 
-  /** Trouve l'attitude. La première fois, partout ; ensuite, en suivant la précédente : le bras ne saute jamais d'une solution à l'autre. */
+  /** Cherche partout : [coût, réglages] de la meilleure attitude. */
+  chercher() {
+    const { jeu } = this;
+    // Le réglage le plus libre de la main est essayé tout autour, avec chaque tour du coude.
+    const libre = jeu[0] >= jeu[1] ? 0 : 1;
+    const tour = Math.min(Math.PI, jeu[libre] * 1.5);
+    const essais = tour > 0.5 ? Math.ceil(tour / 0.35) : 0;
+    const pistes = [];
+    const e = new Float64Array(4);
+    for (let i = -essais; i <= essais; i++)
+      for (let k = 0; k < 18; k++) {
+        e.fill(0);
+        e[0] = (k * Math.PI) / 9;
+        if (essais) e[1 + libre] = (tour * i) / essais;
+        pistes.push([this.evaluer(e), Float64Array.from(e)]);
+      }
+    pistes.sort((a, b) => a[0] - b[0]);
+    const choisies = [];
+    for (const [y, p] of pistes) {
+      if (choisies.length === 4) break;
+      if (choisies.every(([, q]) => Math.abs(ecartAngle(q[0], p[0])) > 0.5 || Math.abs(q[1 + libre] - p[1 + libre]) > 0.6)) choisies.push([y, p]);
+    }
+    let mieux = [Infinity, null];
+    for (const [y0, p] of choisies) {
+      let y = y0;
+      for (const pas of [10, 8, 6, 5, 4, 3, 3, 2, 2, 1, 1, 0.8]) y = this.descendre(p, pas * RAD, y);
+      if (y < mieux[0]) mieux = [y, p];
+    }
+    return mieux;
+  }
+
+  /**
+   * Trouve l'attitude. La première fois, partout ; ensuite, en suivant la précédente : le bras ne saute jamais d'une solution à l'autre.
+   * Un geste ample peut l'avoir mené dans une impasse : il cherche alors ailleurs, de temps en temps, et y glisse en quelques images.
+   */
   resoudre() {
-    const { x, jeu } = this;
-    if (this.pret) {
+    const { x } = this;
+    if (!this.pret) {
+      x.set(this.chercher()[1]);
+      this.pret = true;
+      this.glisse = this.repit = 0;
+    } else if (this.glisse) {
+      for (let i = 0; i < 4; i++) x[i] += (i ? this.but[i] - x[i] : ecartAngle(this.but[0], x[0])) / this.glisse;
+      this.glisse--;
+      if (!this.glisse) this.descendre(x, 2.5 * RAD, this.evaluer(x));
+    } else {
       let y = this.evaluer(x);
       for (const p of [2.5, 0.8]) y = this.descendre(x, p * RAD, y);
-    } else {
-      // Le réglage le plus libre de la main est essayé tout autour, avec chaque tour du coude.
-      const libre = jeu[0] >= jeu[1] ? 0 : 1;
-      const tour = Math.min(Math.PI, jeu[libre] * 1.5);
-      const essais = tour > 0.5 ? Math.ceil(tour / 0.35) : 0;
-      const pistes = [];
-      const e = new Float64Array(4);
-      for (let i = -essais; i <= essais; i++)
-        for (let k = 0; k < 18; k++) {
-          e.fill(0);
-          e[0] = (k * Math.PI) / 9;
-          if (essais) e[1 + libre] = (tour * i) / essais;
-          pistes.push([this.evaluer(e), Float64Array.from(e)]);
-        }
-      pistes.sort((a, b) => a[0] - b[0]);
-      const choisies = [];
-      for (const [y, p] of pistes) {
-        if (choisies.length === 4) break;
-        if (choisies.every(([, q]) => Math.abs(Math.atan2(Math.sin(q[0] - p[0]), Math.cos(q[0] - p[0]))) > 0.5 || Math.abs(q[1 + libre] - p[1 + libre]) > 0.6))
-          choisies.push([y, p]);
-      }
-      let mieux = Infinity;
-      for (const [y0, p] of choisies) {
-        let y = y0;
-        for (const pas of [10, 8, 6, 5, 4, 3, 3, 2, 2, 1, 1, 0.8]) y = this.descendre(p, pas * RAD, y);
-        if (y < mieux) {
-          mieux = y;
-          x.set(p);
+      this.repit--;
+      if (y > IMPASSE && this.repit <= 0) {
+        const [autre, but] = this.chercher();
+        this.repit = 15;
+        if (autre < 0.4 * y) {
+          this.but = but;
+          this.glisse = 8;
         }
       }
-      this.pret = true;
     }
     return this.evaluer(x);
   }

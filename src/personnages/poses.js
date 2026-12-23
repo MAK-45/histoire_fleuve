@@ -9,6 +9,7 @@
  * Les valeurs s'écrivent pour le côté gauche ; `sym` les recopie en miroir à droite.
  */
 import * as THREE from 'three';
+import { membre, plat, toucher } from './prises.js';
 
 const deg = Math.PI / 180;
 const miroir = ([x = 0, y = 0, z = 0, t = 0], bras) => [x, -y, -z, bras ? t : -t];
@@ -78,8 +79,9 @@ export const POSES = {
     ...DOS_DROIT,
     ...sym({ clavicle_l: [0, -8, -2], upperarm_l: [-34, 0, -66], lowerarm_l: [0, -100, 0] }),
     vise: {
-      l: { sur: 'brasD', ecart: [0.03, -0.075, 0.035], doigts: [-0.96, 0.22, -0.1], paume: [-0.1, -0.1, -1], coude: [0.75, -0.9, 0.35] },
-      r: { sur: 'brasG', ecart: [0.012, -0.02, 0.005], doigts: [0.8, 0.45, -0.4], paume: [-0.4, 0, -0.9], coude: [-0.75, -0.9, 0.55] },
+      // La main gauche se glisse sous le bras droit ; la droite, par-dessus, tient le bras gauche.
+      l: { sur: 'poitrineD', ecart: [-0.05, -0.09, 0.0], doigts: [-0.9, 0.15, -0.35], paume: [0.2, 0, -1], coude: [0.7, -1, 0.1], main: 'detendue' },
+      r: membre({ de: 'upperarm_l', vers: 'lowerarm_l', part: 0.76, coude: [-0.7, -1, 0.6] }),
     },
   },
   mainsDos: {
@@ -88,8 +90,9 @@ export const POSES = {
     ...DOS_DROIT,
     ...sym({ clavicle_l: [0, 6, -4], upperarm_l: [24, 0, -66, -58], lowerarm_l: [0, -58, 0] }),
     vise: {
-      l: { sur: 'reins', axes: 'pelvis', ecart: [-0.02, -0.03, -0.012], doigts: [-0.9, -0.4, 0], paume: [0, 0.1, 1], coude: [0.9, -0.1, -0.6] },
-      r: { sur: 'reins', axes: 'pelvis', ecart: [0.02, -0.045, -0.045], doigts: [0.9, -0.4, 0], paume: [0, 0.1, 1], coude: [-0.9, -0.1, -0.6] },
+      // Le dos de la main gauche contre les reins ; la droite la tient par le poignet.
+      l: { sur: 'reins', doigts: [-0.95, -0.3, 0], paume: [0, 0, -1], epaisseur: -0.016, main: 'detendue', coude: [1, -0.2, -0.6] },
+      r: membre({ de: 'lowerarm_l', vers: 'hand_l', part: 0.94, coude: [-1, -0.2, -0.6] }),
     },
   },
   pensif: {
@@ -99,8 +102,9 @@ export const POSES = {
     Head: [6, 0, 4],
     ...sym({ upperarm_l: [-40, 0, -68], lowerarm_l: [0, -100, 0] }),
     vise: {
-      l: { sur: 'coudeD', ecart: [0.03, -0.03, 0.02], doigts: [-0.95, 0.05, -0.1], paume: [0, 0.9, -0.35], coude: [0.7, -1, 0.1] },
-      r: { sur: 'menton', axes: 'Head', ecart: [0, -0.03, 0.012], bout: 1.25, epaisseur: 0.02, doigts: [0.45, 0.75, -0.15], paume: [0.1, 0.35, -1], coude: [-0.35, -1, 0.35] },
+      // Un bras en travers du ventre ; le coude de l'autre s'appuie sur la main.
+      l: { sur: 'poitrineD', ecart: [-0.06, -0.122, 0.012], doigts: [-0.95, 0.05, -0.2], paume: [0.15, 0, -1], coude: [0.7, -1, 0.1], main: 'detendue' },
+      r: { sur: 'menton', axes: 'Head', ecart: [0, -0.03, 0.012], bout: 1.25, epaisseur: 0.02, doigts: [0.45, 0.75, -0.15], paume: [0.1, 0.35, -1], coude: [0.1, -1, 0.5] },
     },
   },
   telephone: {
@@ -168,8 +172,8 @@ export const POSES = {
     ...sym({ thigh_l: [-80, 7, 2], calf_l: [82, 0, 0], foot_l: [2, 0, 0], upperarm_l: [-26, 0, -66], lowerarm_l: [0, -58, 0] }),
     mains: 'ouverte',
     vise: {
-      l: { sur: 'cuisseG', axes: 'root', ecart: [-0.01, 0.018, 0.02], doigts: [-0.3, -0.1, 0.95], paume: [0, -1, -0.05], coude: [0.9, -0.3, -0.5] },
-      r: { sur: 'cuisseD', axes: 'root', ecart: [0.01, 0.018, 0.02], doigts: [0.3, -0.1, 0.95], paume: [0, -1, -0.05], coude: [-0.9, -0.3, -0.5] },
+      l: toucher({ sur: 'cuisseG', axes: 'root', doigts: [-0.3, -0.1, 0.95], coude: [0.9, -0.3, -0.5] }),
+      r: toucher({ sur: 'cuisseD', axes: 'root', doigts: [0.3, -0.1, 0.95], coude: [-0.9, -0.3, -0.5] }),
     },
   },
   attable: {
@@ -195,8 +199,8 @@ export const POSES = {
     Head: [-10],
     ...sym({ thigh_l: [-80, 52, 0], calf_l: [122, 0, 0], foot_l: [16, 0, -30], upperarm_l: [-26, 0, -62], lowerarm_l: [0, -52, 0] }),
     vise: {
-      l: { sur: 'genouG', axes: 'root', ecart: [-0.02, 0.02, -0.03], doigts: [0.35, -0.35, 0.8], paume: [0, -1, -0.1], coude: [1, 0, -0.4] },
-      r: { sur: 'genouD', axes: 'root', ecart: [0.02, 0.02, -0.03], doigts: [-0.35, -0.35, 0.8], paume: [0, -1, -0.1], coude: [-1, 0, -0.4] },
+      l: toucher({ sur: 'genouG', axes: 'root', doigts: [0.35, -0.35, 0.8], coude: [1, 0, -0.4] }),
+      r: toucher({ sur: 'genouD', axes: 'root', doigts: [-0.35, -0.35, 0.8], coude: [-1, 0, -0.4] }),
     },
   },
   genouxContreSoi: {
@@ -210,8 +214,8 @@ export const POSES = {
     Head: [0],
     ...sym({ thigh_l: [-104, 4, 2], calf_l: [106, 0, 0], foot_l: [4], clavicle_l: [0, -10, 0], upperarm_l: [-58, 0, -62, 10], lowerarm_l: [0, -52, 0] }),
     vise: {
-      l: { sur: 'genouD', axes: 'root', ecart: [0.02, -0.1, 0.05], doigts: [-0.95, -0.1, 0.1], paume: [0, 0, -1], coude: [1, -0.3, 0.2] },
-      r: { sur: 'genouG', axes: 'root', ecart: [-0.02, -0.075, 0.085], doigts: [0.95, -0.1, 0.1], paume: [0, 0, -1], coude: [-1, -0.3, 0.2] },
+      l: toucher({ sur: 'genouD', axes: 'root', doigts: [-0.95, -0.1, 0.1], coude: [1, -0.3, 0.2] }),
+      r: toucher({ sur: 'genouG', axes: 'root', doigts: [0.95, -0.1, 0.1], coude: [-1, -0.3, 0.2] }),
     },
   },
   aGenoux: {
@@ -219,6 +223,33 @@ export const POSES = {
     bassin: [0, 0.5, 0],
     ...DOS_DROIT,
     ...sym({ thigh_l: [-6, 0, 5], calf_l: [98, 0, 0], foot_l: [44], ball_l: [-10], upperarm_l: [-10, 0, -70], lowerarm_l: [0, -34, 0], hand_l: [0, 0, -6] }),
+  },
+  surSesTalons: {
+    titre: 'À genoux, assis sur les talons',
+    bassin: [0, 0.2, 0],
+    pelvis: [6],
+    ...DOS_DROIT,
+    ...sym({ thigh_l: [-64, 12, 5], calf_l: [150, 0, 0], foot_l: [62, 0, 0], ball_l: [-4], upperarm_l: [-18, 0, -68], lowerarm_l: [0, -40, 0], hand_l: [0, 0, -4] }),
+  },
+  pencheSurSesTalons: {
+    titre: 'Assis sur les talons, le buste penché en avant',
+    bassin: [0, 0.2, 0],
+    pelvis: [26],
+    spine_01: [10],
+    spine_02: [8],
+    spine_03: [5],
+    neck_01: [-8],
+    Head: [-16],
+    ...sym({
+      thigh_l: [-84, 12, 5],
+      calf_l: [150, 0, 0],
+      foot_l: [62, 0, 0],
+      ball_l: [-4],
+      clavicle_l: [0, -6, 0],
+      upperarm_l: [-60, 0, -62],
+      lowerarm_l: [0, -40, 0],
+      hand_l: [0, 0, -4],
+    }),
   },
   allonge: {
     titre: 'Allongé sur le dos',
@@ -275,7 +306,12 @@ export const POSES = {
     pelvis: [90],
     neck_01: [10],
     Head: [6],
-    ...sym({ thigh_l: [2, 8, 6], calf_l: [8], foot_l: [50], clavicle_l: [0, 0, 16], upperarm_l: [-14, 0, 12], lowerarm_l: [0, 0, 105], hand_l: [0, 0, 10] }),
+    ...sym({ thigh_l: [2, 8, 6], calf_l: [8], foot_l: [50], clavicle_l: [0, 0, 16], upperarm_l: [-14, 0, 12], lowerarm_l: [0, -80, 0] }),
+    // Les paumes dans l'herbe, de chaque côté du crâne.
+    vise: {
+      l: plat({ sur: 'front', axes: 'root', ecart: [0.2, 0, 0.05], doigts: [-0.25, 0, 1], coude: [1, 0, -0.3] }),
+      r: plat({ sur: 'front', axes: 'root', ecart: [-0.2, 0, 0.05], doigts: [0.25, 0, 1], coude: [-1, 0, -0.3] }),
+    },
   },
   dormirCote: {
     titre: 'Endormi sur le côté',

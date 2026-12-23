@@ -1,5 +1,6 @@
 /** Chapitre 3, p. 11 et 12. Burton s'éveille dans l'herbe, au bord d'un fleuve, parmi une multitude de corps endormis. */
 import * as THREE from 'three';
+import { plat } from '../../personnages/prises.js';
 import { COLLINES, COUCHE, FLEUVE, plaine, semerGens } from '../plaine.js';
 
 /** Burton couché, les paumes dans l'herbe. */
@@ -9,7 +10,7 @@ async function burton(p, o) {
     ['l', 1],
     ['r', -1],
   ])
-    a.saisir(c, { point: new THREE.Vector3(0.06, 0.012, -0.5 * s), doigts: [0.25 * s, 0, 1], paume: [0, -1, 0], coude: [s, 0.1, -0.4] });
+    a.saisir(c, plat({ point: new THREE.Vector3(0.06, 0.012, -0.5 * s), coude: [s, 0.1, -0.4] }));
   return a;
 }
 const pale = async (p) => p.acteur('dormeuse-pale', { geste: 'allonge', rot: COUCHE, pos: [0.05, 0, 1.35], expression: 'sommeil' });

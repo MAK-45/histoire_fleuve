@@ -118,6 +118,7 @@ export class Plateau {
     const cle = `${this.style.id}|${JSON.stringify([adn, habit])}`;
     this.emprunts.push([loges, cle]);
     const a = (await loges.prendre(cle, () => creerPersonnage(adn, { tenue: habit, style: this.style.id }))).doubler();
+    a.qui = typeof qui === 'string' ? qui : null;
     a.jouer(geste, { fondu: 0, debut });
     a.objet.position.set(...pos);
     a.objet.rotation.y = rot;

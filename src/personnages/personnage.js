@@ -32,6 +32,12 @@ const hasard = (i) => {
   return x - Math.floor(x);
 };
 
+/** Vrai si la main c, en suivant cette cible, tient ou touche l'autre bras du même corps. */
+const surAutreBras = (c, { qui, membre, sur }) => {
+  const [os, lieu] = c === 'l' ? ['_r', 'D'] : ['_l', 'G'];
+  return !qui && !!(membre ? /arm_|hand_/.test(membre.vers) && membre.vers.endsWith(os) : sur && /^(bras|coude|avantBras|poignet|main)[GD]$/.test(sur) && sur.endsWith(lieu));
+};
+
 export class Personnage {
   constructor(paquet, adn, { style = 'peinture', neutre = null } = {}) {
     this.paquet = paquet;
@@ -508,11 +514,11 @@ export class Personnage {
   }
 
   /**
-   * Garde une main (l, r) sur un objet, un point ou un corps. La cible vient de prises.js : barre, bord, plat, toucher, membre, porter.
-   * Ex. saisir('r', barre({ objet: volant, p: [0.18, 0, 0], axe: [0, 1, 0], rayon: 0.014 })).
+   * Garde une main (l, r), ou les deux (lr), sur un objet, un point ou un corps. La cible vient de prises.js : barre, bord, plat, toucher, membre, porter…
+   * Ex. saisir('r', barre({ objet: volant, p: [0.18, 0, 0], axe: [0, 1, 0], rayon: 0.014 })) ; saisir('lr', entre({ objet: carton, largeur: 0.4 })).
    */
   saisir(cote, cible) {
-    this.prises[cote] = cible;
+    for (const c of cote) this.prises[c] = cible;
   }
 
   /** Donne une forme à une main sans toucher au bras : 'poing', 'ouverte', 'pointe'…, ou { barre: rayon }. null : celle du geste. */
@@ -539,14 +545,22 @@ export class Personnage {
       if (vise && force > 0.01) for (const [c, v] of Object.entries(vise)) poses.push([c, v, force]);
     }
     if (!this.parts) this.enCours = (this.enCours || []).filter((g) => g === this.geste || g.action.getEffectiveWeight() > 0.01);
-    const prises = Object.entries(this.prises);
+    const prises = Object.entries(this.prises).map(([c, v]) => [c, v, 1]);
     if (poses.length || prises.length) {
       this.sq.racine.updateWorldMatrix(true, true);
-      for (const [c, v, force] of poses) if (!this.prises[c]) poserMain(this, c, v, force);
-      for (const [c, v] of prises) {
-        if (c.startsWith('pied_')) poserPied(this, c.slice(-1), v);
-        else poserMain(this, c, v);
-      }
+      for (const [c, v] of prises) if (c.startsWith('pied_')) poserPied(this, c.slice(-1), v);
+      // Une main qui tient l'autre bras se pose en second, quand il est à sa place.
+      const mains = [...poses.filter(([c]) => !this.prises[c]), ...prises.filter(([c]) => !c.startsWith('pied_'))];
+      mains.sort((a, b) => surAutreBras(...a) - surAutreBras(...b));
+      mains.forEach(([c, v, force], i) =>
+        poserMain(
+          this,
+          c,
+          v,
+          force,
+          mains.some(([d], j) => j < i && d !== c),
+        ),
+      );
     }
     for (const c of ['l', 'r']) if (this.mains[c]) appliquerMain(this, c, this.mains[c]);
   }

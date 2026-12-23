@@ -1,12 +1,22 @@
 /** La pirogue verte et ses deux passagers, dans la chambre des dormeurs (p. 10). */
 import * as THREE from 'three';
+import { coque, LONGUEUR } from '../assets/embarcation/canoe/gabarit.js';
+import { bord } from '../personnages/prises.js';
 
 /** Le couloir où elle descend : entre la colonne qui tombe et la rangée voisine. La proue vers +X, le flanc vers l'homme. */
 export const COULOIR = [0.75, 0, 1.2];
 
+/** La pirogue est la coque du canoë, un peu plus grande ; une baguette ronde borde le haut. */
+const [ECHELLE, BAGUETTE] = [1.12, 0.0224];
+/** Le dessus du plat-bord, du côté où ils se penchent, à la distance z du milieu de la coque. */
+const platBord = (z) => {
+  const p = coque((2 * z) / (LONGUEUR * ECHELLE), 1, 0.006).multiplyScalar(ECHELLE);
+  return [p.x, p.y + BAGUETTE, z];
+};
+
 /**
  * Pose la pirogue et ses passagers. place(t) : position de la coque ; tangage : amplitude du balancement.
- * penche : angle dont ils se penchent vers lui, en radians.
+ * penche : de combien ils se penchent vers lui, de 0 (le dos droit) à 0.5.
  * regard(t) : point du monde que les deux passagers fixent ; expressions : une par passager. Renvoie { nef, un, deux }.
  */
 export async function pirogue(
@@ -25,16 +35,17 @@ export async function pirogue(
   nef.position.set(...place(0));
   nef.rotation.set(0, rot, 0);
   if (!passagers) return { nef };
+  // Assis sur leurs talons, au fond de la coque ; les deux mains tiennent le bord du côté où ils se penchent.
+  const bas = Math.min(1, penche / 0.5);
   const asseoir = async (qui, z, tour, expression) => {
-    const a = await p.acteur(qui, { geste: 'aGenoux', dans: nef, pos: [-0.04, 0.05 + penche * 0.3, z], rot: tour, expression });
-    a.objet.rotation.order = 'YXZ';
-    a.objet.rotation.x = penche;
-    a.saisir('l', { objet: nef, p: [0.55, 0.43, z - 0.16], doigts: [0.95, -0.3, -0.1], paume: [-0.3, -0.95, 0], coude: [0.8, -0.1, -0.6] });
-    a.saisir('r', { objet: nef, p: [0.53, 0.43, z + 0.36], doigts: [0.95, -0.3, 0.1], paume: [-0.3, -0.95, 0], coude: [-0.8, -0.1, -0.6] });
+    const a = await p.acteur(qui, { geste: 'surSesTalons', dans: nef, pos: [-0.12, 0.05, z], rot: tour, expression });
+    a.melanger({ surSesTalons: 1 - bas, pencheSurSesTalons: bas });
+    a.saisir('l', bord({ objet: nef, p: platBord(z - 0.12), epaisseur: 2 * BAGUETTE + 0.01 }));
+    a.saisir('r', bord({ objet: nef, p: platBord(z + 0.36), epaisseur: 2 * BAGUETTE + 0.01 }));
     return a;
   };
-  const un = await asseoir('passager-1', 0.62, 0.85, expressions[0]);
-  const deux = await asseoir('passager-2', -0.2, 0.95, expressions[1]);
+  const un = await asseoir('passager-1', 0.6, 1.05, expressions[0]);
+  const deux = await asseoir('passager-2', -0.24, 1.15, expressions[1]);
   if (regard)
     p.action((t) => {
       un.regarder(regard(t), { tete: 0.85 });

@@ -1,7 +1,8 @@
 /** Chapitre 3, p. 15. Il a soif, il rit de lui-même, il reste sous son arbre ; puis vient quelqu'un qui n'est pas un homme. */
 import * as THREE from 'three';
 import { ADOSSE, BAVARDS, versForet, versPlaine } from '../foret.js';
-import { attacher, GENS, semerGens, serrer } from '../plaine.js';
+import { effleurer, toucher } from '../../personnages/prises.js';
+import { attacher, GENS, semerGens } from '../plaine.js';
 import { groupe } from './ch03-s04.js';
 
 /**
@@ -33,7 +34,7 @@ export default {
         const semer = await versPlaine(p, { pin: { pos: [-2.3, 0, 0.6] }, vers: [0, 1, -1], rayon: 2.4 });
         const a = await p.acteur('triestin', { geste: 'debout', pos: [0.5, 0, -1.2], rot: Math.PI - 0.5, expression: 'fatigue' });
         attacher(p, a, { fin: false });
-        a.saisir('r', { sur: 'menton', axes: 'Head', ecart: [-0.03, -0.09, 0.0], doigts: [0.6, 0.6, 0.1], paume: [0.3, 0.1, -1], coude: [-0.9, -0.8, 0.2] });
+        a.saisir('r', toucher({ sur: 'gorge', coude: [-0.9, -0.8, 0.2] }));
         a.regarder([-4, 0.6, -30], { tete: 0.5 });
         p.cadrer({ de: [3.1, 1.6, 0.1], vers: [-0.4, 1.2, -3.4], focale: 31, derive: [0.3, 0.05, 0], periode: 20 });
         await semer();
@@ -48,11 +49,10 @@ export default {
       async tourner(p) {
         versForet(p, { inconnu: false, pin: { pos: [1.6, 0, 1.2] }, vers: [0, 1.6, -2], rayon: 0.6, bois: { graine: 'moustache', bambous: 2 } });
         const a = await p.acteur('triestin', { geste: 'debout', pos: [0, 0, -2], rot: Math.PI, expression: 'sourire' });
-        const o = { sur: 'bouche', axes: 'Head', ecart: [0.005, -0.012, 0.014], bout: 1.0, epaisseur: 0.012, doigts: [0.9, 0.42, 0], paume: [0.05, 0, -1], coude: [-0.7, -1, 0.2] };
-        a.saisir('r', o);
-        serrer(p, a, 'r', { force: 1.1, sauf: ['index'] });
+        const ecart = [0, 0.014, 0];
+        a.saisir('r', effleurer({ sur: 'bouche', axes: 'Head', ecart, doigts: [0.9, 0.42, 0], paume: [0.05, 0, -1], coude: [-0.7, -1, 0.2] }));
         p.action((t) => {
-          o.ecart[0] = 0.016 * Math.sin(t * 2.2);
+          ecart[0] = 0.016 * Math.sin(t * 2.2);
           const v = 0.5 - 0.5 * Math.cos(t * 0.8);
           a.exprimer({ 'bouche.sourire': 0.65 * (1 - v), 'sourcilG.haut': 0.25 + 0.6 * v, 'sourcilD.haut': 0.6 * v, 'oeilG.grand': 0.6 * v, 'oeilD.grand': 0.6 * v });
         });

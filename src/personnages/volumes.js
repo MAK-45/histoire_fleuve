@@ -21,6 +21,18 @@ const CAPSULES = [
   ['Head', 'Head', 0.066, 0.08, [0, 0.005, 0.03], [0, 0.068, 0.028]],
 ];
 
+/** Les bras, à part : un bras contourne l'autre, mais pas lui-même. */
+const BRAS = {
+  l: [
+    ['upperarm_l', 'lowerarm_l', 0.046, 0.041],
+    ['lowerarm_l', 'hand_l', 0.041, 0.027],
+  ],
+  r: [
+    ['upperarm_r', 'lowerarm_r', 0.046, 0.041],
+    ['lowerarm_r', 'hand_r', 0.041, 0.027],
+  ],
+};
+
 /** Lit le tronc d'un personnage dans son corps au repos. portees : ses vêtements ajustés, s'il en a. */
 export function lireTronc(perso, portees = []) {
   const { corps } = perso.paquet;
@@ -127,10 +139,14 @@ function lieu(perso, nom, ecart, k) {
 /**
  * Volumes d'un ou plusieurs corps, vus depuis un repère : prépare une fonction (x, y, z, rayon) → profondeur la plus forte.
  * On rappelle `placer(depuis)` quand les corps ont bougé ; rien n'est alloué ensuite.
+ * bras : pour chaque corps, ceux de ses bras qui comptent aussi ('l', 'r', 'lr').
  */
 export class Encombrement {
-  constructor(corps) {
-    this.corps = corps.map((perso) => ({ perso, tronc: perso.tronc, m: new Float64Array(24), capsules: new Float64Array(CAPSULES.length * 8) }));
+  constructor(corps, bras = []) {
+    this.corps = corps.map((perso, i) => {
+      const formes = [...CAPSULES, ...[...(bras[i] ?? '')].flatMap((c) => BRAS[c])];
+      return { perso, tronc: perso.tronc, m: new Float64Array(24), formes, capsules: new Float64Array(formes.length * 8) };
+    });
   }
 
   placer(depuis) {
@@ -140,7 +156,7 @@ export class Encombrement {
       versRepos(c.perso, 'pelvis', depuis, c.m, 12);
       const k = c.perso.sq.echelle * tailleMonde(c.perso);
       const r = k / _e.setFromMatrixColumn(depuis, 0).length();
-      CAPSULES.forEach(([a, b, ra, rb, da, db], i) => {
+      c.formes.forEach(([a, b, ra, rb, da, db], i) => {
         lieu(c.perso, a, da, k)
           .applyMatrix4(inverse)
           .toArray(c.capsules, i * 8);

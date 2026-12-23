@@ -117,8 +117,7 @@ export function lireBras(perso, c) {
   }
   const tension = tensionPoignet(r.flexion, r.deviation);
   const maux = [];
-  const nom = c === 'l' ? 'gauche' : 'droit';
-  const mal = (ou, quoi, valeur, max) => maux.push({ ou: `${ou} ${nom}`, quoi, valeur: Math.round(valeur), max });
+  const mal = (ou, quoi, valeur, max) => maux.push({ ou: `${ou} ${c === 'l' ? 'gauche' : ou === 'épaule' ? 'droite' : 'droit'}`, quoi, valeur: Math.round(valeur), max });
   if (tension > 1.05) {
     const enFlexion =
       Math.abs(r.flexion) / LIMITES.poignet[r.flexion > 0 ? 'flexion' : 'extension'] >= Math.abs(r.deviation) / LIMITES.poignet[r.deviation > 0 ? 'pouce' : 'auriculaire'];

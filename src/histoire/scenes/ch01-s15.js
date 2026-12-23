@@ -1,4 +1,5 @@
 /** Chapitre 1, p. 10. Une pirogue verte descend entre les colonnes ; deux hommes s'y penchent pour le regarder. */
+import * as THREE from 'three';
 import { lisse } from '../../moteur/geo.js';
 import { BRUME, chambre, dresserTiges, eclairerVide } from '../chambre.js';
 import { COULOIR, pirogue } from '../pirogue.js';
@@ -79,9 +80,9 @@ export default {
       async tourner(p) {
         eclairerVide(p, { depuis: [1.6, 0.6, -3], vers: [X + 0.4, 2.9, Z], rayon: 1.6, penombre: 0.6 });
         p.fond(BRUME, [BRUME, 5, 22]);
-        const { deux: second } = await pirogue(p, { place: () => [X, 2.4, Z], penche: 0.5, regard: () => [1.6, 1.7, -1.3] });
+        const { deux: second } = await pirogue(p, { place: () => [X, 2.68, Z], penche: 0.5, regard: () => [1.6, 1.7, -1.3] });
         second.objet.visible = false;
-        p.cadrer({ de: [1.7, 1.55, -1.7], vers: [1.3, 3.2, 1], focale: 46, derive: [0.06, 0.06, 0] });
+        p.cadrer({ de: [1.7, 1.75, -1.7], vers: [1.34, 3.42, 1], focale: 58, derive: [0.06, 0.06, 0] });
         await chambre(p, {
           portee: 18,
           paliers: [5, 9, 13],
@@ -103,7 +104,7 @@ export default {
       async tourner(p) {
         eclairerVide(p, { depuis: [2, 1.6, -3], vers: [X + 0.4, 3, Z], rayon: 1.2, penombre: 0.55 });
         p.fond(BRUME, [BRUME, 5, 20]);
-        await pirogue(p, { place: () => [X, 2.2, Z], regard: () => [1.3, 1.9, -1.2] });
+        await pirogue(p, { place: () => [X, 2.52, Z], regard: () => [1.3, 1.9, -1.2] });
         p.cadrer({ de: [1.35, 2.75, -1.75], vers: [1.12, 3.16, 1], focale: 52, derive: [0.08, 0.02, 0] });
         await chambre(p, {
           portee: 16,
@@ -179,7 +180,11 @@ export default {
       async tourner(p) {
         eclairerVide(p, { depuis: [3, 2, -2.4], vers: [X + 0.6, 1.2, Z], rayon: 1, penombre: 0.55 });
         p.fond(BRUME, [BRUME, 4, 18]);
-        const { un } = await pirogue(p, { place: () => [X, 0.4, Z], penche: 0.12, regard: () => [1.7, 1.1, -1] });
+        const { un } = await pirogue(p, { place: () => [X, 0.72, Z], penche: 0.12, regard: () => [1.7, 1.1, -1] });
+        // Une main reste au bord ; l'autre, ouverte vers le ciel, accompagne ce qu'il dit.
+        const main = new THREE.Vector3();
+        un.saisir('r', { point: main, doigts: [0.25, 0.35, 1], paume: [0.35, 1, -0.2], coude: [-0.6, -1, -0.2], main: 'ouverte' });
+        p.action((t) => main.set(1.62, 1.44 + 0.025 * Math.sin(t * 2.1), 0.86 + 0.02 * Math.sin(t * 1.3)));
         // Des voyelles, coupées net : la bouche s'ouvre, tient, se ferme d'un coup.
         const syllabes = ['surprise', 'neutre', 'rire', 'neutre', 'surprise', 'surprise', 'neutre', 'sourire'];
         p.action((t) => un.exprimer(syllabes[Math.floor(t * 4.2) % 8], 0.55));

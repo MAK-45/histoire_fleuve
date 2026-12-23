@@ -1,6 +1,7 @@
 /** Chapitre 3, p. 13. La terreur gagne Burton : il redoute la face de Dieu, et se rappelle la vision où il l'avait défié. */
 import * as THREE from 'three';
-import { attacher, COLLINES, FLEUVE, plaine, semerGens } from '../plaine.js';
+import { entre, tendre } from '../../personnages/prises.js';
+import { attacher, COLLINES, FLEUVE, palper, plaine, semerGens } from '../plaine.js';
 import { TERREUR } from './ch03-s05.js';
 
 const OR = { lumiere: '#fff0c0', ombre: '#8a6f9c', penombre: 0.5 };
@@ -24,15 +25,12 @@ export default {
       async tourner(p) {
         plaine(p, { vues: [[COLLINES, 2.2]], vers: [0, 1, 0], rayon: 1.8 });
         const a = await p.acteur('triestin', { geste: 'aGenoux', rot: Math.PI + 0.2, expression: 'peur' });
-        const [g, d] = [new THREE.Vector3(), new THREE.Vector3()];
+        const jointes = new THREE.Vector3();
         p.action((t) => {
-          const u = 0.012 * Math.sin(t * 7);
-          g.set(-0.05, 0.98 + u, -0.33);
-          d.set(-0.02, 0.98 + u, -0.33);
+          jointes.set(-0.05, 0.98 + 0.012 * Math.sin(t * 7), -0.33);
           a.objet.rotation.z = 0.02 * Math.sin(t * 1.3);
         });
-        a.saisir('l', { point: g, doigts: [0.15, 0.95, -0.2], paume: [1, 0, 0], coude: [-0.8, -0.7, 0] });
-        a.saisir('r', { point: d, doigts: [-0.15, 0.95, -0.2], paume: [-1, 0, 0], coude: [0.8, -0.7, 0] });
+        a.saisir('lr', entre({ point: jointes, doigts: [0, 0.95, 0.3] }));
         attacher(p, a, { vers: [-1, 0, 0.5] });
         a.regarder([0.4, 2.4, -4], { tete: 0.7 });
         p.cadrer({ de: [0.7, 1, -3.1], vers: [0, 0.82, 0], focale: 38, derive: [0.15, 0.05, 0] });
@@ -51,7 +49,7 @@ export default {
         gloire(p, [-4, 24, -51], 15, { interieur: 7, exterieur: 30, nombre: 170, largeur: 0.8 });
         gloire(p, [-4, 24, -50.6], 5, { interieur: -4, exterieur: 11, nombre: 240, largeur: 1.5, couleurs: ['#ffffff', '#fffdf0'] });
         const a = await p.acteur('triestin', { geste: 'debout', pos: [0.9, 0, 0], rot: Math.PI + 0.1, expression: 'peur' });
-        a.saisir('r', { point: new THREE.Vector3(1, 1.72, -0.3), doigts: [-0.8, 0.5, 0], paume: [0, 0, -1], coude: [1, 0, 0] });
+        a.saisir('r', tendre({ sur: 'front', axes: 'Head', ecart: [-0.02, 0.02, 0.13], doigts: [0.8, 0.5, 0.2], paume: [0, -0.4, 1], coude: [-1, -0.3, 0.2] }));
         attacher(p, a);
         a.regarder([-1, 5, -12], { tete: 0.6 });
         p.cadrer({ de: [1.8, 0.7, 4.3], vers: [-0.6, 3.3, -8], focale: 24, derive: [0.25, 0.05, 0] });
@@ -66,16 +64,7 @@ export default {
       async tourner(p) {
         plaine(p, { vues: [[COLLINES, 1.8]], vers: [0, 1.5, 0], rayon: 0.9, soleil: [-0.8, 2.4, -5] });
         const a = await p.acteur('triestin', { geste: 'debout', rot: Math.PI, expression: 'douleur', etat: { 'marques.sueur': 0.4 } });
-        const JOUE = (s) => ({
-          sur: s > 0 ? 'joueG' : 'joueD',
-          axes: 'Head',
-          ecart: [0.014 * s, 0.03, -0.02],
-          doigts: [-0.1 * s, 0.95, -0.2],
-          paume: [-s, 0, -0.1],
-          coude: [0.8 * s, -1, 0.35],
-        });
-        a.saisir('l', JOUE(1));
-        a.saisir('r', JOUE(-1));
+        palper(a, { l: 'joue', r: 'joue' });
         p.action((t) => a.regarder([0.5 * Math.sin(t * 0.8), 0.9, -4], { tete: 0.7 }));
         p.cadrer({ de: [0.25, 1.52, -2], vers: [0, 1.5, 0], focale: 52, derive: [0.06, 0.03, 0] });
         await semerGens(p, { zone: [-20, 20, 3.4, 40], pas: 2.6, poses: TERREUR, cylindres: true });
@@ -124,7 +113,7 @@ export default {
       async tourner(p) {
         vision(p, { vues: [[COLLINES, 2.2]], vers: [0, 1.1, 0], rayon: 2, soleil: [-1.5, 5, -4] });
         const a = await p.acteur('triestin', { geste: 'defier', rot: Math.PI + 0.35, expression: 'determination' });
-        a.saisir('r', { point: new THREE.Vector3(0.42, 1.86, -0.22), doigts: [-0.1, 1, -0.1], paume: [-0.6, 0, -1], coude: [1, -0.2, 0.2] });
+        a.saisir('r', tendre({ point: new THREE.Vector3(0.42, 1.86, -0.22), main: 'poing', doigts: [0.1, 1, 0.1], paume: [0.6, 0, 1], coude: [-1, -0.2, 0.2] }));
         a.regarder([-1.6, 7, -5], { tete: 0.8 });
         p.cadrer({ de: [0.75, 0.75, -3.5], vers: [0.05, 1.2, 0], focale: 40, derive: [0.2, 0.06, 0] });
       },

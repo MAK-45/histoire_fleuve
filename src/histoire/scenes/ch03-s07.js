@@ -1,5 +1,6 @@
 /** Chapitre 3, p. 13. Burton court droit devant lui, en hurlant, le cylindre dans les jambes. */
 import * as THREE from 'three';
+import { tendre } from '../../personnages/prises.js';
 import { attacher, GENS, plaine, semerGens } from '../plaine.js';
 import { TERREUR } from './ch03-s05.js';
 
@@ -43,11 +44,11 @@ async function course(p, { pres = [], bras = true, ballant = true, foule = {}, .
     const [g, d] = [new THREE.Vector3(), new THREE.Vector3()];
     p.action((t) => {
       const u = t * 7;
-      g.set(0.42 + 0.1 * Math.sin(u * 0.7), 1.5 + 0.3 * Math.sin(u), 0.24 + 0.28 * Math.cos(u));
-      d.set(-0.42 - 0.1 * Math.sin(u * 0.6), 1.5 + 0.3 * Math.sin(u + 2.4), 0.24 + 0.28 * Math.cos(u + 2.4));
+      g.set(0.44 + 0.08 * Math.sin(u * 0.7), 1.54 + 0.26 * Math.sin(u), 0.4 + 0.16 * Math.cos(u));
+      d.set(-0.44 - 0.08 * Math.sin(u * 0.6), 1.54 + 0.26 * Math.sin(u + 2.4), 0.4 + 0.16 * Math.cos(u + 2.4));
     });
-    a.saisir('l', { point: g, doigts: [0.3, 0.8, 0.5], paume: [0, -0.3, 1], coude: [1, -0.4, -0.3] });
-    a.saisir('r', { point: d, doigts: [-0.3, 0.8, 0.5], paume: [0, -0.3, 1], coude: [-1, -0.4, -0.3] });
+    a.saisir('l', tendre({ point: g, main: 'ouverte', coude: [0.8, -0.9, -0.1] }));
+    a.saisir('r', tendre({ point: d, main: 'ouverte', coude: [-0.8, -0.9, -0.1] }));
   }
   attacher(p, a, ballant ? { ballant: (t) => 0.5 * Math.sin(t * 9) + 0.2 * Math.sin(t * 5.3) } : {});
   for (const [qui, geste, angle, ecart, rot, expression] of pres) {
