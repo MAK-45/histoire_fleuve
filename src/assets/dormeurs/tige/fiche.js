@@ -11,4 +11,5 @@ export default {
     couleur: { defaut: '#d21f22', role: 'Couleur du métal' },
     fine: { defaut: false, role: 'Touches serrées, pour un gros plan sur une main qui la tient' },
   },
+  prises: { tige: { par: 'barre', p: [0, 1, 0], rayon: 0.019, pour: 'changer p pour la hauteur de la main' } },
 };

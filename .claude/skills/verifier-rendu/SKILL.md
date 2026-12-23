@@ -15,6 +15,7 @@ Photographier, puis **ouvrir l'image** et la regarder en entier. Une capture san
 npm run capture -- --scene <id>                       # tous les plans
 npm run capture -- --scene <id> --plan <p> --t 0,1,2,3   # un mouvement
 npm run rouleau -- <id>                                # la lecture au téléphone, texte compris
+npm run mains -- <id> --images                         # les bras, les mains, les objets tenus, de tout près
 npm run capture -- --asset <id> --angles 4
 npm run capture -- --perso <id ou graine> --cadre visage
 npm run capture -- --scene <id> --scintille           # aussi avec --asset : en rouge, ce qui clignote
@@ -30,7 +31,7 @@ La capture utilise un rendu logiciel : elle est plus lente et un peu moins fine 
 
 **Les contacts.** Pieds au sol, bassin sur le siège, doigts autour de l'objet et non dedans, objets posés et non flottants, cheveux et vêtements qui ne traversent rien.
 
-**Les corps.** Regard qui vise bien sa cible, coudes et poignets possibles, proportions justes entre les personnes et avec les meubles.
+**Les corps.** Regard qui vise bien sa cible, coudes et poignets possibles, proportions justes entre les personnes et avec les meubles. `npm run mains -- <id>` le mesure en quelques secondes ; un défaut se corrige avec `/tenir-et-toucher`.
 
 **La lumière.** Le visage reste lisible du côté sombre. Pas de trait de lumière qui passe sous un mur. Même source d'un plan à l'autre.
 

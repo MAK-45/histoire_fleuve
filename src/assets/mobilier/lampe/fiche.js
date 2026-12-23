@@ -11,4 +11,8 @@ export default {
     laiton: { defaut: '#c8913b', role: 'Couleur du métal' },
     allumee: { defaut: true, role: 'Flamme et halo présents' },
   },
+  prises: {
+    corps: { par: 'barre', p: [0, 0.14, 0], rayon: 0.068, pouce: 1, pour: 'une main autour du réservoir' },
+    dessous: { par: 'porter', p: [0, 0, 0], rayon: 0.07, pour: 'le pied sur la paume' },
+  },
 };

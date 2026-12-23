@@ -31,6 +31,7 @@ Deux fichiers dans `src/assets/<categorie>/<id>/`. Partir de [exemple-asset.md](
 - `dimensions` : largeur, hauteur, profondeur vraies, en mètres ; un test les mesure sur l'objet.
 - `vue` : l'angle de la vignette. `fond: ['#6d8290', '#33434f']` : fond sombre pour un effet ou un objet clair. `exemple: { … }` : d'autres paramètres pour la vignette.
 - `params` : ce qu'une scène peut demander, avec sa valeur par défaut et son rôle.
+- `prises` : pour ce qui se tient, par où et comment (`barre`, `boule`, `bord`, `entre`…), avec le rayon vrai. La scène n'aura qu'à écrire `prendre(o, 'anse')` ; un test vérifie que la main tombe sur l'objet. Voir `/tenir-et-toucher`.
 
 **`peinture.js`**, le modelage. Autres modèles, dans `src/assets/` : `mobilier/table` (objet simple), `embarcation/canoe` (coque), `cuisine/tasse` (petit objet), `architecture/fenetre` (pièces mobiles), `meteo/pluie` (effet).
 

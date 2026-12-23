@@ -44,6 +44,8 @@ Le dépôt est public. Les pages reçues, le texte du livre et les images qui le
 | `npm run controle`                               | Ouvre la page construite dans un navigateur, sur ordinateur et téléphone, et cherche les erreurs |
 | `npm run asset -- barque`                        | Cherche un asset déjà modelé                                                                     |
 | `npm run casting -- --genre f --ages 30-40 roux` | Cherche des personnages proches d'une description                                                |
+| `npm run geste -- verre table`                   | Rend le code d'un geste déjà réglé : tenir, donner, toucher, s'appuyer                           |
+| `npm run mains -- ch01-s03`                      | Mesure les bras, les mains et les objets tenus d'une scène, et dit comment les corriger          |
 | `npm run capture -- --scene ch01-s03`            | Photographie tous les plans d'une scène dans `captures/`                                         |
 | `npm run rouleau -- ch01-s03`                    | Photographie la scène comme on la lit au téléphone, texte compris                                |
 | `npm run affiches -- ch01-s03`                   | Fabrique les images fixes de la lecture au téléphone, montrées le temps que chacune s'anime      |

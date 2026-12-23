@@ -45,10 +45,14 @@ export const tige = (a, b, rayon, couleur) => (k) => {
 /** Une boîte posée sur son origine. */
 export const boite = (l, h, e, couleur) => (k) => k.bloc(l, h, e, [0, h / 2, 0], couleur, { ...FIN, largeur: Math.min(0.045, h), longueur: 0.2 });
 
-/** Un plan d'essai. jouer(p) met en scène ; le cadre par défaut regarde le buste de trois quarts, côté main droite. */
-export const essai = (id, nom, alt, jouer, { format = 1, ...cadre } = {}) => ({
+/**
+ * Un plan d'essai. mots : ce qui le fait trouver par « npm run geste -- <mots> », du plus au moins caractéristique. jouer(p) met en
+ * scène ; le cadre par défaut regarde le buste de trois quarts, côté main droite.
+ */
+export const essai = (id, nom, mots, alt, jouer, { format = 1, ...cadre } = {}) => ({
   id,
   nom,
+  mots,
   format,
   alt,
   async tourner(p) {

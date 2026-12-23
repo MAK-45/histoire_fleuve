@@ -34,6 +34,8 @@ export function construireAsset(id, style, { graine = 0, ...params } = {}) {
   if (!modele) throw new Error(`L’asset ${id} n’existe pas dans le style ${style.id}.`);
   const groupe = new THREE.Group();
   groupe.name = id;
+  // Par où il se tient, d'après sa fiche : voir prendre() dans src/personnages/prises.js.
+  if (asset.prises) groupe.userData.prises = asset.prises;
   const kit = style.kit(groupe, `${id}/${graine}`);
   const defauts = Object.fromEntries(Object.entries(asset.params || {}).map(([k, p]) => [k, p.defaut]));
   const inconnus = Object.keys(params).filter((k) => !(k in defauts));

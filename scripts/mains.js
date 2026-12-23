@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Les bras et les mains d'une scène : ce qu'un corps ne ferait pas, et comment y remédier.
+ * Les corps d'une scène : ce qu'un bras, une main, un regard ne feraient pas, un objet qui entre dans un corps, et comment y remédier.
  *
  *   npm run mains -- ch03-s10                         le relevé de tous les plans, en quelques secondes : poignet cassé, main qui
  *                                                     n'arrive pas jusqu'à l'objet, bras dans un corps, et de combien se déplacer
@@ -50,7 +50,7 @@ async function relever() {
       for (const t of instants ?? [0, 1.3, 2.9, 5.1]) {
         A.avancer(p, avant, t);
         avant = t;
-        const { mains, corps } = A.controler(p);
+        const { mains, corps, regards } = A.controler(p);
         nombre = Math.max(nombre, mains.filter((m) => m.contact).length);
         const noter = (qui, phrase) => {
           const cle = `${qui}${phrase.replace(/\d+/g, '#')}`;
@@ -76,7 +76,7 @@ async function relever() {
             );
           }
         }
-        for (const x of corps) noter('', x);
+        for (const x of [...corps, ...regards]) noter('', x);
       }
       p.liberer();
       defauts += dits.size;

@@ -100,18 +100,20 @@ Puis ajouter une ligne par scène à la chronologie de `docs/bible.md`, sans cit
 ## 5. Tourner : une scène jusqu'au bout avant la suivante
 
 1. Écrire ses trois fichiers : `src/histoire/scenes/<id>.js` (modèles : [exemple-scene.md](exemple-scene.md), [recettes.md](recettes.md)) ; son identifiant dans `src/histoire/chapitres.js` ; `livre/legendes/<id>.json`, `{ "<plan>": "phrases du livre, mot pour mot" }`, tous les plans, dans l'ordre. Une coupe voulue se marque « […] ».
-2. `npm run capture -- --scene <id> --sortie captures/<id>.png`, puis **ouvrir l'image avec Read**. Pour chaque plan, répondre à six questions :
+   Une main tient, touche ou s'appuie, un corps en approche un autre ? `/tenir-et-toucher` **avant** d'écrire ce plan : le geste y est souvent déjà réglé.
+2. `npm run mains -- <id>` : jusqu'à lire « à l'aise » partout. Quelques secondes, et les bras impossibles ne vont pas jusqu'à l'image.
+3. `npm run capture -- --scene <id> --sortie captures/<id>.png`, puis **ouvrir l'image avec Read**. Pour chaque plan, répondre à six questions :
    - Au premier regard, comprend-on ce que dit sa phrase : qui, où, quoi ?
    - Rien n'est-il inventé, ni contraire au texte ou à la bible ?
    - Le visage est-il éclairé, et son émotion la bonne ?
    - Les pieds, les mains et les corps touchent-ils vraiment ce qu'ils doivent toucher ?
    - Le sujet est-il assez grand, rien de coupé au mauvais endroit, aucun bord de décor visible ?
    - Est-ce un autre cadrage que celui du plan d'avant ?
-3. Un non : corriger, puis reprendre ce plan seul, `--plan <plan>`. Un geste ou un mouvement se regarde en quatre temps, `--t 0,1,2,3` ; un plan animé vite, avec `--scintille`. Défauts et remèdes : [exemple-scene.md](exemple-scene.md), « Pièges connus », et `/verifier-rendu`.
-4. `/cadrer-telephone <id>` : ses prises debout. C'est l'écran de l'auteur, celui qui compte le plus.
-5. `npm run affiches -- <id>`, puis `npm run fidelite` : aucun écart.
-6. Mettre à jour la bible : ce que la scène établit (personnages, lieux, objets), sa ligne dans la chronologie, nos choix, les questions.
-7. `npm run verifier`, puis un commit et un push sur `Claude_work_2`.
+4. Un non : corriger, puis reprendre ce plan seul, `--plan <plan>`. Un geste ou un mouvement se regarde en quatre temps, `--t 0,1,2,3` ; un plan animé vite, avec `--scintille`. Défauts et remèdes : [exemple-scene.md](exemple-scene.md), « Pièges connus », et `/verifier-rendu`.
+5. `/cadrer-telephone <id>` : ses prises debout. C'est l'écran de l'auteur, celui qui compte le plus.
+6. `npm run affiches -- <id>`, puis `npm run fidelite` : aucun écart.
+7. Mettre à jour la bible : ce que la scène établit (personnages, lieux, objets), sa ligne dans la chronologie, nos choix, les questions.
+8. `npm run verifier`, puis un commit et un push sur `Claude_work_2`.
 
 ## 6. Mettre à jour la page de l'auteur
 
@@ -121,7 +123,7 @@ Puis ajouter une ligne par scène à la chronologie de `docs/bible.md`, sans cit
 
 - Le livre ne dit pas à quoi ressemble une chose : choisir sobre et vraisemblable, le noter dans la bible comme « Notre choix », continuer.
 - Un passage a deux sens et l'histoire en dépend : poser la question à l'auteur avec les deux interprétations, et avancer sur les autres scènes.
-- Un geste, un vêtement ou un objet manque : le plus proche qui existe, puis l'adapter. `/creer-personnage` et `/creer-asset` disent comment.
+- Un geste, un vêtement ou un objet manque : le plus proche qui existe, puis l'adapter. `/tenir-et-toucher`, `/creer-personnage` et `/creer-asset` disent comment.
 - Une commande échoue : lire son message en entier, puis [depannage.md](depannage.md). Ne jamais contourner un test.
 - Relire une scène délicate avec un œil neuf : agent `relecteur-fidelite`.
 

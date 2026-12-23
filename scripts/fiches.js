@@ -22,6 +22,9 @@ export async function lireFiches() {
   return fiches.sort((a, b) => a.categorie.localeCompare(b.categorie) || a.id.localeCompare(b.id));
 }
 
+/** Les façons de tenir un objet que sa fiche peut donner : celles de prendre(), dans src/personnages/prises.js. */
+export const FACONS = ['barre', 'boule', 'pincer', 'braquer', 'plume', 'bord', 'plat', 'porter', 'entre'];
+
 /** Défauts d'une fiche, en phrases ; liste vide si tout va bien. */
 export function verifierFiche(f) {
   const maux = [];
@@ -38,6 +41,8 @@ export function verifierFiche(f) {
   );
   dire(f.styles.includes('peinture'), 'il manque peinture.js, le style du livre');
   for (const [nom, a] of Object.entries(f.ancres || {})) dire(Array.isArray(a) && a.length === 3 && a.every(Number.isFinite), `l’ancre ${nom} doit être [x, y, z]`);
+  for (const [nom, p] of Object.entries(f.prises || {}))
+    dire(FACONS.includes(p.par) && p.p?.length === 3 && p.pour, `la prise ${nom} doit dire par (${FACONS.join(', ')}), p [x, y, z] et pour`);
   for (const [nom, p] of Object.entries(f.params || {})) dire('defaut' in p && p.role, `le paramètre ${nom} doit avoir un defaut et un role`);
   return maux;
 }

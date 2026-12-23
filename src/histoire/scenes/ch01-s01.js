@@ -218,8 +218,8 @@ export default {
         const { a, g, lame } = await eunuque(p, { ech: 1.02, geste: 'reclamer', rot: -Math.PI / 2 });
         g.position.set(-0.12, 0.1, -1.02);
         // La lame repose sur l'épaule, prête.
-        lame.position.set(-0.25, 1.62, 0.43);
-        lame.rotation.set(-0.77, 0.1, -0.12);
+        lame.position.set(-0.3, 1.62, 0.43);
+        lame.rotation.set(-0.77, 0.1, 0);
         a.regarder(VISAGE, { tete: 0.7 });
         p.action((t) => (g.position.y = 0.1 + 0.02 * Math.sin(t * 0.9)));
         p.cadrer({ de: [1.05, 1.55, 1.0], vers: [-1.18, 1.2, -0.85], focale: 30, derive: [0.1, 0, 0.05] });

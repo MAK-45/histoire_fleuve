@@ -20,6 +20,7 @@
     "casting": "node scripts/casting.js",
     "fidelite": "node scripts/fidelite.js",
     "capture": "node scripts/capture.js",
+    "geste": "node scripts/chercher-geste.js",
     "mains": "node scripts/mains.js",
     "rouleau": "node scripts/rouleau.js",
     "affiches": "node scripts/affiches.js",

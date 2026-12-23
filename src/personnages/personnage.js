@@ -504,9 +504,26 @@ export class Personnage {
     return r;
   }
 
-  /** Regarde un point du monde (yeux, puis tête) ; null pour regarder devant soi. */
-  regarder(point, { tete = 0.6 } = {}) {
-    this.cible = point ? { point: point.clone ? point : V().fromArray(point), tete } : null;
+  /**
+   * Regarde un point du monde, le milieu d'un objet, ou quelqu'un dans les yeux ; des yeux, puis de la tête, qui suivent ce qui bouge.
+   * null : devant soi. tete : la part que fait la tête, de 0 à 1.
+   */
+  regarder(ou, { tete = 0.6 } = {}) {
+    if (!ou) this.cible = null;
+    else if (ou.isVector3 || Array.isArray(ou)) this.cible = { point: ou.isVector3 ? ou : V().fromArray(ou), tete };
+    else if (ou instanceof Personnage) this.cible = { qui: ou, tete };
+    else if (ou.isObject3D) this.cible = { objet: ou, milieu: ou.worldToLocal(new THREE.Box3().setFromObject(ou).getCenter(V())), tete };
+    else throw new Error('regarder : donner un point [x, y, z], un objet posé, ou un personnage');
+  }
+
+  /** Le point du monde que l'on regarde en ce moment ; null : rien de précis. */
+  vise() {
+    const { point, qui, objet, milieu } = this.cible ?? {};
+    if (point) return point.clone();
+    if (objet) return objet.localToWorld(milieu.clone());
+    if (!qui) return null;
+    const [g, d] = ['eye_l', 'eye_r'].map((n) => V().setFromMatrixPosition(qui.os.get(n).matrixWorld));
+    return g.lerp(d, 0.5);
   }
 
   /** Orientation d'un os de la base au repos (bras écartés). */
@@ -548,12 +565,12 @@ export class Personnage {
       if (vise && force > 0.01) for (const [c, v] of Object.entries(vise)) poses.push([c, v, force]);
     }
     if (!this.parts) this.enCours = (this.enCours || []).filter((g) => g === this.geste || g.action.getEffectiveWeight() > 0.01);
-    const prises = Object.entries(this.prises).map(([c, v]) => [c, v, 1]);
+    const prises = Object.entries(this.prises).map(([c, v]) => [c, v, v.force ?? 1]);
     if (poses.length || prises.length) {
       this.sq.racine.updateWorldMatrix(true, true);
       for (const [c, v] of prises) if (c.startsWith('pied_')) poserPied(this, c.slice(-1), v);
       // Une main qui tient l'autre bras se pose en second, quand il est à sa place.
-      const mains = [...poses.filter(([c]) => !this.prises[c]), ...prises.filter(([c]) => !c.startsWith('pied_'))];
+      const mains = [...poses.filter(([c]) => !this.prises[c] || this.prises[c].force < 1), ...prises.filter(([c]) => !c.startsWith('pied_'))];
       mains.sort((a, b) => surAutreBras(...a) - surAutreBras(...b));
       mains.forEach(([c, v, force], i) =>
         poserMain(
@@ -685,7 +702,7 @@ export class Personnage {
     if (this.cible) {
       this.objet.updateWorldMatrix(true, false);
       this.sq.racine.updateWorldMatrix(false, true);
-      const v = tete.worldToLocal(this.cible.point.clone());
+      const v = tete.worldToLocal(this.vise());
       const oeil = this.sq.joints.eye_l.y - this.sq.joints.Head.y;
       v.y -= oeil;
       lacet = Math.atan2(v.x, v.z);

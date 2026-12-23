@@ -9,6 +9,8 @@
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import essaiCorps from '../src/histoire/scenes/essai-corps.js';
+import essaiObjets from '../src/histoire/scenes/essai-objets.js';
 import { REPERES } from '../src/personnages/contacts.js';
 import { FAMILLES_GESTES } from '../src/personnages/gestes.js';
 import { BARBES, COUPES, PIECES } from '../src/personnages/listes.js';
@@ -49,6 +51,12 @@ for (const f of fiches) {
         .map(([n, a]) => `${n} [${a.join(', ')}]`)
         .join(' ; ')}`,
     );
+  if (f.prises)
+    lignes.push(
+      `- Se tient par (skill \`tenir-et-toucher\`) : ${Object.entries(f.prises)
+        .map(([n, q]) => `\`${n}\`, ${q.pour}`)
+        .join(' ; ')}`,
+    );
   for (const [n, q] of Object.entries(f.params || {})) lignes.push(`- Paramètre \`${n}\` (${valeur(q.defaut)}) : ${q.role}`);
   lignes.push(`- Code : ${f.dossier}/ (${f.styles.join(', ')})`);
 }
@@ -84,6 +92,13 @@ const jeu = [
   `- ${Object.keys(EXPRESSIONS)
     .map((e) => `\`${e}\``)
     .join(', ')}`,
+  '',
+  '## Tenir, toucher, s’appuyer',
+  '',
+  'Skill `tenir-et-toucher`. `npm run geste -- <mots>` rend le code d’un de ces gestes, réglé et prêt à recopier.',
+  '',
+  `- Une personne et une chose : ${nommer(essaiObjets.plans.map((g) => [g.id, g.nom]))}`,
+  `- Sur soi, sur un meuble, à deux : ${nommer(essaiCorps.plans.map((g) => [g.id, g.nom]))}`,
   '',
   '## Repères du corps',
   '',

@@ -21,6 +21,8 @@ En français simple, en le tutoyant : phrases courtes, pas de jargon, pas de nom
 - `npm run controle` : ouvre la page construite dans un navigateur (ordinateur ; téléphone, comme le voit Firefox) ; à lancer dès qu'une vue ou une scène change.
 - `npm run asset -- <mots>` : cherche un asset existant (français ou anglais).
 - `npm run casting -- --genre f --ages 30-40 roux` : cherche des graines de personnages proches d'une description.
+- `npm run geste -- verre table` : rend le code d'un geste déjà réglé (tenir, donner, toucher, s'appuyer), à recopier.
+- `npm run mains -- <id>` : mesure en quelques secondes les bras, les mains, les objets tenus et les regards d'une scène, et dit comment corriger ; `--images` les photographie de près.
 - `npm run capture -- --scene <id>` (ou `--asset`, `--perso`) : photographie le rendu dans `captures/`. Regarder l'image avant de dire que c'est réussi.
 - `npm run rouleau -- <id>` : photographie la scène comme on la lit au téléphone, texte compris.
 - `npm run affiches -- <id> <id>` : fabrique dans `affiches/` les images fixes du téléphone, pour les scènes dont un plan, un cadrage ou le texte a changé. `--toutes` si le style change.
@@ -67,4 +69,6 @@ Ces rendus sont lourds : deux à la fois, jamais plus, avec `timeout: 600000` à
 
 ## Skills
 
-`/illustrer-pages` : des pages reçues à la page mise à jour, avec un exemple de scène, des recettes essayées et une fiche de dépannage. Elle appelle les autres : `/creer-personnage`, `/creer-asset`, `/verifier-rendu`, `/cadrer-telephone`, `/livrer`.
+`/illustrer-pages` : des pages reçues à la page mise à jour, avec un exemple de scène, des recettes essayées et une fiche de dépannage. Elle appelle les autres : `/creer-personnage`, `/creer-asset`, `/tenir-et-toucher`, `/verifier-rendu`, `/cadrer-telephone`, `/livrer`.
+
+`/tenir-et-toucher` : **dès qu'un personnage tient, prend, donne, touche ou s'appuie**, avant d'écrire le geste. Ne jamais tourner à la main un os du bras ou des doigts.

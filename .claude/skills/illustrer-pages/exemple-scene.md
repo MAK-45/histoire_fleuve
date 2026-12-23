@@ -76,9 +76,10 @@ export default {
 ## Un acteur
 
 - `acteur(id, { tenue, geste, pos, rot, assise, expression, dans, moment, etat })`. `assise` : hauteur du siège. `moment: 'ch01-s01'` : la personne telle qu'elle était alors, pour un souvenir. `etat: { 'marques.sueur': 1 }` : le temps d'un plan.
-- `jouer(geste, { fondu })`, `exprimer(nom, force)`, `regarder(point | objet, { tete })`. Listes : `docs/jeu.md`.
-- `saisir('l' | 'r', { objet | point, p, doigts, paume, coude, epaisseur })` : la main suit l'objet. `appuyer('l' | 'r', { point })` : le pied reste posé. `tenir(objet, os)`, `coiffer(objet)`, `lacher(main)`.
-- `positionRepere(a, 'sternum')`, de `src/personnages/contacts.js` : poser la main de l'un sur l'autre, dans une `action`.
+- `jouer(geste, { fondu })`, `exprimer(nom, force)`, `regarder(point | objet | quelqu'un, { tete })`. Listes : `docs/jeu.md`.
+- Tenir une chose, toucher quelqu'un, s'appuyer : `saisir('l' | 'r' | 'lr', prise)`, la prise venant de `src/personnages/prises.js`. Laquelle, à quelle distance, comment corriger : `/tenir-et-toucher`. `npm run geste -- <mots>` donne le code d'un geste déjà réglé.
+- `appuyer('l' | 'r', { objet | point, p })` : le pied sur une marche. `accrocher(objet, 'spine_03')` : un sac, un carquois. `coiffer(objet)` : un chapeau. `lacher('l' | 'r')`.
+- `positionRepere(a, 'bouche')`, de `src/personnages/contacts.js` : un point du corps, là où il est à cet instant.
 - Figurant : `p.acteur(creerAdn('passant-3', { genre: 'f', tranche: 'adulte' }), …)`.
 
 ## Voyage, eau, moteur
@@ -97,7 +98,7 @@ export default {
 | Un visage paraît fâché ou endormi sans raison        | Caméra à hauteur des yeux ; `regarder` un point un peu au-dessus de l'objectif                        |
 | Une émotion ne se lit pas                            | Se rapprocher, ou la jouer aussi avec les mains et la lumière ; une moustache cache la bouche         |
 | La bouche traverse les joues                         | `bouche.ouverte` ne dépasse pas 0,6                                                                   |
-| Une main serre le vide ou traverse l'objet           | Orienter `doigts` et `paume` le long de l'objet, éloigner le `coude` du corps                         |
+| Un bras, une main, un objet tenu paraît faux         | `npm run mains -- <scène>`, puis `/tenir-et-toucher` : déplacer le corps ou l'objet, pas la main      |
 | Un objet et le fond se confondent                    | Donner au fond une autre valeur, pas seulement une autre couleur                                      |
 | Le bord de la toile de fond                          | `lointain` avec `courbure: 3`, reculé en z du tiers de sa largeur : il entoure la scène               |
 | Une goutte, un grain de sable barre l'image          | Écarter la zone de `pluie` ou de `sable` de l'objectif, plan par plan                                 |

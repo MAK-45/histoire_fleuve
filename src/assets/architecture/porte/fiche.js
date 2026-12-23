@@ -31,4 +31,8 @@ export default {
     couleur: { defaut: '#7a5236', role: 'Couleur du bois du battant' },
     cadre: { defaut: '#5f3f2c', role: 'Couleur du chambranle' },
   },
+  prises: {
+    bouton: { dans: 'battant', par: 'boule', p: [0.868, 1.062, 0.078], rayon: 0.031, paume: [0, 0, -1], pour: 'de l’intérieur ; il suit le battant' },
+    boutonDehors: { dans: 'battant', par: 'boule', p: [0.868, 1.062, -0.078], rayon: 0.031, paume: [0, 0, 1], pour: 'de l’autre côté de la porte' },
+  },
 };

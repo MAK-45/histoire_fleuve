@@ -23,8 +23,8 @@ Demande : $ARGUMENTS
 
 La garde-robe et les coiffures sont fabriquées une fois pour toutes (`public/corps/`, jamais retouché à la main). Dans l'ordre :
 
-1. Un vêtement : la pièce la plus proche de `docs/jeu.md`, dans la couleur du texte. Une cape, un tablier, une ceinture, un sac : un asset (`/creer-asset`), accroché avec `a.tenir(objet, 'spine_03')`. Un chapeau, un casque : un asset et `a.coiffer(objet)`, comme `turban`.
-2. Un geste : une pose proche de `docs/jeu.md`, puis `regarder`, `saisir`, `appuyer` ou `melanger` (voir [exemple-scene.md](../illustrer-pages/exemple-scene.md), « Un acteur »). Encore trop loin du texte ? Copier la pose la plus proche dans `src/personnages/poses.js` sous un nouveau nom, en régler les angles (expliqués en tête du fichier), la regarder de face et de profil avec `npm run capture -- --perso triestin --geste <pose> --angles 4`, puis `npm run catalogue`. Ne jamais changer une pose existante : des scènes parues s'en servent.
+1. Un vêtement : la pièce la plus proche de `docs/jeu.md`, dans la couleur du texte. Une cape, un tablier, une ceinture, un sac : un asset (`/creer-asset`), accroché avec `a.accrocher(objet, 'spine_03')`. Un chapeau, un casque : un asset et `a.coiffer(objet)`, comme `turban`.
+2. Un geste des bras ou des mains : `/tenir-et-toucher`. Une attitude du corps entier : une pose proche de `docs/jeu.md`, puis `regarder`, `saisir`, `appuyer` ou `melanger`. Encore trop loin du texte ? Copier la pose la plus proche dans `src/personnages/poses.js` sous un nouveau nom, en régler les angles (expliqués en tête du fichier), la regarder de face et de profil avec `npm run capture -- --perso triestin --geste <pose> --angles 4`, puis `npm run catalogue`. Ne jamais changer une pose existante : des scènes parues s'en servent.
 3. L'écart avec le livre se voit encore : le noter dans la bible et le dire à l'auteur en une phrase.
 
 ## Évolution

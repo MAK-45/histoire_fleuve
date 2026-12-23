@@ -3,7 +3,7 @@
  * À deux, celui que l'on touche entre en scène le premier : les corps se mettent en place dans l'ordre d'arrivée.
  */
 import * as THREE from 'three';
-import { barre, bord, effleurer, entre, membre, plat, revers, serrerMain, tendre, toucher } from '../../personnages/prises.js';
+import { barre, bord, effleurer, entre, membre, plat, prendre, revers, serrerMain, tendre, toucher } from '../../personnages/prises.js';
 import { boite, elle, enfant, essai, gabarit, lui, tige } from '../gabarits.js';
 
 const V = (...a) => new THREE.Vector3(...a);
@@ -18,53 +18,91 @@ export default {
   horsRecit: true,
   plans: [
     // ——— Sur soi ———
-    essai('visage', 'Le visage dans les mains', 'Une femme se cache le visage dans les mains.', async (p) => {
-      const a = await elle(p, { geste: 'pensif' });
-      a.saisir('lr', toucher({ sur: 'joueG', axes: 'Head', ecart: [-0.022, 0.028, 0.03], doigts: [-0.1, 1, -0.1], paume: [-0.35, 0, -1], coude: [0.35, -1, 0.35] }));
-    }),
-    essai('oreilles', 'Se boucher les oreilles', 'Un homme se bouche les oreilles des deux mains.', async (p) => {
+    essai(
+      'visage',
+      'Le visage dans les mains',
+      'visage pleurer larmes honte désespoir se cacher yeux mains sangloter',
+      'Une femme se cache le visage dans les mains.',
+      async (p) => {
+        const a = await elle(p, { geste: 'pensif' });
+        a.saisir('lr', toucher({ sur: 'joueG', axes: 'Head', ecart: [-0.022, 0.028, 0.03], doigts: [-0.1, 1, -0.1], paume: [-0.35, 0, -1], coude: [0.35, -1, 0.35] }));
+      },
+    ),
+    essai('oreilles', 'Se boucher les oreilles', 'oreilles bruit boucher vacarme cri assourdi entendre', 'Un homme se bouche les oreilles des deux mains.', async (p) => {
       const a = await lui(p, { expression: 'douleur' });
       a.saisir('lr', toucher({ sur: 'oreilleG' }));
     }),
-    essai('coeur', 'La main sur le cœur', 'Une femme pose la main droite sur son cœur.', async (p) => {
-      const a = await elle(p);
-      a.saisir('r', toucher({ sur: 'sternum', ecart: [0.045, -0.01, 0.012] }));
-    }),
-    essai('sueur', 'S’essuyer le front', 'Un homme s’essuie le front du dos de la main.', async (p) => {
+    essai(
+      'coeur',
+      'La main sur le cœur',
+      'cœur poitrine jurer serment émotion émue soulagement essoufflé sincère sternum',
+      'Une femme pose la main droite sur son cœur.',
+      async (p) => {
+        const a = await elle(p);
+        a.saisir('r', toucher({ sur: 'sternum', ecart: [0.045, -0.01, 0.012] }));
+      },
+    ),
+    essai('sueur', 'S’essuyer le front', 'sueur front s’essuyer chaleur fatigue essuyer bouche revers dos fièvre', 'Un homme s’essuie le front du dos de la main.', async (p) => {
       const a = await lui(p, { expression: 'fatigue' });
       a.saisir('r', revers({ sur: 'front', coude: [-1, 0, 0.3] }));
     }),
-    essai('nuque', 'La main derrière la nuque', 'Un homme embarrassé se tient la nuque.', async (p) => {
+    essai('nuque', 'La main derrière la nuque', 'nuque gêne embarrassé cou gratter douleur massage crâne cheveux', 'Un homme embarrassé se tient la nuque.', async (p) => {
       const a = await lui(p);
       a.saisir('r', toucher({ sur: 'nuque', coude: [-1, 0.3, 0.3] }));
     }),
-    essai('stupeur', 'La main devant la bouche', 'Une femme stupéfaite, la main devant la bouche.', async (p) => {
-      const a = await elle(p, { expression: 'surprise' });
-      a.saisir('r', toucher({ sur: 'bouche', axes: 'Head', ecart: [-0.01, -0.01, 0.012], doigts: [0.85, 0.5, -0.1], coude: [-0.6, -1, 0.3] }));
-    }),
-    essai('silence', 'Un doigt sur les lèvres', 'Un homme demande le silence, l’index levé contre ses lèvres.', async (p) => {
+    essai(
+      'stupeur',
+      'La main devant la bouche',
+      'bouche stupeur surprise choc horreur étouffer cri effroi bâillonner tousser',
+      'Une femme stupéfaite, la main devant la bouche.',
+      async (p) => {
+        const a = await elle(p, { expression: 'surprise' });
+        a.saisir('r', toucher({ sur: 'bouche', axes: 'Head', ecart: [-0.01, -0.01, 0.012], doigts: [0.85, 0.5, -0.1], coude: [-0.6, -1, 0.3] }));
+      },
+    ),
+    essai('silence', 'Un doigt sur les lèvres', 'silence chut lèvres doigt index secret se taire', 'Un homme demande le silence, l’index levé contre ses lèvres.', async (p) => {
       const a = await lui(p);
       a.saisir('r', effleurer({ sur: 'bouche', axes: 'Head', ecart: [0, 0.012, 0.012], doigts: [0.25, 1, 0], paume: [0.5, 0, -1], coude: [-0.5, -1, 0.2] }));
     }),
-    essai('tete', 'Se prendre la tête', 'Une femme se tient la tête à deux mains.', async (p) => {
+    essai('tete', 'Se prendre la tête', 'tête tempes migraine désespoir cheveux accablé douleur crâne folie s’arracher', 'Une femme se tient la tête à deux mains.', async (p) => {
       const a = await elle(p, { expression: 'douleur' });
       a.saisir('lr', toucher({ sur: 'tempeG', axes: 'Head', doigts: [-0.25, 0.8, -0.5], coude: [0.8, -0.4, 0.5] }));
     }),
-    essai('croises', 'Les bras croisés', 'Un homme, les bras croisés.', (p) => lui(p, { geste: 'brasCroises' })),
-    essai('dos', 'Les mains dans le dos', 'Une femme vue de dos, une main tenant l’autre poignet.', (p) => elle(p, { geste: 'mainsDos', rot: 2.6 })),
-    essai('hanches', 'Les poings sur les hanches', 'Une femme, les mains sur les hanches.', (p) => elle(p, { geste: 'mainsHanches' })),
-    essai('menton', 'La main au menton', 'Un homme songeur, le menton dans la main.', (p) => lui(p, { geste: 'pensif' })),
-    essai('poignet', 'Se frotter le poignet', 'Une femme se frotte le poignet gauche.', async (p) => {
-      const a = await elle(p, { expression: 'douleur' });
-      a.saisir('l', tendre({ sur: 'sternum', ecart: [-0.02, -0.15, 0.27], doigts: [-0.75, 0.25, 0.6], paume: [-0.2, -1, 0], coude: [0.8, -1, -0.2] }));
-      a.saisir('r', membre({ de: 'lowerarm_l', vers: 'hand_l', part: 0.9, coude: [-0.8, -1, -0.2] }));
-      a.regarder([0, 1.05, 0.35], { tete: 0.7 });
-    }),
-    essai('prier', 'Les mains jointes', 'Une femme, les mains jointes devant la poitrine.', async (p) => {
-      const a = await elle(p, { expression: 'sommeil' });
-      a.saisir('lr', entre({ sur: 'sternum', ecart: [0, -0.02, 0.14], largeur: 0, doigts: [0, 1, 0.15], coude: [0.8, -1, 0] }));
-    }),
-    essai('applaudir', 'Applaudir', 'Un homme applaudit en souriant.', async (p) => {
+    essai('croises', 'Les bras croisés', 'bras croisés croiser attendre méfiant fermé refuser froid contrarié', 'Un homme, les bras croisés.', (p) =>
+      lui(p, { geste: 'brasCroises' }),
+    ),
+    essai('dos', 'Les mains dans le dos', 'dos derrière mains attendre se promener surveiller autorité cacher', 'Une femme vue de dos, une main tenant l’autre poignet.', (p) =>
+      elle(p, { geste: 'mainsDos', rot: 2.6 }),
+    ),
+    essai('hanches', 'Les poings sur les hanches', 'hanches poings autorité défi impatience taille', 'Une femme, les mains sur les hanches.', (p) =>
+      elle(p, { geste: 'mainsHanches' }),
+    ),
+    essai('menton', 'La main au menton', 'menton réfléchir penser songer songeur barbe pensif observer', 'Un homme songeur, le menton dans la main.', (p) =>
+      lui(p, { geste: 'pensif' }),
+    ),
+    essai(
+      'poignet',
+      'Se frotter le poignet',
+      'poignet bracelet menotte frotter lien avant-bras blessure montre heure regarder',
+      'Une femme se frotte le poignet gauche.',
+      async (p) => {
+        const a = await elle(p, { expression: 'douleur' });
+        a.saisir('l', tendre({ sur: 'sternum', ecart: [-0.02, -0.15, 0.27], doigts: [-0.75, 0.25, 0.6], paume: [-0.2, -1, 0], coude: [0.8, -1, -0.2] }));
+        a.saisir('r', membre({ de: 'lowerarm_l', vers: 'hand_l', part: 0.9, coude: [-0.8, -1, -0.2] }));
+        a.regarder([0, 1.05, 0.35], { tete: 0.7 });
+      },
+    ),
+    essai(
+      'prier',
+      'Les mains jointes',
+      'prier prière jointes supplier remercier recueillement pitié paumes namasté',
+      'Une femme, les mains jointes devant la poitrine.',
+      async (p) => {
+        const a = await elle(p, { expression: 'sommeil' });
+        a.saisir('lr', entre({ sur: 'sternum', ecart: [0, -0.02, 0.14], largeur: 0, doigts: [0, 1, 0.15], coude: [0.8, -1, 0] }));
+      },
+    ),
+    essai('applaudir', 'Applaudir', 'applaudir applaudissements bravo battre mains taper joie frotter', 'Un homme applaudit en souriant.', async (p) => {
       const a = await lui(p, { expression: 'sourire' });
       const mains = entre({ sur: 'sternum', ecart: [0, 0.02, 0.24], largeur: 0, doigts: [0, 0.8, 0.6], coude: [0.8, -1, 0] });
       // La prise est lue à chaque image : il suffit d'écarter les mains.
@@ -74,6 +112,7 @@ export default {
     essai(
       'montrer',
       'Montrer au loin',
+      'montrer désigner pointer index loin direction doigt accuser indiquer tendu',
       'Une femme montre quelque chose au loin, le bras tendu.',
       async (p) => {
         const a = await elle(p);
@@ -82,16 +121,23 @@ export default {
       },
       { de: [-2.4, 1.6, 1.3], vers: [-0.1, 1.2, 0.2] },
     ),
-    essai('saluer', 'Faire signe de la main', 'Un homme fait signe, la main levée et ouverte.', async (p) => {
-      const a = await lui(p, { expression: 'sourire' });
-      const ecart = [-0.16, 0.22, 0.12];
-      p.action((t) => (ecart[0] = -0.16 + 0.05 * Math.sin(t * 7)));
-      a.saisir('r', tendre({ sur: 'epauleD', ecart, main: 'ouverte', doigts: [-0.05, 1, 0.1], paume: [0, 0, 1], coude: [-0.7, -1, 0.1] }));
-    }),
+    essai(
+      'saluer',
+      'Faire signe de la main',
+      'saluer signe au revoir bonjour main levée appeler arrêter stop agiter',
+      'Un homme fait signe, la main levée et ouverte.',
+      async (p) => {
+        const a = await lui(p, { expression: 'sourire' });
+        const ecart = [-0.16, 0.22, 0.12];
+        p.action((t) => (ecart[0] = -0.16 + 0.05 * Math.sin(t * 7)));
+        a.saisir('r', tendre({ sur: 'epauleD', ecart, main: 'ouverte', doigts: [-0.05, 1, 0.1], paume: [0, 0, 1], coude: [-0.7, -1, 0.1] }));
+      },
+    ),
     // ——— Sur un meuble ———
     essai(
       'accoude',
       'Accoudé, la joue dans la main',
+      'accoudé coude table joue ennui rêver attablé penché songer appuyée',
       'Une femme accoudée à une table, la joue appuyée sur la main droite.',
       async (p) => {
         p.poser('chaise', { pos: [0, 0, 0] });
@@ -106,12 +152,12 @@ export default {
     essai(
       'dossier',
       'La main sur le dossier d’une chaise',
+      'chaise dossier meuble appuyer s’appuyer fauteuil rebord',
       'Un homme debout s’appuie sur le dossier d’une chaise.',
       async (p) => {
         const a = await lui(p);
-        const c = p.poser('chaise', { pos: [-0.12, 0, 0.58] });
-        const haut = new THREE.Box3().setFromObject(c).max.y;
-        a.saisir('r', bord({ point: V(-0.2, haut, 0.39), dehors: [0, 0, 1], epaisseur: 0.035 }));
+        const c = p.poser('chaise', { pos: [-0.24, 0, 0.62] });
+        a.saisir('r', prendre(c, 'dossier'));
         a.regarder([-0.4, 1.4, 4]);
       },
       { de: [-1.7, 1.5, 2.2], vers: [-0.05, 1, 0.2] },
@@ -120,6 +166,7 @@ export default {
     essai(
       'poigneeDeMain',
       'Une poignée de main',
+      'poignée serrer main accord rencontre saluer présenter marché pacte',
       'Un homme et une femme se serrent la main.',
       async (p) => {
         const b = await lui(p, { pos: [0.38, 0, 0], rot: VERS_ELLE });
@@ -134,6 +181,7 @@ export default {
     essai(
       'mainDansLaMain',
       'Main dans la main',
+      'main dans couple tenir marcher côte promenade amoureux',
       'Un homme et une femme côte à côte se tiennent par la main.',
       async (p) => {
         const b = await lui(p, { pos: [0.26, 0, 0] });
@@ -146,6 +194,7 @@ export default {
     essai(
       'enfant',
       'Tenir un enfant par la main',
+      'enfant tenir main parent père mère fils fille petit promener',
       'Un homme tient un enfant par la main.',
       async (p) => {
         const b = await enfant(p, { pos: [-0.3, 0, 0.05] });
@@ -160,6 +209,7 @@ export default {
     essai(
       'etreinte',
       'Une étreinte',
+      'étreinte embrasser serrer bras enlacer câlin retrouvailles adieu consoler contre',
       'Un homme et une femme s’étreignent.',
       async (p) => {
         const b = await lui(p, { pos: [0.16, 0, 0], rot: VERS_ELLE });
@@ -176,6 +226,7 @@ export default {
     essai(
       'consoler',
       'Une main sur l’épaule',
+      'consoler épaule réconforter apaiser poser main rassurer retenir arrêter',
       'Un homme pose la main sur l’épaule d’une femme qui baisse la tête.',
       async (p) => {
         const b = await elle(p, { pos: [-0.1, 0, 0.1], rot: -0.3, expression: 'tristesse' });
@@ -189,6 +240,7 @@ export default {
     essai(
       'joue',
       'Une caresse sur la joue',
+      'joue caresser caresse tendresse amour visage essuyer larme gifle gifler toucher',
       'Une femme caresse la joue d’un homme.',
       async (p) => {
         const b = await lui(p, { pos: [0.24, 0, 0], rot: VERS_ELLE });
@@ -204,10 +256,11 @@ export default {
     essai(
       'entrainer',
       'Tirer quelqu’un par le poignet',
+      'entraîner tirer poignet emmener fuir suivre retenir traîner attraper saisir prisonnier',
       'Une femme entraîne un homme en le tirant par le poignet.',
       async (p) => {
         const b = await lui(p, { geste: 'marche', debut: 0.3, pos: [0.4, 0, -0.04], rot: VERS_ELLE });
-        const a = await elle(p, { geste: 'marche', pos: [-0.22, 0, 0], rot: VERS_ELLE + 0.7 });
+        const a = await elle(p, { geste: 'marche', pos: [-0.16, 0, 0.12], rot: VERS_ELLE + 1 });
         // Du même côté tous les deux, sans quoi son bras à elle passerait derrière son dos.
         b.saisir('l', tendre({ sur: 'epauleG', ecart: [0.02, -0.48, 0.25], doigts: [0, 0, 1] }));
         a.saisir('l', membre({ qui: b, de: 'lowerarm_l', vers: 'hand_l', part: 0.86 }));
@@ -218,6 +271,7 @@ export default {
     essai(
       'relever',
       'Aider quelqu’un à se relever',
+      'relever aider tendre main debout sol tomber secourir hisser',
       'Un homme penché tend la main à une femme assise par terre, qui la saisit.',
       async (p) => {
         const b = await elle(p, { geste: 'assisSol', pos: [-0.36, 0, 0.04], rot: VERS_LUI });
@@ -226,13 +280,14 @@ export default {
         b.saisir('l', tendre({ sur: 'epauleG', ecart: [-0.04, 0.2, 0.32], main: 'prise', doigts: [-0.1, 0.8, 0.7], paume: [-1, 0, 0] }));
         a.saisir('l', serrerMain({ qui: b, sa: 'l' }));
         a.regarder(b, { tete: 0.6 });
-        b.regarder(a, { tete: 0.6 });
+        b.regarder([0.45, 1, 0], { tete: 0.6 });
       },
       { de: [-0.5, 1.4, -2.9], vers: [0, 0.85, 0], focale: 38 },
     ),
     essai(
       'frapperQuelquun',
       'Un coup de poing',
+      'coup poing frapper bagarre battre gifler agresser cogner combat rixe',
       'Un homme frappe un autre au visage.',
       async (p) => {
         const b = await elle(p, { pos: [-0.36, 0, 0], rot: VERS_LUI, expression: 'douleur' });
@@ -248,6 +303,7 @@ export default {
     essai(
       'donner',
       'Remettre un objet',
+      'donner remettre tendre offrir paquet objet échanger prendre recevoir cadeau lettre',
       'Une femme tend un paquet à un homme, qui le prend.',
       async (p) => {
         const b = await lui(p, { pos: [0.38, 0, 0], rot: VERS_ELLE + 0.2 });
@@ -264,6 +320,7 @@ export default {
     essai(
       'sonBras',
       'S’accrocher au bras de quelqu’un',
+      'accrocher bras peur agripper s’agripper retenir tenir soutenir blessé vieillard',
       'Une femme s’accroche des deux mains au bras d’un homme.',
       async (p) => {
         const b = await lui(p, { pos: [0.24, 0, 0] });
@@ -278,6 +335,7 @@ export default {
     essai(
       'porterQuelquun',
       'Porter quelqu’un dans ses bras',
+      'porter quelqu’un corps évanoui mort blessé enfant endormi soulever bras sauver mariée',
       'Un homme porte une femme évanouie dans ses bras.',
       async (p) => {
         // Elle est couchée en travers, la tête du côté de sa gauche à lui ; un bras passe sous le dos, l'autre sous les genoux.
@@ -292,6 +350,7 @@ export default {
     essai(
       'guider',
       'Une main dans le dos',
+      'guider dos pousser accompagner conduire diriger marcher escorter épaule',
       'Une femme guide un homme, la main dans son dos.',
       async (p) => {
         const b = await lui(p, { geste: 'marche', pos: [0.24, 0, 0.1] });
@@ -304,6 +363,7 @@ export default {
     essai(
       'berger',
       'S’appuyer des deux mains',
+      'bâton deux mains s’appuyer berger attendre repos pelle épée plantée canne',
       'Un homme s’appuie des deux mains, l’une sur l’autre, sur un long bâton.',
       async (p) => {
         const a = await lui(p);

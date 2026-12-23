@@ -364,14 +364,19 @@ export function mettreEnMain(perso, cote, objet, { p = [0, 0, 0], axe = [0, 1, 0
   perso.os.get(`hand_${cote}`).add(objet);
 }
 
+/** Où doit venir la cheville d'un pied posé sur ce point. */
+export function lieuPied(perso, cote, cible) {
+  const point = cible.objet ? V(...(cible.p || [0, 0, 0])).applyMatrix4(cible.objet.matrixWorld) : cible.point.clone();
+  point.y += perso.sq.joints[`foot_${cote}`].y - perso.sq.sol + (cible.semelle ?? 0.025);
+  return point;
+}
+
 /** Pose un pied : cheville amenée au-dessus du point, semelle à plat. */
 export function poserPied(perso, cote, cible, force = 1) {
   const [haut, milieu, bout] = ['thigh', 'calf', 'foot'].map((n) => perso.os.get(`${n}_${cote}`));
   const avant = [haut, milieu, bout].map((o) => o.quaternion.clone());
   const plat = orient(perso.objet).multiply(perso.repos(bout.name));
-  const point = cible.objet ? V(...(cible.p || [0, 0, 0])).applyMatrix4(cible.objet.matrixWorld) : cible.point.clone();
-  const cheville = perso.sq.joints[`foot_${cote}`].y - perso.sq.sol;
-  point.y += cheville + (cible.semelle ?? 0.025);
+  const point = lieuPied(perso, cote, cible);
   const genou = V(...(cible.genou || [0, 0.2, 1])).applyQuaternion(orient(perso.objet));
   plier(haut, milieu, bout, point, genou);
   bout.quaternion.copy(orient(milieu).invert().multiply(plat));

@@ -4,6 +4,7 @@
  */
 import * as THREE from 'three';
 import { lireBras } from './anatomie.js';
+import { lieuPied } from './contacts.js';
 import { POSES } from './poses.js';
 import { Encombrement, lireTronc } from './volumes.js';
 
@@ -11,6 +12,7 @@ const V = (...a) => new THREE.Vector3(...a);
 const lieu = (a, nom) => V().setFromMatrixPosition(a.os.get(nom).matrixWorld);
 const cm = (x) => `${Math.round(x * 100)} cm`;
 const COTES = { l: 'gauche', r: 'droite' };
+const de = (nom) => (/^[aeiouy]/.test(nom) ? `d’${nom}` : `de ${nom}`);
 
 /** Ce qu'une main est censée tenir ou toucher en ce moment : demandé par la scène, ou par la pose. */
 export function contactDe(a, c) {
@@ -54,10 +56,60 @@ const NOYAUX = [
   ['foot_r', 0.03],
 ];
 
+/** Au-delà de cette épaisseur, c'est un meuble ou une barque : on s'y assoit, on s'y appuie, et le corps le touche partout. */
+const PORTABLE = 0.42;
+const memoire = new WeakMap();
+/** Quelques centaines de points de la surface d'un objet que l'on tient, dans ses axes ; rien si c'est un meuble. */
+function surfaceDe(objet) {
+  if (memoire.has(objet)) return memoire.get(objet);
+  objet.updateWorldMatrix(true, true);
+  const inverse = objet.matrixWorld.clone().invert();
+  const points = [];
+  let personne = false;
+  objet.traverse((m) => {
+    personne ||= !!m.isBone;
+    const p = m.isMesh && m.geometry.attributes.position;
+    if (!p) return;
+    const vers = inverse.clone().multiply(m.matrixWorld);
+    for (let i = 0; i < p.count; i += 3) points.push(V().fromBufferAttribute(p, i).applyMatrix4(vers));
+  });
+  const [, moyen] = new THREE.Box3()
+    .setFromPoints(points)
+    .getSize(V())
+    .toArray()
+    .sort((a, b) => a - b);
+  const pas = Math.max(1, Math.floor(points.length / 400));
+  const r = personne || moyen > PORTABLE ? [] : points.filter((_, i) => i % pas === 0);
+  memoire.set(objet, r);
+  return r;
+}
+/** Ce que quelqu'un a dans les mains : ce que ses mains suivent, et ce qui suit ses mains. */
+function objetsDe(a) {
+  const r = new Set();
+  for (const c of ['l', 'r']) {
+    if (a.prises[c]?.objet) r.add(a.prises[c].objet);
+    for (const o of a.os.get(`hand_${c}`).children) if (!o.isBone) r.add(o);
+  }
+  return r;
+}
+
+/** De combien de degrés quelqu'un regarde à côté de ce qu'on lui dit de regarder, et ce qu'il faudrait y changer. */
+function lireRegard(a) {
+  const but = a.vise();
+  if (!but) return null;
+  const oeil = lieu(a, 'eye_l').lerp(lieu(a, 'eye_r'), 0.5);
+  const vue = V(0, 0, 1).applyQuaternion(a.os.get('eye_l').getWorldQuaternion(new THREE.Quaternion()));
+  const ecart = Math.round((vue.angleTo(but.clone().sub(oeil)) * 180) / Math.PI);
+  const v = a.objet.worldToLocal(but.clone()).sub(a.objet.worldToLocal(oeil));
+  const cap = Math.round((Math.atan2(v.x, v.z) * 180) / Math.PI);
+  return { ecart, cap };
+}
+
 /**
- * Lit un plateau tel qu'il est en ce moment. Renvoie { mains, corps } :
+ * Lit un plateau tel qu'il est en ce moment. Renvoie { mains, corps, regards } :
  * mains : { a, qui, cote, contact, lieu, visible, taille (part de la hauteur de l'image), maux: [phrase] } pour chaque main de chaque acteur ;
- * corps : [phrase] pour chaque paire d'acteurs qui se traversent.
+ * corps : [phrase] pour des acteurs qui se traversent, un objet tenu qui entre dans un corps, un pied qui n'atteint pas son appui ;
+ * regards : [phrase] pour qui ne peut pas voir ce qu'il doit regarder.
  */
 export function controler(plateau) {
   const { camera, acteurs } = plateau;
@@ -85,7 +137,7 @@ export function controler(plateau) {
       if (etat?.bras.manque > (contact?.libre === 'air' ? 0.08 : 0.012))
         maux.unshift(`la main ${COTES[c]} n’arrive pas jusqu’à ce qu’elle tient : il manque ${cm(etat.bras.manque)}`);
       const t = traversees(a, c, volumes);
-      if (t?.d > 0.028) maux.push(`${t.nom} de ${cm(t.d)} dans ${t.b === a ? 'son propre corps' : `le corps de ${nomDe(t.b)}`}`);
+      if (t?.d > 0.028) maux.push(`${t.nom} de ${cm(t.d)} dans ${t.b === a ? 'son propre corps' : `le corps ${de(nomDe(t.b))}`}`);
       const place = lieu(a, `middle_01_${c}`);
       const e = place.clone().applyMatrix4(vue);
       const d = place.distanceTo(camera.position);
@@ -112,13 +164,41 @@ export function controler(plateau) {
         const p = lieu(a, nom);
         pire = Math.max(pire, e.profondeur(p.x, p.y, p.z, r * a.sq.echelle));
       }
-      if (pire > 0.06) corps.push(`le corps de ${nomDe(a)} entre de ${cm(pire)} dans celui de ${nomDe(b)}`);
+      if (pire > 0.06) corps.push(`le corps ${de(nomDe(a))} entre de ${cm(pire)} dans celui ${de(nomDe(b))}`);
     }
-  return { mains, corps };
+  const point = V();
+  for (const a of acteurs) {
+    for (const o of objetsDe(a)) {
+      const surface = surfaceDe(o);
+      for (const [b, e] of volumes) {
+        let pire = 0;
+        for (const q of surface) {
+          point.copy(q).applyMatrix4(o.matrixWorld);
+          pire = Math.max(pire, e.profondeur(point.x, point.y, point.z, 0));
+        }
+        if (pire > 0.03) corps.push(`ce que tient ${nomDe(a)} entre de ${cm(pire)} dans ${b === a ? 'son propre corps' : `le corps ${de(nomDe(b))}`}`);
+      }
+    }
+    for (const c of ['l', 'r']) {
+      const appui = a.prises[`pied_${c}`];
+      const manque = appui ? lieuPied(a, c, appui).distanceTo(lieu(a, `foot_${c}`)) : 0;
+      if (manque > 0.03) corps.push(`le pied ${c === 'l' ? 'gauche' : 'droit'} ${de(nomDe(a))} n’arrive pas jusqu’à son appui : il manque ${cm(manque)}`);
+    }
+  }
+  const regards = acteurs.flatMap((a) => {
+    const r = lireRegard(a);
+    if (!r || r.ecart < 30) return [];
+    const remede =
+      Math.abs(r.cap) > 70
+        ? `c’est à ${Math.abs(r.cap)}° vers sa ${r.cap > 0 ? 'gauche' : 'droite'}, tourner son corps`
+        : 'monter tete, ou rapprocher sa cible de la hauteur des yeux';
+    return [`${nomDe(a)} regarde à ${r.ecart}° de ce qu’on lui montre : ${remede}`];
+  });
+  return { mains, corps, regards };
 }
 
 /** Au-delà, un bras se voit forcé, même si chacune de ses articulations tient dans ses limites. */
-export const FORCE = 6;
+export const FORCE = 8;
 const HAUT = V(0, 1, 0);
 const TOUR = Math.PI / 12;
 /** Ce que l'on essaie de changer à la place de quelqu'un : [vers sa gauche, en hauteur, en avant, tour], d'abord à grands pas. */

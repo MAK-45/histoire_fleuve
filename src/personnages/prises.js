@@ -10,7 +10,8 @@
  *
  * Où : { objet, p } (l'objet peut bouger, la main le suit), { point } (un Vector3 que l'on peut déplacer), ou un repère du corps (sur).
  * Les directions se donnent dans les axes de l'objet, sinon dans ceux du personnage.
- * Partout : coude (vers où il pointe), evite (autres personnages à ne pas traverser), ecart (mètres).
+ * Partout : coude (vers où il pointe), evite (autres personnages à ne pas traverser), ecart (mètres), force : de 0, le bras du geste, à 1,
+ * la main sur la chose. Changée dans une action, elle fait venir la main, puis la fait repartir : prise.force = lisse(0.5, 1.3, t).
  */
 import * as THREE from 'three';
 
@@ -19,14 +20,20 @@ const oppose = (v) => v.map((x) => -x);
 const autreCote = (nom) => nom.replace(/[GD]$|_[lr]$/, (x) => ({ G: 'D', D: 'G', _l: '_r', _r: '_l' })[x]);
 /**
  * La prise de la main droite quand la gauche fait `cible` : ce qui est à gauche passe à droite, x change de signe (voir contacts.js).
- * Point et tableaux restent partagés : les changer dans une action déplace les deux mains.
+ * Point, tableaux et force restent partagés : les changer dans une action déplace les deux mains.
  */
-export const enMiroir = ({ sur, membre, ...cible }) => ({
-  ...cible,
-  miroir: true,
-  ...(sur && { sur: autreCote(sur) }),
-  ...(membre && { membre: { ...membre, de: autreCote(membre.de), vers: autreCote(membre.vers) } }),
-});
+export const enMiroir = (prise) => {
+  const { sur, membre } = prise;
+  return {
+    ...prise,
+    get force() {
+      return prise.force;
+    },
+    miroir: true,
+    ...(sur && { sur: autreCote(sur) }),
+    ...(membre && { membre: { ...membre, de: autreCote(membre.de), vers: autreCote(membre.vers) } }),
+  };
+};
 
 /**
  * Le poing fermé sur une barre : manche, barreau, corde, rame, verre, bouteille, cylindre.
@@ -115,6 +122,26 @@ export const cogner = ({ normale = [0, 0, 1], ...ou }) => ({ jeu: [20, 20, 120],
 
 /** Un objet posé debout sur la paume ouverte, tournée vers le ciel. rayon : celui de son pied. */
 export const porter = ({ rayon = 0.03, haut = [0, 1, 0], ...ou }) => ({ libre: 'paume', ...ou, paume: haut, main: { debout: rayon } });
+
+const FACONS = { barre, boule, pincer, braquer, plume, bord, plat, porter, entre };
+const GRANDEURS = ['rayon', 'largeur', 'epaisseur'];
+/**
+ * Un objet de la bibliothèque, pris par là où sa fiche dit qu'il se tient : a.saisir('r', prendre(pagaie, 'olive')). Sa taille dans la
+ * scène (ech) est suivie. autres : ce que l'on change, { p: [0, 1, 0] } pour une main plus haut, coude, pouce…
+ * Les prises d'un objet : npm run asset -- <mots>.
+ */
+export function prendre(objet, nom, autres = {}) {
+  const { par, dans, pour: _, ...ou } = objet.userData.prises?.[nom] ?? {};
+  if (!par)
+    throw new Error(
+      `${objet.name || 'Cet objet'} ne se prend pas par « ${nom} ». Choix : ${Object.keys(objet.userData.prises ?? {}).join(', ') || 'aucun ; ajouter prises à sa fiche'}.`,
+    );
+  const piece = dans ? objet.getObjectByName(dans) : objet;
+  piece.updateWorldMatrix(true, false);
+  const ech = tampon.setFromMatrixColumn(piece.matrixWorld, 0).length();
+  for (const k of GRANDEURS) if (ou[k] !== undefined) ou[k] *= ech;
+  return FACONS[par]({ objet: piece, ...ou, ...autres });
+}
 
 /** Milieu entre deux points mobiles, à recalculer dans une action de la scène. */
 export const milieu = (a, b, t = 0.5, r = new THREE.Vector3()) => r.copy(a).lerp(b, t);

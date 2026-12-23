@@ -24,4 +24,5 @@ export default {
   vue: { az: 0.62, el: 0.4 },
   ancres: { plateau: [0, 0.76, 0] },
   params: { tasse: { defaut: true, role: 'Pose une tasse sur le plateau' } },
+  prises: { dessus: { par: 'plat', p: [0, 0.77, 0.2], normale: [0, 1, 0], pour: 'une main à plat ; changer p pour l’endroit' } },
 };

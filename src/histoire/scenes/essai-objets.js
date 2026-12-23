@@ -3,8 +3,9 @@
  * Les objets sont des gabarits aux mesures vraies ; dans une scène du livre, prendre un asset.
  */
 import * as THREE from 'three';
+import { lisse } from '../../moteur/geo.js';
 import { positionRepere } from '../../personnages/contacts.js';
-import { amener, barre, bord, boule, braquer, cogner, entre, pincer, plat, plume, porter } from '../../personnages/prises.js';
+import { amener, barre, bord, boule, braquer, cogner, entre, pincer, plat, plume, porter, prendre } from '../../personnages/prises.js';
 import { boite, elle, essai, gabarit, lui, tige } from '../gabarits.js';
 
 const V = (...a) => new THREE.Vector3(...a);
@@ -36,28 +37,69 @@ export default {
   titre: 'Tenir des objets',
   horsRecit: true,
   plans: [
-    essai('boire', 'Porter un verre à ses lèvres', 'Un homme debout boit une gorgée, le verre penché contre ses lèvres.', async (p) => {
-      const a = await lui(p);
-      const v = verre(p, { rot: [-0.75, 0, 0] });
-      // Le bord du verre reste aux lèvres : le verre suit la bouche, la main suit le verre.
-      p.action(() => amener(v, [0, VERRE.h, -VERRE.rayon * 0.8], positionRepere(a, 'bouche')));
-      a.saisir('r', barre({ objet: v, p: [0, 0.055, 0], rayon: VERRE.rayon, pouce: 1, coude: [-0.6, -1, 0.2] }));
-    }),
-    essai('fumer', 'Une cigarette entre les doigts', 'Une femme tient une cigarette à ses lèvres, entre le pouce et l’index.', async (p) => {
-      const a = await elle(p);
-      const c = gabarit(p, 'cigarette', tige([0, 0, 0], [0, 0, 0.085], 0.004, '#efe6d2'), { rot: [0.25, -0.35, 0] });
-      p.action(() => amener(c, [0, 0, 0.006], positionRepere(a, 'bouche')));
-      a.saisir('r', pincer({ objet: c, p: [0, 0, 0.035], axe: [0, 0, 1], rayon: 0.004, coude: [-0.5, -1, 0.1] }));
-    }),
-    essai('telephoner', 'Un appareil contre l’oreille', 'Un homme tient un téléphone contre son oreille.', async (p) => {
-      // La pose amène la main à l'oreille ; l'appareil, plat, est mis dedans : son dos contre la paume, sa longueur le long des doigts.
-      const a = await lui(p, { geste: 'telephone' });
-      const t = gabarit(p, 'telephone', boite(0.07, 0.145, 0.011, '#2b2f36'));
-      a.tenir('r', t, { p: [0, 0.07, -0.006], axe: [1, 0, 0], paume: [0, 0, 1], main: { barre: 0.03 } });
-    }),
+    essai(
+      'boire',
+      'Porter un verre à ses lèvres',
+      'boire verre gorgée tasse bouteille gourde coupe chope lèvres café thé vin eau trinquer goulot',
+      'Un homme debout boit une gorgée, le verre penché contre ses lèvres.',
+      async (p) => {
+        const a = await lui(p);
+        const v = verre(p, { rot: [-0.75, 0, 0] });
+        // Le bord du verre reste aux lèvres : le verre suit la bouche, la main suit le verre.
+        p.action(() => amener(v, [0, VERRE.h, -VERRE.rayon * 0.8], positionRepere(a, 'bouche')));
+        a.saisir('r', barre({ objet: v, p: [0, 0.055, 0], rayon: VERRE.rayon, pouce: 1, coude: [-0.6, -1, 0.2] }));
+      },
+    ),
+    essai(
+      'prendre',
+      'Prendre une chose, puis la lâcher',
+      'prendre saisir attraper poser reposer déposer lâcher lever soulever servir ranger verre table se pencher penché',
+      'Un homme penché au-dessus d’une table repose un verre, retire sa main, puis le reprend.',
+      async (p) => {
+        p.poser('table', { pos: [0, 0, 0.72], tasse: false });
+        // Bien droit, on n'atteint pas une table : on se penche, et ce qui y est posé se prend par-dessus.
+        const a = await lui(p, { geste: 'penche' });
+        const v = verre(p, { pos: [-0.18, DESSUS, 0.5] });
+        const prise = boule({ objet: v, p: [0, 0.1, 0], rayon: 0.036, paume: [0, -1, 0] });
+        a.saisir('r', prise);
+        // À l'instant zéro, le verre est en main : c'est l'image fixe du téléphone. La main s'en va quand il est posé, revient avant qu'il bouge.
+        p.action((t) => {
+          const x = t % 8;
+          v.position.y = DESSUS + 0.16 * (1 - lisse(1.4, 2.4, x) + lisse(6.8, 8, x));
+          prise.force = 1 - lisse(2.6, 3.6, x) + lisse(5.6, 6.6, x);
+        });
+        a.regarder(v, { tete: 0.7 });
+      },
+      { de: [-2.1, 1.45, 1.3], vers: [0, 0.98, 0.25], focale: 38 },
+    ),
+    essai(
+      'fumer',
+      'Une cigarette entre les doigts',
+      'fumer cigarette cigare pipe joint mégot aiguille bague pièce pincer petit doigts allumette bouchée manger grignoter thermomètre',
+      'Une femme tient une cigarette à ses lèvres, entre le pouce et l’index.',
+      async (p) => {
+        const a = await elle(p);
+        const c = gabarit(p, 'cigarette', tige([0, 0, 0], [0, 0, 0.085], 0.004, '#efe6d2'), { rot: [0.25, -0.35, 0] });
+        p.action(() => amener(c, [0, 0, 0.006], positionRepere(a, 'bouche')));
+        a.saisir('r', pincer({ objet: c, p: [0, 0, 0.035], axe: [0, 0, 1], rayon: 0.004, coude: [-0.5, -1, 0.1] }));
+      },
+    ),
+    essai(
+      'telephoner',
+      'Un appareil contre l’oreille',
+      'téléphone téléphoner appel appeler portable combiné écouter oreille radio appareil',
+      'Un homme tient un téléphone contre son oreille.',
+      async (p) => {
+        // La pose amène la main à l'oreille ; l'appareil, plat, est mis dedans : son dos contre la paume, sa longueur le long des doigts.
+        const a = await lui(p, { geste: 'telephone' });
+        const t = gabarit(p, 'telephone', boite(0.07, 0.145, 0.011, '#2b2f36'));
+        a.tenir('r', t, { p: [0, 0.07, -0.006], axe: [1, 0, 0], paume: [0, 0, 1], main: { barre: 0.03 } });
+      },
+    ),
     essai(
       'ecrire',
       'Écrire à une table',
+      'écrire stylo crayon plume pinceau dessiner signer lettre papier feuille carnet noter peindre table bureau attablé',
       'Une femme attablée écrit : le stylo dans la main droite, la main gauche à plat sur la feuille.',
       async (p) => {
         const a = await attable(p, elle);
@@ -71,40 +113,76 @@ export default {
       },
       { de: [-0.95, 1.55, 1.75], vers: [0, 0.98, 0.35] },
     ),
-    essai('lire', 'Un livre ouvert dans les deux mains', 'Un homme debout lit un grand livre ouvert qu’il tient par les bords.', async (p) => {
-      const a = await lui(p, { geste: 'lire' });
-      const l = p.poser('livre', { pos: [0, 1.12, 0.36], ech: 0.72 });
-      l.rotation.set(0.75, Math.PI, 0, 'YXZ');
-      // Le livre lui fait face : sa gauche à lui est du côté des x négatifs du livre.
-      a.saisir('lr', bord({ objet: l, p: [-0.27, 0.02, 0.05], haut: [-1, 0, 0], dehors: [0, -1, 0], epaisseur: 0.022, coude: [0.6, -1, 0] }));
-      a.regarder([0, 1.12, 0.36], { tete: 0.8 });
-    }),
+    essai(
+      'lire',
+      'Un livre ouvert dans les deux mains',
+      'lire livre journal carte lettre page feuilleter album cahier tablette plateau cadre photo',
+      'Un homme debout lit un grand livre ouvert qu’il tient par les bords.',
+      async (p) => {
+        const a = await lui(p, { geste: 'lire' });
+        const l = p.poser('livre', { pos: [0, 1.12, 0.36], ech: 0.72 });
+        l.rotation.set(0.75, Math.PI, 0, 'YXZ');
+        // Le livre lui fait face : sa gauche à lui est du côté des x négatifs du livre.
+        a.saisir('lr', prendre(l, 'bords', { coude: [0.6, -1, 0] }));
+        a.regarder([0, 1.12, 0.36], { tete: 0.8 });
+      },
+    ),
     essai(
       'porte',
       'La main sur un bouton de porte',
+      'porte poignée bouton ouvrir fermer entrer sortir serrure loquet tiroir',
       'Un homme pose la main sur le bouton d’une porte fermée.',
       async (p) => {
         const porte = p.poser('porte', { pos: [0, 0, 0.55], rot: Math.PI });
         const a = await lui(p, { pos: [-0.16, 0, 0] });
-        a.saisir('r', boule({ objet: porte, p: [0.41, 1.02, 0.08], rayon: 0.03, paume: [0, 0, -1] }));
+        a.saisir('r', prendre(porte, 'bouton'));
         a.regarder([-0.4, 1.05, 0.5], { tete: 0.7 });
       },
       DEDANS,
     ),
-    essai('caisse', 'Porter une caisse à deux mains', 'Une femme porte une caisse de bois contre elle, une main de chaque côté.', async (p) => {
-      const a = await elle(p, { geste: 'porter' });
-      const c = gabarit(p, 'caisse', boite(0.42, 0.26, 0.3, '#a57a48'), { pos: [0, 0.92, 0.36] });
-      a.saisir('lr', entre({ objet: c, p: [0, 0.07, 0.02], largeur: 0.42, doigts: [0, -0.25, 1], coude: [0.6, -0.6, -0.6] }));
-    }),
-    essai('bol', 'Un bol entre les paumes', 'Un homme tient un bol au creux de ses deux mains, devant lui.', async (p) => {
-      const a = await lui(p);
-      const b = gabarit(p, 'bol', (k) => k.rond(0.075, 0.045, 0.075, [0, 0.045, 0], '#b8693c', { largeur: 0.02, longueur: 0.07, charge: 0.3 }), { pos: [0, 1.17, 0.36] });
-      a.saisir('lr', entre({ objet: b, p: [0, 0.04, 0], largeur: 0.146, rond: true }));
-      a.regarder([0, 1.2, 0.36], { tete: 0.7 });
-    }),
+    essai(
+      'ouvrir',
+      'Ouvrir une porte',
+      'ouvrir fermer porte tirer pousser battant entrer sortir portail volet armoire poignée entrouvrir',
+      'Un homme ouvre une porte en la tirant vers lui.',
+      async (p) => {
+        const porte = p.poser('porte', { pos: [0, 0, 0.55], rot: Math.PI });
+        const a = await lui(p, { pos: [-0.02, 0, 0] });
+        // Le bouton suit le battant, la main suit le bouton.
+        const battant = porte.getObjectByName('battant');
+        p.action((t) => (battant.rotation.y = -0.05 - 0.36 * (0.5 - 0.5 * Math.cos(t * 1.2))));
+        a.saisir('r', prendre(porte, 'bouton'));
+        a.regarder([-0.4, 1.3, 0.8], { tete: 0.7 });
+      },
+      DEDANS,
+    ),
+    essai(
+      'caisse',
+      'Porter une caisse à deux mains',
+      'caisse carton boîte porter coffre paquet colis soulever ballot meuble malle seau',
+      'Une femme porte une caisse de bois contre elle, une main de chaque côté.',
+      async (p) => {
+        const a = await elle(p, { geste: 'porter' });
+        const c = gabarit(p, 'caisse', boite(0.42, 0.26, 0.3, '#a57a48'), { pos: [0, 0.92, 0.36] });
+        a.saisir('lr', entre({ objet: c, p: [0, 0.07, 0.02], largeur: 0.42, doigts: [0, -0.25, 1], coude: [0.6, -0.6, -0.6] }));
+      },
+    ),
+    essai(
+      'bol',
+      'Un bol entre les paumes',
+      'bol écuelle ballon boule crâne vase lanterne ronde rond creux paumes offrir recueillir assiette soupe',
+      'Un homme tient un bol au creux de ses deux mains, devant lui.',
+      async (p) => {
+        const a = await lui(p);
+        const b = gabarit(p, 'bol', (k) => k.rond(0.075, 0.045, 0.075, [0, 0.045, 0], '#b8693c', { largeur: 0.02, longueur: 0.07, charge: 0.3 }), { pos: [0, 1.17, 0.36] });
+        a.saisir('lr', entre({ objet: b, p: [0, 0.04, 0], largeur: 0.146, rond: true }));
+        a.regarder([0, 1.2, 0.36], { tete: 0.7 });
+      },
+    ),
     essai(
       'valise',
       'Une valise au bout du bras',
+      'valise sac seau panier bagage mallette pendre bout bras anse lanterne porter marche marcher',
       'Une femme marche, une valise à la main.',
       async (p) => {
         const a = await elle(p, { geste: 'marche' });
@@ -127,6 +205,7 @@ export default {
     essai(
       'canne',
       'S’appuyer sur une canne',
+      'canne pommeau appuyer s’appuyer boiter vieillard vieux bâton béquille parapluie',
       'Un homme s’appuie sur le pommeau d’une canne plantée à côté de lui.',
       async (p) => {
         const a = await lui(p);
@@ -138,6 +217,7 @@ export default {
     essai(
       'baton',
       'Un long bâton planté',
+      'bâton lance pique hampe drapeau perche pieu bourdon mât tige barre poteau planté debout balai',
       'Une femme tient un long bâton planté devant elle.',
       async (p) => {
         const a = await elle(p);
@@ -147,14 +227,21 @@ export default {
       },
       { vers: [-0.05, 1, 0.1], de: [-1.5, 1.4, 2.7] },
     ),
-    essai('epee', 'Brandir une lame', 'Un homme tient une épée dressée devant lui.', async (p) => {
-      const a = await lui(p, { expression: 'determination' });
-      const e = epee(p, { pos: [-0.3, 1.16, 0.36], rot: [0.35, 0, 0.2] });
-      a.saisir('r', barre({ objet: e, p: [0, 0.08, 0], rayon: 0.014, pouce: 1 }));
-    }),
+    essai(
+      'epee',
+      'Brandir une lame',
+      'épée lame sabre cimeterre couteau poignard dague brandir menacer torche marteau massue gourdin arme cylindre matraque',
+      'Un homme tient une épée dressée devant lui.',
+      async (p) => {
+        const a = await lui(p, { expression: 'determination' });
+        const e = epee(p, { pos: [-0.3, 1.16, 0.36], rot: [0.35, 0, 0.2] });
+        a.saisir('r', barre({ objet: e, p: [0, 0.08, 0], rayon: 0.014, pouce: 1 }));
+      },
+    ),
     essai(
       'sabrer',
       'Une lame qui suit un geste filmé',
+      'coup épée sabre frapper combat attaque hache fouet abattre trancher bâton gourdin arme filmé',
       'Un homme donne un coup d’épée.',
       async (p) => {
         const a = await lui(p, { geste: 'coupEpee', expression: 'effort' });
@@ -166,6 +253,7 @@ export default {
     essai(
       'pagaie',
       'Pagayer, une main en haut, une main en bas',
+      'pagaie rame ramer pagayer canoë barque pirogue aviron perche pelle bêche balai fourche faux',
       'Un homme assis plonge une pagaie du côté gauche.',
       async (p) => {
         const a = await lui(p, { geste: 'assisChaise', assise: 0.45 });
@@ -173,8 +261,8 @@ export default {
         const r = p.poser('pagaie', { pos: [0.52, 0.02, 0.52] });
         r.rotation.set(-0.12, 0, 0.33);
         // La main du haut coiffe l'olive ; celle du bas serre le manche.
-        a.saisir('r', boule({ objet: r, p: [0, 1.47, 0], rayon: 0.022, paume: [0, -1, 0] }));
-        a.saisir('l', barre({ objet: r, p: [0, 0.78, 0], rayon: 0.016 }));
+        a.saisir('r', prendre(r, 'olive'));
+        a.saisir('l', prendre(r, 'manche'));
         a.regarder([0.3, 0.9, 3], { tete: 0.6 });
       },
       { vers: [0.05, 0.85, 0.2], de: [-1.5, 1.4, 2.7], focale: 40 },
@@ -182,6 +270,7 @@ export default {
     essai(
       'corde',
       'Tirer sur une corde',
+      'corde tirer tension traîner amarre câble laisse rêne rênes haler hisser filet chaîne',
       'Un homme, de profil, tire à deux mains sur une corde tendue.',
       async (p) => {
         // On tire de profil : la corde passe en travers, devant le ventre, et les avant-bras la prennent d'équerre.
@@ -197,6 +286,7 @@ export default {
     essai(
       'trancher',
       'Couper du pain',
+      'couper trancher pain couteau cuisine cuisiner viande table découper scie scier planche',
       'Une femme debout coupe un pain sur une table, l’autre main posée dessus.',
       async (p) => {
         const a = await elle(p, { pos: [0.08, 0, 0.08] });
@@ -220,25 +310,38 @@ export default {
       },
       { vers: [0, 1.1, 0.25] },
     ),
-    essai('service', 'Porter un verre sur la paume', 'Un homme porte un verre debout sur sa paume ouverte.', async (p) => {
-      const a = await lui(p);
-      const v = verre(p, { pos: [-0.22, 1.22, 0.27] });
-      a.saisir('r', porter({ objet: v, rayon: VERRE.rayon, coude: [-0.4, -1, 0] }));
-      a.regarder([-0.22, 1.28, 0.27], { tete: 0.5 });
-    }),
-    essai('lancer', 'Une pierre prête à partir', 'Une femme lève une pierre, le bras armé en arrière.', async (p) => {
-      const a = await elle(p, { rot: -0.4 });
-      const s = gabarit(p, 'pierre', (k) => k.rond(0.036, 0.034, 0.036, [0, 0, 0], '#77706a', { largeur: 0.016, longueur: 0.04, charge: 0.4 }));
-      p.action((t) => s.position.set(-0.44, 1.6 + 0.02 * Math.sin(t * 2), -0.02 - 0.03 * Math.sin(t * 2)).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -0.4));
-      a.saisir('r', boule({ objet: s, rayon: 0.034, coude: [-1, -0.2, -0.3] }));
-      a.regarder([1.2, 1.4, 3], { tete: 0.7 });
-    }),
+    essai(
+      'service',
+      'Porter un verre sur la paume',
+      'plateau servir verre paume porter serveur offrir posé debout bougie chandelier',
+      'Un homme porte un verre debout sur sa paume ouverte.',
+      async (p) => {
+        const a = await lui(p);
+        const v = verre(p, { pos: [-0.22, 1.22, 0.27] });
+        a.saisir('r', porter({ objet: v, rayon: VERRE.rayon, coude: [-0.4, -1, 0] }));
+        a.regarder([-0.22, 1.28, 0.27], { tete: 0.5 });
+      },
+    ),
+    essai(
+      'lancer',
+      'Une pierre prête à partir',
+      'lancer pierre jeter caillou balle boule projectile grenade fruit fronde',
+      'Une femme lève une pierre, le bras armé en arrière.',
+      async (p) => {
+        const a = await elle(p, { rot: -0.4 });
+        const s = gabarit(p, 'pierre', (k) => k.rond(0.036, 0.034, 0.036, [0, 0, 0], '#77706a', { largeur: 0.016, longueur: 0.04, charge: 0.4 }));
+        p.action((t) => s.position.set(-0.44, 1.6 + 0.02 * Math.sin(t * 2), -0.02 - 0.03 * Math.sin(t * 2)).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -0.4));
+        a.saisir('r', boule({ objet: s, rayon: 0.034, coude: [-1, -0.2, -0.3] }));
+        a.regarder([1.2, 1.4, 3], { tete: 0.7 });
+      },
+    ),
     essai(
       'echelle',
       'Grimper à une échelle',
+      'échelle grimper barreau barreaux monter descendre escalader grille cage barrière mât',
       'Un homme grimpe à une échelle, mains et pieds sur les barreaux.',
       async (p) => {
-        const a = await lui(p, { pos: [0, 0.42, 0] });
+        const a = await lui(p, { pos: [0, 0.2, 0] });
         const e = gabarit(
           p,
           'echelle',
@@ -248,27 +351,40 @@ export default {
           },
           { pos: [0, 0, 0.42], rot: [0.08, 0, 0] },
         );
-        a.saisir('r', barre({ objet: e, p: [-0.14, 2.1, 0], axe: [1, 0, 0], rayon: 0.015 }));
-        a.saisir('l', barre({ objet: e, p: [0.14, 1.8, 0], axe: [1, 0, 0], rayon: 0.015 }));
-        a.appuyer('l', { objet: e, p: [0.12, 0.3, -0.06] });
-        a.appuyer('r', { objet: e, p: [-0.12, 0.6, -0.06] });
+        a.saisir('r', barre({ objet: e, p: [-0.14, 1.8, 0], axe: [1, 0, 0], rayon: 0.015 }));
+        a.saisir('l', barre({ objet: e, p: [0.14, 1.5, 0], axe: [1, 0, 0], rayon: 0.015 }));
+        a.appuyer('l', { objet: e, p: [0.12, 0.6, -0.06] });
+        a.appuyer('r', { objet: e, p: [-0.12, 0.3, -0.06] });
         a.regarder([0, 3, 0.6], { tete: 0.6 });
       },
       { vers: [0, 1.25, 0.2], de: [-2.1, 1.7, 1.9], focale: 34, format: 0.8 },
     ),
-    essai('rampe', 'Les deux mains sur une rampe', 'Une femme s’appuie des deux mains sur une rampe, devant elle.', async (p) => {
-      const a = await elle(p);
-      const r = gabarit(p, 'rampe', tige([-1.1, 0, 0], [1.1, 0, 0], 0.022, '#6d4a2d'), { pos: [0, 0.98, 0.36] });
-      a.saisir('lr', barre({ objet: r, p: [0.3, 0, 0], axe: [1, 0, 0], rayon: 0.022, paume: [0, -1, 0] }));
-    }),
-    essai('muret', 'Une main sur un rebord', 'Un homme pose la main sur le haut d’un muret.', async (p) => {
-      const a = await lui(p);
-      gabarit(p, 'muret', boite(1.6, 1, 0.14, '#a89a84'), { pos: [0, 0, 0.42] });
-      a.saisir('r', bord({ point: V(-0.26, 1, 0.38), dehors: [0, 0, 1], epaisseur: 0.12 }));
-    }),
+    essai(
+      'rampe',
+      'Les deux mains sur une rampe',
+      'rampe garde-fou balustrade balcon bastingage barrière barreau guidon volant s’appuyer deux mains',
+      'Une femme s’appuie des deux mains sur une rampe, devant elle.',
+      async (p) => {
+        const a = await elle(p);
+        const r = gabarit(p, 'rampe', tige([-1.1, 0, 0], [1.1, 0, 0], 0.022, '#6d4a2d'), { pos: [0, 0.98, 0.36] });
+        a.saisir('lr', barre({ objet: r, p: [0.3, 0, 0], axe: [1, 0, 0], rayon: 0.022, paume: [0, -1, 0] }));
+      },
+    ),
+    essai(
+      'muret',
+      'Une main sur un rebord',
+      'muret rebord mur bord fenêtre plat-bord barque rive bassin s’appuyer poser puits',
+      'Un homme pose la main sur le haut d’un muret.',
+      async (p) => {
+        const a = await lui(p);
+        gabarit(p, 'muret', boite(1.6, 1, 0.14, '#a89a84'), { pos: [0, 0, 0.42] });
+        a.saisir('r', bord({ point: V(-0.26, 1, 0.38), dehors: [0, 0, 1], epaisseur: 0.12 }));
+      },
+    ),
     essai(
       'mur',
       'Une main à plat contre un mur',
+      'mur paroi vitre à plat pousser toucher rocher porte s’appuyer arbre tronc tâtonner champ force',
       'Une femme s’appuie d’une main contre un mur.',
       async (p) => {
         const a = await elle(p, { rot: 0.2 });
@@ -280,6 +396,7 @@ export default {
     essai(
       'frapper',
       'Frapper à une porte',
+      'frapper porte cogner toquer poing table tambouriner taper',
       'Un homme frappe à une porte, le poing fermé.',
       async (p) => {
         p.poser('porte', { pos: [0, 0, 0.6], rot: Math.PI });
@@ -293,6 +410,7 @@ export default {
     essai(
       'ramasser',
       'Prendre une chose posée au sol',
+      'ramasser sol terre prendre cueillir pierre herbe creuser fouiller à genoux tombé',
       'Une femme à genoux se penche et prend une pierre posée par terre.',
       async (p) => {
         const a = await elle(p, { geste: 'pencheSurSesTalons' });
@@ -302,16 +420,23 @@ export default {
       },
       { vers: [-0.05, 0.55, 0.2], de: [-1.5, 1.2, 2.1] },
     ),
-    essai('braquer', 'Pointer un petit objet', 'Une femme pointe une clef devant elle.', async (p) => {
-      const a = await elle(p);
-      // L'objet prolonge la main : on le pointe dans l'axe de l'avant-bras.
-      const c = gabarit(p, 'clef', tige([0, 0, 0], [0, 0, 0.12], 0.007, '#b08a3e'), { pos: [-0.2, 1.24, 0.4], rot: [-0.1, 0.15, 0] });
-      a.saisir('r', braquer({ objet: c, p: [0, 0, 0.02], rayon: 0.007 }));
-      a.regarder([-0.1, 1.2, 0.9], { tete: 0.7 });
-    }),
+    essai(
+      'braquer',
+      'Pointer un petit objet',
+      'braquer pointer clef clé stylet baguette télécommande pistolet lampe torche doigt appareil montrer viser',
+      'Une femme pointe une clef devant elle.',
+      async (p) => {
+        const a = await elle(p);
+        // L'objet prolonge la main : on le pointe dans l'axe de l'avant-bras.
+        const c = gabarit(p, 'clef', tige([0, 0, 0], [0, 0, 0.12], 0.007, '#b08a3e'), { pos: [-0.2, 1.24, 0.4], rot: [-0.1, 0.15, 0] });
+        a.saisir('r', braquer({ objet: c, p: [0, 0, 0.02], rayon: 0.007 }));
+        a.regarder([-0.1, 1.2, 0.9], { tete: 0.7 });
+      },
+    ),
     essai(
       'arc',
       'Bander un arc',
+      'arc flèche tirer bander viser corde chasse chasseur archer',
       'Un homme de profil bande un arc : un bras tendu, la main de la corde à la joue.',
       async (p) => {
         // Le tireur tourne le flanc gauche vers la cible : le bras de l'arc part sur le côté.

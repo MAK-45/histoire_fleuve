@@ -10,4 +10,5 @@ export default {
     lame: { defaut: '#aebbc8', role: 'Couleur de l’acier' },
     or: { defaut: '#d9a03a', role: 'Couleur de la garde et du pommeau' },
   },
+  prises: { poignee: { par: 'barre', p: [0, 0, 0], rayon: 0.024, pouce: 1, pour: 'le poing, pouce vers la lame' } },
 };

@@ -6,4 +6,7 @@ export default {
   dimensions: { l: 0.5, h: 0.96, p: 0.52 },
   vue: { az: 0.6, el: 0.3 },
   ancres: { assise: [0, 0.53, 0], dossier: [0, 0.8, -0.2] },
+  prises: {
+    dossier: { par: 'bord', p: [0.1, 0.97, -0.267], haut: [0, 1, 0], dehors: [0, 0, 1], epaisseur: 0.036, pour: 'de derrière, une main sur le haut du dossier' },
+  },
 };

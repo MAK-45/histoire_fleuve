@@ -90,6 +90,7 @@ Porte ancienne à quatre panneaux dans son chambranle, qui s’entrouvre vers l�
 - Keywords: door, doorway, threshold, door frame, open, ajar, handle, knob, entrance, bedroom, house, indoor
 - Taille : 1.18 × 2.24 × 0.2 m (largeur, hauteur, profondeur)
 - Ancres : poignee [0.38, 1.02, 0.06] ; centre [0, 1.05, 0]
+- Se tient par (skill `tenir-et-toucher`) : `bouton`, de l’intérieur ; il suit le battant ; `boutonDehors`, de l’autre côté de la porte
 - Paramètre `l` (0.94) : Largeur de l’ouverture
 - Paramètre `h` (2.1) : Hauteur de l’ouverture
 - Paramètre `angle` (0) : Ouverture du battant en radians ; la scène peut aussi tourner l’objet nommé « battant »
@@ -124,6 +125,7 @@ Tasse à anse en céramique, remplie d’une boisson sombre.
 - Keywords: cup, mug, coffee, tea, hot chocolate, drink, ceramic, tableware, kitchen, breakfast, prop
 - Taille : 0.13 × 0.1 × 0.1 m (largeur, hauteur, profondeur)
 - Ancres : surface [0, 0.085, 0] ; anse [0.06, 0.05, 0]
+- Se tient par (skill `tenir-et-toucher`) : `main`, une main autour ; `deuxMains`, les deux paumes autour
 - Code : src/assets/cuisine/tasse/ (argile, cinema, encre, facettes, papier, peinture)
 
 ## dormeurs
@@ -158,6 +160,7 @@ Tronçon de tige de métal rouge vif, lisse et droite. Bout à bout, les tronço
 - Mots-clés : tige, barre, barreau, poteau, tube, métal, rouge, verticale, pilier, colonne, perche, infini, dormeurs, chambre
 - Keywords: rod, red rod, bar, pole, metal, tube, pillar, vertical, endless, sleepers, chamber
 - Taille : 0.04 × 2.1 × 0.04 m (largeur, hauteur, profondeur)
+- Se tient par (skill `tenir-et-toucher`) : `tige`, changer p pour la hauteur de la main
 - Paramètre `longueur` (2.1) : Longueur du tronçon, en mètres ; origine en bas
 - Paramètre `rayon` (0.017) : Rayon, en mètres
 - Paramètre `couleur` ('#d21f22') : Couleur du métal
@@ -332,6 +335,7 @@ Pagaie simple en bois, pale vers le bas, olive en haut du manche. Longueur 1,5 m
 - Keywords: paddle, oar, row, canoe, boat, blade, shaft, wood, prop, handheld
 - Taille : 0.2 × 1.5 × 0.05 m (largeur, hauteur, profondeur)
 - Ancres : olive [0, 1.48, 0] ; mainBasse [0, 0.72, 0] ; pale [0, 0.25, 0]
+- Se tient par (skill `tenir-et-toucher`) : `olive`, la main du haut, par-dessus ; `manche`, la main du bas
 - Code : src/assets/embarcation/pagaie/ (argile, cinema, encre, facettes, papier, peinture)
 
 ### pirogue : Pirogue aérienne
@@ -399,6 +403,7 @@ Chaise en bois à dossier ajouré, avec un coussin rouge noué. Assise à 45 cm.
 - Keywords: chair, seat, wooden chair, kitchen chair, cushion, sit, furniture, dining, indoor
 - Taille : 0.5 × 0.96 × 0.52 m (largeur, hauteur, profondeur)
 - Ancres : assise [0, 0.53, 0] ; dossier [0, 0.8, -0.2]
+- Se tient par (skill `tenir-et-toucher`) : `dossier`, de derrière, une main sur le haut du dossier
 - Code : src/assets/mobilier/chaise/ (argile, cinema, encre, facettes, papier, peinture)
 
 ### chevet : Table de chevet
@@ -421,6 +426,7 @@ Lampe à pétrole en laiton, cheminée de verre et flamme allumée. Origine sous
 - Keywords: oil lamp, kerosene lamp, lamp, light, flame, evening, night, bedroom, brass, antique, lit
 - Taille : 0.16 × 0.44 × 0.16 m (largeur, hauteur, profondeur)
 - Ancres : flamme [0, 0.27, 0]
+- Se tient par (skill `tenir-et-toucher`) : `corps`, une main autour du réservoir ; `dessous`, le pied sur la paume
 - Paramètre `laiton` ('#c8913b') : Couleur du métal
 - Paramètre `allumee` (true) : Flamme et halo présents
 - Code : src/assets/mobilier/lampe/ (peinture)
@@ -448,6 +454,7 @@ Table rectangulaire à tiroir, plateau en planches, avec une tasse posée dessus
 - Keywords: table, desk, wooden table, drawer, dining, kitchen, meal, furniture, indoor, tavern
 - Taille : 1.2 × 0.76 × 0.72 m (largeur, hauteur, profondeur)
 - Ancres : plateau [0, 0.76, 0]
+- Se tient par (skill `tenir-et-toucher`) : `dessus`, une main à plat ; changer p pour l’endroit
 - Paramètre `tasse` (true) : Pose une tasse sur le plateau
 - Code : src/assets/mobilier/table/ (argile, cinema, encre, facettes, papier, peinture)
 
@@ -602,6 +609,7 @@ Gigantesque sabre à lame courbe et large, garde dorée. Origine au milieu de la
 - Keywords: scimitar, sabre, sword, blade, weapon, curved sword, steel, executioner, guard, fight, sharp
 - Taille : 0.5 × 1.85 × 0.08 m (largeur, hauteur, profondeur)
 - Ancres : poignee [0, 0, 0] ; pointe [0.1, 1.65, 0]
+- Se tient par (skill `tenir-et-toucher`) : `poignee`, le poing, pouce vers la lame
 - Paramètre `lame` ('#aebbc8') : Couleur de l’acier
 - Paramètre `or` ('#d9a03a') : Couleur de la garde et du pommeau
 - Code : src/assets/objet/cimeterre/ (peinture)
@@ -613,6 +621,7 @@ Petite tige de métal, grosse comme un crayon, lisse, au bout effilé. Couché l
 - Mots-clés : crayon, stylet, métal, arme, tube, petit, pointer, viser, stylo, objet
 - Keywords: pencil, stylus, metal, weapon, rod, pen, aim, small, object
 - Taille : 0.016 × 0.016 × 0.17 m (largeur, hauteur, profondeur)
+- Se tient par (skill `tenir-et-toucher`) : `ecrire`, comme un crayon ; `pointer`, comme une arme ou une baguette
 - Code : src/assets/objet/crayon/ (peinture)
 
 ### cylindre : Cylindre de métal
@@ -623,6 +632,7 @@ Cylindre de métal gris, creux et très léger, fermé par un couvercle ; ouvert
 - Keywords: cylinder, metal, container, canister, lid, buckle, grey, can, wrist, object
 - Taille : 0.5 × 0.77 × 0.46 m (largeur, hauteur, profondeur)
 - Ancres : boucle [-0.24, 0.735, 0]
+- Se tient par (skill `tenir-et-toucher`) : `main`, à pleine main ; pouce: 1 pour frapper avec le fond ; `dessous`, debout sur la paume ; `deuxMains`, entre les deux paumes
 - Paramètre `fin` (true) : Touches fines, pour un cylindre vu de près ; faux au milieu d’une foule
 - Paramètre `ouvert` (0) : Angle du couvercle levé, en radians ; 0 : fermé
 - Code : src/assets/objet/cylindre/ (peinture)
@@ -634,6 +644,7 @@ Drapeau à bandes horizontales qui flotte au bout de sa hampe. Origine au pied d
 - Mots-clés : drapeau, pavillon, bannière, étendard, hampe, mât, empire, pays, nation, port, navire, vent, flotter, ville
 - Keywords: flag, banner, ensign, standard, pole, empire, country, nation, harbour, ship, wind, waving, city
 - Taille : 1.6 × 2.6 × 0.2 m (largeur, hauteur, profondeur)
+- Se tient par (skill `tenir-et-toucher`) : `hampe`, changer p pour la hauteur de la main
 - Paramètre `bandes` (['#231f22','#e2b13c']) : Couleurs des bandes, de haut en bas
 - Paramètre `largeur` (1.5) : Longueur de l’étoffe, en mètres
 - Paramètre `hauteur` (1) : Hauteur de l’étoffe
@@ -649,6 +660,7 @@ Grand livre ancien ouvert à plat, relié de cuir. Chaque page porte du texte ou
 - Keywords: book, open book, page, reading, manuscript, illumination, miniature, paradise, heaven, hell, religion, knowledge, library, tome
 - Taille : 0.58 × 0.06 × 0.38 m (largeur, hauteur, profondeur)
 - Ancres : pageGauche [-0.14, 0.05, 0] ; pageDroite [0.14, 0.05, 0]
+- Se tient par (skill `tenir-et-toucher`) : `bords`, à donner aux deux mains (lr), le livre tourné vers qui le lit
 - Paramètre `gauche` ('paradis') : Page de gauche : texte, paradis ou enfer
 - Paramètre `droite` ('enfer') : Page de droite : texte, paradis ou enfer
 - Paramètre `cuir` ('#6b3326') : Couleur de la reliure
@@ -672,6 +684,7 @@ Bol, assiette ou plat rectangulaire, vide, du même métal gris que le cylindre 
 - Mots-clés : récipient, bol, assiette, plat, gamelle, métal, gris, vide, vaisselle, objet
 - Keywords: container, bowl, plate, dish, tray, metal, grey, empty, tableware
 - Taille : 0.36 × 0.085 × 0.36 m (largeur, hauteur, profondeur)
+- Se tient par (skill `tenir-et-toucher`) : `deuxMains`, entre les deux paumes
 - Paramètre `forme` ('bol') : bol, assiette, plat, ou anneau : celui qui le tient en place
 - Code : src/assets/objet/recipient/ (peinture)
 

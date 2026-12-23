@@ -13,7 +13,8 @@ export default {
   dimensions: { l: 0.16, h: 0.34, p: 0.16 },
   vue: { az: 0.6, el: 0.2 },
   fond: ['#6b4a3a', '#2f1f2c'],
-  ancres: { anse: [0, 0.33, 0], flamme: [0, 0.17, 0] },
+  ancres: { flamme: [0, 0.17, 0] },
+  prises: { anse: { par: 'barre', p: [0, 0.335, 0], axe: [1, 0, 0], rayon: 0.005, pour: 'au bout du bras, ou levée pour éclairer' } },
   params: { allumee: { defaut: true, role: 'La flamme brûle et vacille' } },
 };
 ```

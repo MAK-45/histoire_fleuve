@@ -11,4 +11,9 @@ export default {
     fin: { defaut: true, role: 'Touches fines, pour un cylindre vu de près ; faux au milieu d’une foule' },
     ouvert: { defaut: 0, role: 'Angle du couvercle levé, en radians ; 0 : fermé' },
   },
+  prises: {
+    main: { par: 'barre', p: [0, 0.36, 0], rayon: 0.224, pour: 'à pleine main ; pouce: 1 pour frapper avec le fond' },
+    dessous: { par: 'porter', p: [0, 0, 0], rayon: 0.222, pour: 'debout sur la paume' },
+    deuxMains: { par: 'entre', p: [0, 0.36, 0], largeur: 0.448, rond: true, pour: 'entre les deux paumes' },
+  },
 };

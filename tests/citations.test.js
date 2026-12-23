@@ -12,11 +12,15 @@ import reglesLint from '../eslint.config.js';
 import { lireFiches, RACINE } from '../scripts/fiches.js';
 import { FAMILLES_GESTES } from '../src/personnages/gestes.js';
 import { PIECES } from '../src/personnages/listes.js';
+import { REPERES } from '../src/personnages/peau.js';
 import { POSES } from '../src/personnages/poses.js';
+import * as FACONS from '../src/personnages/prises.js';
 import { EXPRESSIONS } from '../src/personnages/visage.js';
 import { AMBIANCES } from '../src/styles/peinture/index.js';
 
-const ASSETS = new Map((await lireFiches()).map((f) => [f.id, new Set(['pos', 'rot', 'ech', 'dans', 'graine', ...Object.keys(f.params ?? {})])]));
+const fiches = await lireFiches();
+const ASSETS = new Map(fiches.map((f) => [f.id, new Set(['pos', 'rot', 'ech', 'dans', 'graine', ...Object.keys(f.params ?? {})])]));
+const PRISES = new Map(fiches.map((f) => [f.id, Object.keys(f.prises ?? {})]));
 const GESTES = new Set([...Object.keys(POSES), ...Object.values(FAMILLES_GESTES).flatMap(Object.keys)]);
 const TABLES = {
   geste: GESTES,
@@ -28,6 +32,8 @@ const TABLES = {
 /** Tout ce qui ne va pas dans un module, en une phrase chacun. */
 function relire(code) {
   const fautes = [];
+  // Ce que chaque nom désigne : « const pagaie = p.poser('pagaie', …) ».
+  const objets = new Map();
   const verifier = (sorte, n) => {
     if (typeof n?.value === 'string' && !TABLES[sorte].has(n.value)) fautes.push(`${sorte} inconnu : ${n.value}`);
   };
@@ -39,8 +45,13 @@ function relire(code) {
       const nom = n.key.name ?? n.key.value;
       if (['geste', 'expression', 'piece'].includes(nom)) verifier(nom, n.value);
     }
+    if (n.type === 'VariableDeclarator' && n.init?.callee?.property?.name === 'poser') objets.set(n.id.name, n.init.arguments[0]?.value);
     const appel = n.type === 'CallExpression' && n.callee.property?.name;
     const [a, b] = n.arguments ?? [];
+    if (n.type === 'CallExpression' && n.callee.name === 'prendre' && PRISES.has(objets.get(a?.name))) {
+      const permis = PRISES.get(objets.get(a.name));
+      if (!permis.includes(b?.value)) fautes.push(`${objets.get(a.name)} ne se tient pas par « ${b?.value} » (choix : ${permis.join(', ')})`);
+    }
     if (appel === 'poser' && typeof a?.value === 'string') {
       const permis = ASSETS.get(a.value);
       if (!permis) fautes.push(`asset inconnu : ${a.value}`);
@@ -70,6 +81,25 @@ test('une faute se dit clairement', () => {
     'geste inconnu : assi',
   ]);
   assert.match(relire("p.poser('table', { nappe: true });")[0], /^table n’a pas de paramètre nappe \(choix : /);
+  assert.deepEqual(relire("const r = p.poser('pagaie'); a.saisir('r', prendre(r, 'pale')); a.saisir('l', prendre(r, 'manche'));"), [
+    'pagaie ne se tient pas par « pale » (choix : olive, manche)',
+  ]);
+});
+
+test('la skill des mains ne cite que des gestes réglés, des prises, des poses et des repères qui existent', async () => {
+  const lire = (f) => readFile(join(RACINE, f), 'utf8');
+  const essais = new Set();
+  for (const s of ['essai-objets', 'essai-corps']) for (const [, id] of (await lire(`src/histoire/scenes/${s}.js`)).matchAll(/\bessai\(\s*'(\w+)'/g)) essais.add(id);
+  const texte = (await Promise.all(['SKILL.md', 'reglages.md'].map((f) => lire(`.claude/skills/tenir-et-toucher/${f}`)))).join('\n');
+  const tous = (re, dans = texte) => [...dans.matchAll(re)].map((m) => m[1]);
+  // La dernière colonne du tableau des façons de tenir, puis « Geste `x` » et « Gestes `x`, `y` ».
+  const colonne = texte.split('| Geste à recopier')[1].split('\n\n')[0].split('\n').slice(2);
+  const cites = [...colonne.map((l) => l.split('|').at(-2)), ...tous(/Gestes? ((?:`\w+`(?:, )?)+)/g)].flatMap((l) => tous(/`(\w+)`/g, l));
+  assert.ok(cites.length > 40, `${cites.length} gestes relus`);
+  for (const g of cites) assert.ok(essais.has(g), `le geste « ${g} » n’est pas réglé`);
+  for (const f of tous(/\b(\w+)\(\{/g)) assert.ok(FACONS[f], `la prise ${f} n’existe pas`);
+  for (const g of tous(/geste: '(\w+)'/g)) assert.ok(GESTES.has(g), `la pose ${g} n’existe pas`);
+  for (const r of tous(/sur: '(\w+)'/g)) assert.ok(REPERES[r.replace(/D$/, 'G')], `le repère ${r} n’existe pas`);
 });
 
 test('l’index des plans déjà tournés mène à des plans qui existent', async () => {

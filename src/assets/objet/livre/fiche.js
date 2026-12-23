@@ -12,4 +12,7 @@ export default {
     cuir: { defaut: '#6b3326', role: 'Couleur de la reliure' },
   },
   ancres: { pageGauche: [-0.14, 0.05, 0], pageDroite: [0.14, 0.05, 0] },
+  prises: {
+    bords: { par: 'bord', p: [-0.285, 0.02, 0.05], haut: [-1, 0, 0], dehors: [0, -1, 0], epaisseur: 0.035, pour: 'à donner aux deux mains (lr), le livre tourné vers qui le lit' },
+  },
 };

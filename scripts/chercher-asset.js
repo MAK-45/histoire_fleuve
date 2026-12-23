@@ -29,5 +29,6 @@ else {
     const params = Object.keys(f.params || {});
     console.log(`  p.poser('${f.id}'${params.length ? `, { ${params.join(', ')} }` : ''})   ${f.dimensions.l} × ${f.dimensions.h} × ${f.dimensions.p} m`);
     if (f.ancres) console.log(`  ancres : ${Object.keys(f.ancres).join(', ')}`);
+    for (const [nom, p] of Object.entries(f.prises ?? {})) console.log(`  a.saisir('${p.par === 'entre' ? 'lr' : 'r'}', prendre(o, '${nom}'))   ${p.pour}`);
   }
 }

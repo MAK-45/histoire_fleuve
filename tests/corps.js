@@ -12,13 +12,13 @@ import { RACINE } from '../scripts/fiches.js';
 /** Ce que l'on a regardé et accepté : scène, plan, début de la phrase, et pourquoi. */
 const ADMIS = {
   'ch01-s01': [
-    ['etreinte', 'le corps de', 'un corps à corps : ils se serrent l’un contre l’autre'],
-    ['cri', 'le corps de', 'un corps à corps'],
-    ['porte', 'le corps de', 'un corps à corps'],
-    ['mort', 'le corps de', 'un corps à corps'],
+    ['etreinte', 'le corps d', 'un corps à corps : ils se serrent l’un contre l’autre'],
+    ['cri', 'le corps d', 'un corps à corps'],
+    ['porte', 'le corps d', 'un corps à corps'],
+    ['mort', 'le corps d', 'un corps à corps'],
     ['*', 'les doigts de la main droite entrent', 'ses doigts s’enfoncent dans la manche'],
   ],
-  'ch01-s05': [['mains', 'le corps de', 'deux fois le même homme, en surimpression']],
+  'ch01-s05': [['mains', 'le corps d', 'deux fois le même homme, en surimpression']],
   'ch01-s07': [['trieste', '', 'il se débat, à demi couché sur ses bras']],
   'ch03-s07': [['court', 'la main', 'un bras jeté en l’air dans la course, qui ne tient rien']],
   'ch03-s11': [

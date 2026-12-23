@@ -13,4 +13,5 @@ export default {
     hampe: { defaut: 2.6, role: 'Hauteur de la hampe' },
     vent: { defaut: 1, role: 'Force du vent' },
   },
+  prises: { hampe: { par: 'barre', p: [0, 1.2, 0], rayon: 0.032, pour: 'changer p pour la hauteur de la main' } },
 };

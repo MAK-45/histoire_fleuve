@@ -11,6 +11,7 @@ Ouvrir le fichier de la scène dans `src/histoire/scenes/`, chercher le plan, re
 | Quelqu'un au lit, un autre qui le tient             | `ch01-s01` : `etreinte`, `cri`                                        |
 | Une porte qui s'ouvre, la lumière qui entre         | `ch01-s01` : `porte`                                                  |
 | Une apparition immense, un animal                   | `ch01-s01` : `dromadaire`, `cimeterre`                                |
+| Tenir une chose, toucher quelqu'un, donner, porter  | `npm run geste -- <mots>`, skill `/tenir-et-toucher`                  |
 | Une main tendue vers quelqu'un, une main posée      | `ch01-s01` : `mort`, `etreinte`                                       |
 | Attablé, une tasse entre les mains, la pluie dehors | `essai-matin` : `moyen`, `mains`                                      |
 | Une ville, un port, une vue lointaine               | `ch01-s07` : `trieste`                                                |
@@ -53,8 +54,8 @@ async function faceAFace(p) {
   pre(p);
   const lea = await p.acteur(LEA, { geste: 'discussion', pos: [-0.6, 0, 0], rot: Math.PI / 2 });
   const paul = await p.acteur(PAUL, { geste: 'brasCroises', pos: [0.6, 0, 0], rot: -Math.PI / 2, expression: 'mefiance' });
-  lea.regarder([0.6, yeux(paul), 0]);
-  paul.regarder([-0.6, yeux(lea), 0]);
+  lea.regarder(paul);
+  paul.regarder(lea);
   return { lea, paul };
 }
 
@@ -104,6 +105,7 @@ L'eau de l'asset file vers +x : le canoë regarde donc vers -x. La pale passe de
 ```js
 import * as THREE from 'three';
 import { creerAdn, retoucher } from '../../personnages/adn.js';
+import { prendre } from '../../personnages/prises.js';
 
 export async function canoe(p, { vitesse = 1.4 } = {}) {
   p.ambiance('jour').fond('#cfdad6', ['#cfdad6', 14, 60]);
@@ -117,19 +119,20 @@ export async function canoe(p, { vitesse = 1.4 } = {}) {
   const lea = await p.acteur(retoucher(creerAdn('passant-3', { genre: 'f', tranche: 'adulte' }), { taille: 0.5 }), {
     geste: 'assisCanoe',
     dans: barque,
-    pos: [0.06, 0, -0.75],
+    pos: [0.14, 0, -0.75], // du côté où elle pagaie, et un peu tournée vers l'eau : sans cela, ses bras n'y arrivent pas
+    rot: 0.12,
     assise: 0.32, // le banc
     expression: 'concentration',
   });
   const pagaie = p.poser('pagaie', { dans: barque });
-  lea.saisir('r', { objet: pagaie, p: [0, 1.42, 0], doigts: [1, 0, 0.2], paume: [0, 0, 1], coude: [-0.6, 0.2, -0.5], epaisseur: 0.02 }); // en haut, sur l'olive
-  lea.saisir('l', { objet: pagaie, p: [0, 1, 0], doigts: [-0.3, 0, 1], paume: [-1, 0, -0.3], coude: [0.8, -0.4, -0.3], epaisseur: 0.03 }); // en bas, autour du manche
+  lea.saisir('r', prendre(pagaie, 'olive')); // la main du haut
+  lea.saisir('l', prendre(pagaie, 'manche', { p: [0, 1.02, 0] })); // celle du bas
   p.action((t) => {
     barque.position.y = 0.012 * Math.sin(t * 1.7);
     barque.rotation.z = 0.02 * Math.sin(t * 1.1);
     const c = t * 2.6; // la pale entre devant, tire, sort derrière et revient : 2,4 secondes
-    pagaie.position.set(0.62, -0.42 + 0.2 * Math.max(0, -Math.sin(c)), -0.32 + 0.4 * Math.cos(c));
-    pagaie.rotation.set(-0.45 * Math.cos(c), 0, 0.24);
+    pagaie.position.set(0.8, -0.22 + 0.2 * Math.max(0, -Math.sin(c)), -0.4 + 0.2 * Math.cos(c));
+    pagaie.rotation.set(-0.2 * Math.cos(c), 0, 0.42);
   });
   p.cadrer({ de: [1.4, 1.5, 4.6], vers: [-0.2, 0.55, 0], focale: 34, derive: [0.3, 0.05, 0] });
   // De face, plus près : { de: [-1.9, 1.15, 1.3], vers: [0.62, 0.7, 0.1], focale: 52 }
