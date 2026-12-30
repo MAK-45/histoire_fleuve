@@ -183,8 +183,8 @@ test('Monat garde les gestes, la visée et les expressions de la base humaine', 
   ornementsMonat(kit);
   kit.fin();
   const boite = new THREE.Box3().setFromObject(arcs);
-  for (const x of [boite.max.x, -boite.min.x]) assert.ok(x > 0.35 && x < 0.39, 'arcs extérieurs aux oreilles');
-  assert.ok(boite.min.y < -0.21 && boite.max.y > 0.1, 'retombée des arcs sous la mâchoire');
+  for (const x of [boite.max.x, -boite.min.x]) assert.ok(x > 0.23 && x < 0.25, 'arcs extérieurs aux oreilles');
+  assert.ok(boite.min.y > -0.14 && boite.min.y < -0.12 && boite.max.y > 0.07, 'les sourcils s’arrêtent à hauteur du menton');
   m.greffer(arcs, eye_l.clone().lerp(eye_r, 0.5).toArray());
   assert.equal(arcs.parent, m.os.get('Head'));
   for (const a of [m, humain]) {
