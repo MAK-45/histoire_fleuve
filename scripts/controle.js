@@ -89,7 +89,15 @@ const RUBRIQUES = {
     async essayer(page) {
       if (await page.locator('.tel-accueil li a').evaluateAll((l) => !l.length || l.some((a) => a.innerText.trim().length < 6))) return 'la liste des scènes est incomplète';
       await page.locator('.tel-accueil a.bouton').click();
-      const vivante = () => page.waitForSelector('.tel-jour[data-prete] .tel-image[data-direct]', { timeout: 90000 });
+      const vivante = async () => {
+        await page.waitForSelector('.tel-jour[data-prete]', { timeout: 90000 });
+        // Avec une affiche, la lecture en pause n'a pas besoin du plateau.
+        if (await page.locator('.tel-affiche').evaluate((im) => im.naturalWidth > 0)) {
+          await basculer(page);
+          await page.waitForSelector('.tel-image[data-direct]', { timeout: 90000 });
+          await basculer(page);
+        }
+      };
       await vivante();
       const verifier = async () =>
         page.evaluate(() => {
@@ -139,7 +147,9 @@ const RUBRIQUES = {
     attendre: '.tel-page',
     async essayer(page) {
       const mots = page.locator('.tel-encre span');
-      if ((await mots.count()) && (await mots.first().evaluate((m) => getComputedStyle(m).opacity)) !== '1') return 'le texte reste invisible';
+      if (await mots.count()) {
+        await page.waitForFunction(() => getComputedStyle(document.querySelector('.tel-encre span')).opacity === '1', null, { timeout: 5000 });
+      }
       if (await page.locator('.tel-pause').isVisible()) return 'sans 3D, le bouton Pause n’a pas de sens';
     },
   },

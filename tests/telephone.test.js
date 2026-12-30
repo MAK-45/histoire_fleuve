@@ -203,3 +203,60 @@ test('un balayage vertical tourne une seule image et un geste hésitant laisse l
     assert.equal(sensDuGeste(0, 0, hauteur), 0);
   }
 });
+
+test('trois affiches en avance et une en retour, dans les deux sens et après un saut', async () => {
+  const v = images(10);
+  const c = new Chargeur(v);
+  for (const image of v) {
+    image.prete = true;
+    image.oublier = () => {
+      image.annoncee = false;
+    };
+  }
+  const proches = () => v.filter((x) => x.annoncee).map((x) => x.i);
+  c.anticiper(1, 1);
+  assert.deepEqual(proches(), [0, 1, 2, 3, 4]);
+  c.anticiper(7, -1);
+  assert.deepEqual(proches(), [4, 5, 6, 7, 8]);
+  c.anticiper(9, 1);
+  assert.deepEqual(proches(), [8, 9]);
+  c.animer(9, 1);
+  await calme(c);
+  assert.deepEqual(directes(v), [9]);
+  c.liberer();
+  assert.deepEqual(proches(), []);
+});
+
+test('la peinture passe avant la 3D et une affiche suffit en pause', async () => {
+  const v = images(6);
+  for (const image of v) {
+    image.prete = true;
+    image.fixe = { naturalWidth: 360 };
+    image.st = { pause: true };
+    image.oublier = () => {};
+  }
+  const c = new Chargeur(v);
+  c.anticiper(0, 1);
+  c.anticiper(1, 1);
+  c.animer(1, 1);
+  await calme(c);
+  assert.deepEqual(directes(v), []);
+  v[1].st.pause = false;
+  c.animer(1, 1);
+  await calme(c);
+  assert.deepEqual(directes(v), [1]);
+  v[2].prete = false;
+  c.animer(1, 1);
+  await calme(c);
+  assert.deepEqual(directes(v), [1, 2]);
+  c.liberer();
+});
+
+test('quitter pendant un geste annule la préparation différée du plateau', async () => {
+  const v = images(2);
+  const c = new Chargeur(v);
+  c.anticiper(0, 1);
+  c.liberer();
+  await new Promise((r) => setTimeout(r, 120));
+  assert.equal(v[0].allumages, 0);
+});

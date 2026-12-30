@@ -302,27 +302,41 @@ html:has(.tel[open]) {
   visibility: visible;
 }
 .tel-page .tel-encre {
+  touch-action: pinch-zoom;
   flex: none;
-  width: 88%;
-  margin: 0;
+  width: var(--l);
+  align-self: flex-start;
+  margin: 0 0 0 var(--x);
   max-height: 46%;
   overflow: hidden;
   column-count: 1;
   column-gap: 0;
   column-fill: auto;
-  font: 400 clamp(17px, 4.85vw, 23px)/1.39 var(--titre);
+  font: 400 clamp(17.5px, 5.35vw, 26px)/1.42 var(--titre);
   overflow-wrap: anywhere;
-  text-wrap: pretty;
+  text-wrap: balance;
   orphans: 1;
   widows: 1;
 }
+@keyframes tel-encrer {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 .tel-page .tel-encre span {
   opacity: 1;
+  transition: none;
 }
-.tel-page .tel-encre .tel-dite {
-  font-size: 1.2em;
+@media (prefers-reduced-motion: no-preference) {
+  .tel-page .tel-encre [data-ecrit] {
+    animation: tel-encrer 0.5s backwards;
+  }
 }
 .tel-attente {
+  touch-action: pinch-zoom;
   position: absolute;
   inset: 0;
   display: grid;
@@ -347,6 +361,9 @@ html:has(.tel[open]) {
   }
   .tel-page .tel-encre {
     width: 48%;
+    margin: 0;
+    align-self: center;
+    font-size: 18px;
     max-height: 100%;
   }
   .tel-pied,
@@ -410,10 +427,10 @@ html:has(.tel[open]) {
   left: 0;
   width: 100%;
 }
-.tel-toile[data-texte='haut'] .tel-affiche {
+[data-texte='haut'] .tel-affiche {
   bottom: 0;
 }
-.tel-toile[data-texte='bas'] .tel-affiche {
+[data-texte='bas'] .tel-affiche {
   top: 0;
 }
 .tel-affiche:not([src]) {

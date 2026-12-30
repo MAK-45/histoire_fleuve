@@ -10,7 +10,7 @@ import { Chargeur } from './chargeur.js';
 import { tisser } from './rouleau.js';
 import { Vignette } from './vignette.js';
 import { feuilleter } from './gestes.js';
-import { peindre, preparerPage } from './page.js';
+import { ecrire, peindre, preparerPage } from './page.js';
 
 export async function ouvrir(zone, { ou, encore, au, fermer }) {
   const st = studioOuRien();
@@ -83,10 +83,13 @@ export async function ouvrir(zone, { ou, encore, au, fermer }) {
   function actualiser() {
     const v = vignettes[courante];
     if (!v || !page) return;
-    const prete = v.plateau || v.fixe.naturalWidth;
+    const prete = v.prete;
     if (prete && !peinte) {
       peinte = true;
-      annuler = peindre(page.cadre, page.pinceau, sens);
+      annuler = peindre(page.cadre, page.pinceau, sens, () => {
+        v.activer(true);
+        chargeur.animer(courante, sens);
+      });
       page.cadre.dataset.prete = '';
     }
     attente.textContent = prete ? '' : v.panne ? (description ? '' : v.plan.alt) : recus ? `Préparation de l’image · ${Math.round(recus / 1e6)} Mo` : 'Préparation de l’image…';
@@ -117,7 +120,7 @@ export async function ouvrir(zone, { ou, encore, au, fermer }) {
     mesureur.disconnect();
     const avant = vignettes[courante];
     if (avant) {
-      avant.vivante = false;
+      avant.activer(false);
       avant.fixe.onload = null;
     }
     sens = i < courante ? -1 : 1;
@@ -134,7 +137,6 @@ export async function ouvrir(zone, { ou, encore, au, fermer }) {
       return;
     }
     suite.hidden = false;
-    v.vivante = true;
     sommaire.value = v.scene;
     const { scene } = pages[sommaire.selectedIndex];
     nom.textContent = scene.titre;
@@ -151,13 +153,8 @@ export async function ouvrir(zone, { ou, encore, au, fermer }) {
     mesureur.observe(ruban);
     if (page.encre.isConnected) mesureur.observe(page.encre);
     v.fixe.onload = actualiser;
-    // Le plan préchargé, hors du document, reçoit ici sa taille définitive.
-    if (v.vue) st.montrer(v.vue);
-    chargeur.bouger();
-    vignettes.forEach((autre, k) => {
-      if (Math.abs(i - k) > 2) autre.oublier();
-    });
-    chargeur.viser([i, i + sens].filter((k) => vignettes[k]));
+    ecrire(page.encre);
+    chargeur.anticiper(i, sens);
     actualiser();
   }
 
@@ -165,6 +162,7 @@ export async function ouvrir(zone, { ou, encore, au, fermer }) {
     if (page && colonne + pas >= 0 && colonne + pas < colonnes) {
       colonne += pas;
       mesurer();
+      ecrire(page.encre);
       return;
     }
     const i = courante + pas;
@@ -186,6 +184,7 @@ export async function ouvrir(zone, { ou, encore, au, fermer }) {
   const direPause = () => {
     bouger.setAttribute('aria-label', st?.pause ? 'Animer' : 'Pause');
     bouger.dataset.pause = String(!!st?.pause);
+    if (vignettes[courante]?.vivante) chargeur.animer(courante, sens);
   };
   pause.addEventListener('click', direPause);
   direPause();

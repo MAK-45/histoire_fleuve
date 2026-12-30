@@ -13,7 +13,7 @@ export class Vignette {
     this.vise = { x: 0, y: 0 };
     this.plateau = null;
     this.vue = null;
-    this.annoncee = false;
+    this.annoncee = null;
     /** Le lecteur l'a sous les yeux : son temps court. */
     this.vivante = false;
     this.debut = null;
@@ -22,24 +22,49 @@ export class Vignette {
     this.panne = st ? null : 'cet appareil n’affiche pas la 3D';
   }
 
-  /** On approche : l'affiche se demande une seule fois. */
-  async annoncer() {
-    if (this.annoncee) return;
-    this.annoncee = true;
-    const url = await this.affiche();
-    if (url && this.annoncee) this.fixe.src = url;
+  get prete() {
+    return this.fixe.naturalWidth > 0 || this.boite.hasAttribute('data-direct');
   }
 
-  /** On est loin : même son affiche ne pèse plus rien. */
+  /** Le jeton évite de réinstaller une affiche oubliée après un changement de sens. */
+  async annoncer() {
+    if (this.annoncee) return;
+    const demande = (this.annoncee = this.affiche());
+    const url = await demande;
+    if (!url || this.annoncee !== demande) return;
+    this.fixe.src = url;
+    // Un navigateur peut attendre que l'image entre dans la page pour la décoder.
+    // L'annulation du chargement lors d'un saut interrompt aussi decode().
+    await this.fixe.decode().catch(() => {});
+  }
+
   oublier() {
     if (!this.annoncee) return;
-    this.annoncee = false;
+    this.annoncee = null;
     this.fixe.removeAttribute('src');
+    if (!this.plateau) this.vider();
+  }
+
+  vider() {
+    delete this.boite.dataset.direct;
+    this.toile.width = this.toile.height = 0;
+  }
+
+  activer(oui) {
+    this.vivante = oui;
+    if (this.vue) {
+      this.vue.suspendue = !oui;
+      if (oui) this.vue.sale = true;
+    }
   }
 
   async allumer() {
     if (this.plateau) return;
     const p = await tourner(this.plan, this);
+    if (!this.annoncee) {
+      p.liberer();
+      return;
+    }
     this.plateau = p;
     this.vue = this.st.ajouter({
       toile: this.toile,
@@ -47,6 +72,8 @@ export class Vignette {
       camera: p.camera,
       style: this.style,
       cadence: this.plan.cadence ?? 30,
+      dprMax: 1.4,
+      suspendue: !this.vivante,
       maj: (t, dt) => {
         if (this.vivante) this.debut ??= t;
         ouvrirVers(p.camera, this.prise, this.toile.clientWidth, this.toile.clientHeight);
@@ -57,7 +84,17 @@ export class Vignette {
         p.maj(this.debut === null ? 0 : t - this.debut, this.debut === null ? 0 : dt);
       },
     });
-    this.st.montrer(this.vue);
+    if (this.boite.isConnected) this.st.montrer(this.vue);
+    else {
+      // Hors du document, clientWidth vaut zéro. Rendre une seule image
+      // au format de la prise, sans démarrer le temps du jeu des acteurs.
+      const w = 360;
+      const h = Math.round(w / this.prise.format);
+      const photo = this.st.photographier({ scene: p.scene, camera: p.camera, style: this.style, w, h });
+      this.toile.width = w;
+      this.toile.height = h;
+      this.vue.ctx.drawImage(photo, 0, 0);
+    }
     this.boite.dataset.direct = '';
   }
 
@@ -66,8 +103,7 @@ export class Vignette {
     this.st.retirer(this.vue);
     this.plateau.liberer();
     this.plateau = this.vue = this.debut = null;
-    delete this.boite.dataset.direct;
-    // Un canvas vide ne pèse plus rien ; au téléphone, chacun prend sinon plusieurs Mo.
-    this.toile.width = this.toile.height = 0;
+    // Sans affiche, garder le dernier dessin tant que la page reste proche.
+    if (!this.annoncee || this.fixe.naturalWidth) this.vider();
   }
 }

@@ -118,7 +118,7 @@ export class Studio {
    * Ajoute une vue. maj(t, dt) est appelée avant chaque image si la vue est animée.
    * cadence : images par seconde au plus, pour alléger une page qui montre plusieurs scènes.
    * @param {{toile: HTMLCanvasElement, scene?: THREE.Scene, camera?: THREE.Camera, style?: object,
-   *          maj?: Function, animee?: boolean, cadence?: number}} options
+   *          maj?: Function, animee?: boolean, cadence?: number, dprMax?: number}} options
    */
   ajouter(options) {
     // phase : les vues ne sont pas toutes redessinées au même instant, le travail se répartit.
@@ -212,7 +212,7 @@ export class Studio {
     const cw = toile.clientWidth;
     const ch = toile.clientHeight;
     if (!cw || !ch) return;
-    const finesse = this.finesse(cw);
+    const finesse = Math.min(this.finesse(cw), vue.dprMax ?? Infinity);
     const w = Math.max(2, Math.round(cw * finesse));
     const h = Math.max(2, Math.round(ch * finesse));
     let nette = vue.neuve;

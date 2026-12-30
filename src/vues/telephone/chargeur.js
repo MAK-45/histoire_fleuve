@@ -1,4 +1,4 @@
-/** Chargement au fil du défilement : l'image en cours et la suivante sont en direct, celle qu'on a quittée est rendue. */
+/** Décoder plusieurs affiches coûte bien moins que monter autant de plateaux. */
 
 const patienter = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -14,16 +14,39 @@ export class Chargeur {
     this.voulues = [];
     this.occupe = false;
     this.fini = false;
-    this.geste = 0;
+    this.minuterie = null;
   }
 
-  /** Le doigt fait défiler : on attend une accalmie pour bâtir un décor, le geste reste fluide. */
-  bouger() {
-    this.geste = performance.now();
+  /** Une image de retour et trois d'avance, y compris au-delà d'une scène.
+   * Invalider les travaux en attente sans détruire un décor pendant le geste. */
+  anticiper(i, sens) {
+    clearTimeout(this.minuterie);
+    this.voulues = [];
+    const proches = [i, i + sens, i + 2 * sens, i + 3 * sens, i - sens];
+    for (const k of proches) this.vignettes[k]?.annoncer();
+    this.vignettes.forEach((v, k) => {
+      if (!proches.includes(k)) v.oublier();
+    });
+    // Sans affiche, démarrer la 3D dès que le doigt s'arrête. Si l'image
+    // arrive avant, animer() prendra la main après le dernier coup de pinceau.
+    this.minuterie = setTimeout(() => {
+      if (!this.vignettes[i].prete) this.viser([i]);
+    }, 90);
+  }
+
+  /** Après la peinture, ne préparer de plateau hors champ que si son affiche manque. */
+  animer(i, sens) {
+    clearTimeout(this.minuterie);
+    const v = this.vignettes[i];
+    const suite = this.vignettes[i + sens];
+    const ordre = v.st?.pause && v.fixe.naturalWidth && !v.plateau ? [] : [i];
+    if (suite && !suite.prete && !suite.panne) ordre.push(i + sens);
+    this.viser(ordre);
   }
 
   /** ordre : rangs des images à garder en direct, de la plus pressée à la moins pressée. */
   viser(ordre) {
+    clearTimeout(this.minuterie);
     this.voulues = ordre.map((i) => this.vignettes[i]).filter(Boolean);
     for (const v of this.vignettes)
       if (!this.voulues.includes(v)) {
@@ -45,8 +68,6 @@ export class Chargeur {
     if (this.occupe) return;
     this.occupe = true;
     for (let v; !this.fini && (v = this.voulues.find((x) => !x.plateau && !x.panne));) {
-      for (const limite = performance.now() + 700; performance.now() - this.geste < 140 && performance.now() < limite;) await patienter(40);
-      if (this.fini || !this.voulues.includes(v)) continue;
       this.dire(v, 'pose');
       try {
         await v.allumer();
@@ -64,6 +85,10 @@ export class Chargeur {
 
   liberer() {
     this.fini = true;
-    for (const v of this.vignettes) v.eteindre();
+    clearTimeout(this.minuterie);
+    for (const v of this.vignettes) {
+      v.oublier?.();
+      v.eteindre();
+    }
   }
 }
