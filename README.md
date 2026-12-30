@@ -25,10 +25,10 @@ Puis ouvrir l'adresse affichée. `npm run build` construit la version à publier
 
 ## Donner des pages à Claude Code
 
-1. Ouvrir une session sur ce dépôt, **branche `Claude_work_2`**. Les autres branches sont d'anciens essais : Claude n'y trouverait ni le livre, ni ses procédures.
+1. Ouvrir une session sur ce dépôt, **branche `codex_work_1`**. Les autres branches sont d'anciens essais : Claude n'y trouverait ni le livre, ni ses procédures.
 2. Envoyer les pages dans la conversation (photos, PDF ou texte), avec leur numéro visible. Un mot suffit : « Voici la suite ». Si la session s'est ouverte sur une autre branche, coller cette phrase avec les pages :
 
-   > Passe sur la branche Claude_work_2, lis CLAUDE.md et lance la skill illustrer-pages.
+   > Passe sur la branche codex_work_1, lis CLAUDE.md et lance la skill illustrer-pages.
 
 3. Claude suit `.claude/skills/illustrer-pages/` : il sait où en est l'histoire, lit les pages, tourne toutes les scènes, les cadre pour le téléphone et met la page à jour.
 4. Relire, puis dire ce qui ne va pas : un visage, un décor, un cadrage. Les scènes déjà parues ne bougent que sur demande.

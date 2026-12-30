@@ -23,7 +23,7 @@ L'un après l'autre : `verifier` reconstruit la page que `controle` ouvre. Donne
 
 ## 2. Enregistrer
 
-- Un commit par étape cohérente, message en français qui dit ce que le lecteur y gagne. Pousser sur `Claude_work_2`, la branche du livre.
+- Un commit par étape cohérente, message en français qui dit ce que le lecteur y gagne. Pousser sur `codex_work_1`, la branche du livre.
 - Aucun texte du livre, aucune photo : le dépôt est public. `git status` ne doit montrer ni `livre/` ni `affiches/`.
 - Pas de pull request sans demande.
 
@@ -61,6 +61,6 @@ L'envoyer avec SendUserFile, `display: "attach"`. Il contient le texte du livre 
 
 ## Avant de finir la session
 
-- `git status` est vide et tout est poussé sur `Claude_work_2` : `npm run reprendre` ne demande plus rien « À faire d'abord ».
+- `git status` est vide et tout est poussé sur `codex_work_1` : `npm run reprendre` ne demande plus rien « À faire d'abord ».
 - La page privée est à jour : le texte et les affiches de cette machine disparaissent avec elle.
 - `docs/bible.md` dit tout ce que la session suivante doit savoir : elle ne verra pas cette conversation.

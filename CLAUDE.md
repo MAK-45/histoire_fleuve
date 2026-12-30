@@ -7,7 +7,7 @@ Livre illustré interactif : chaque scène du livre devient une planche de BD do
 - **Des pages du livre arrivent, ou l'auteur demande la suite : lancer aussitôt la skill `illustrer-pages`.** Elle donne l'état du livre et toutes les étapes, jusqu'à la page mise à jour. Ne pas explorer le dépôt avant.
 - Autre demande : `npm run reprendre` dit où en est le livre, sur quelle branche se placer et ce qui manque.
 - Ça bloque, un message inattendu : `.claude/skills/illustrer-pages/depannage.md`.
-- Branche de travail : `Claude_work_2`, choisie par l'auteur. On y travaille et on y pousse, même si la session en propose une autre. Les autres branches sont d'anciens essais sans rapport. Pas de pull request sans demande.
+- Branche de travail : `codex_work_1`, choisie par l'auteur. On y travaille et on y pousse, même si la session en propose une autre. Les autres branches sont d'anciens essais sans rapport. Pas de pull request sans demande.
 - La machine d'une session est effacée quand elle ne sert plus. Pousser après chaque scène, mettre la page privée à jour à chaque page du livre terminée.
 
 ## Parler à l'auteur
@@ -72,3 +72,5 @@ Ces rendus sont lourds : deux à la fois, jamais plus, avec `timeout: 600000` à
 `/illustrer-pages` : des pages reçues à la page mise à jour, avec un exemple de scène, des recettes essayées et une fiche de dépannage. Elle appelle les autres : `/creer-personnage`, `/creer-asset`, `/tenir-et-toucher`, `/verifier-rendu`, `/cadrer-telephone`, `/livrer`.
 
 `/tenir-et-toucher` : **dès qu'un personnage tient, prend, donne, touche ou s'appuie**, avant d'écrire le geste. Ne jamais tourner à la main un os du bras ou des doigts.
+
+`/filmer-dialogues` : dès que des personnages se parlent, régler ensemble leurs regards, les angles et les raccords sur la planche et au téléphone.

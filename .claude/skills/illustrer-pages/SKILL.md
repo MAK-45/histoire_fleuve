@@ -81,7 +81,7 @@ Relire ce tableau comme une page de BD :
 
 - Commencer par situer le lieu, sauf si le texte cache volontairement où l'on est.
 - Deux plans voisins ne se ressemblent pas : ensemble, moyen, gros plan, insert, contrechamp, par-dessus l'épaule, plongée, contre-plongée, vue subjective.
-- Deux personnes qui se parlent regardent chacune toujours du même côté de l'image.
+- Dès que des personnages se parlent, suivre `/filmer-dialogues` avant le découpage et au contrôle des images. Garder les deux partenaires sur le plateau et vérifier leurs regards dans les deux sens.
 - On se rapproche quand on entre dans une pensée, on s'éloigne quand quelqu'un est seul.
 - Une comparaison du texte devient une image. Un mouvement dit par le texte se voit bouger.
 - Format de case : large pour un lieu (1,6 à 2), haut pour une chute ou une silhouette (0,6 à 0,8), carré pour un visage.
@@ -113,7 +113,7 @@ Puis ajouter une ligne par scène à la chronologie de `docs/bible.md`, sans cit
 5. `/cadrer-telephone <id>` : ses prises debout. C'est l'écran de l'auteur, celui qui compte le plus.
 6. `npm run affiches -- <id>`, puis `npm run fidelite` : aucun écart.
 7. Mettre à jour la bible : ce que la scène établit (personnages, lieux, objets), sa ligne dans la chronologie, nos choix, les questions.
-8. `npm run verifier`, puis un commit et un push sur `Claude_work_2`.
+8. `npm run verifier`, puis un commit et un push sur `codex_work_1`.
 
 ## 6. Mettre à jour la page de l'auteur
 

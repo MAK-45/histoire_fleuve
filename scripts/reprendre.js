@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 /** La branche du livre, choisie par l'auteur. */
-export const BRANCHE = 'Claude_work_2';
+export const BRANCHE = 'codex_work_1';
 
 const RACINE = fileURLToPath(new URL('..', import.meta.url));
 const lire = (f) => readFileSync(join(RACINE, f), 'utf8');

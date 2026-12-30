@@ -1,0 +1,23 @@
+{
+  "skill_name": "filmer-dialogues",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Découpe un échange entre deux personnes en trois cases. En gros plan, on dirait que chacune parle toute seule.",
+      "expected_output": "Plan à deux puis deux angles par-dessus les épaules opposées. Les deux acteurs restent présents et se visent à chaque plan, avec des directions écran opposées et stables.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Elle est assise et lui debout. Il regarde au-dessus de sa tête et en vertical on ne voit plus à qui il parle. Comment corriger ?",
+      "expected_output": "Visée réciproque des yeux, hauteurs complémentaires, amorce lisible et vérification au format 360 px sans déplacer arbitrairement les acteurs.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "A parle à B puis se tourne vers C. Comment éviter que son regard reste entre les deux ?",
+      "expected_output": "Montrer le pivot dans un plan à trois, passer de B à C comme cible, garder les auditeurs attentifs et contrôler chaque paire à des instants distincts.",
+      "files": []
+    }
+  ]
+}
