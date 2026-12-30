@@ -4,6 +4,7 @@
  *   glabre: true                 ni cheveux, ni sourcils, ni barbe
  *   marques: { veines: 1, cicatrices: 60, sueur: 1, muscles: 1 }
  *   ecorche: ['avantBrasD']      ou ['visage'] : la peau manque
+ *   espece: 'monat'              reprise du dormeur à la lumière du jour, p. 15
  *   espece: 'quatreDoigts'       humain à première vue : museau de cuir noir, quatre doigts, quatre orteils
  *
  * Les positions sont celles du corps d'atelier (voir couture.js).
@@ -12,6 +13,7 @@ import * as THREE from 'three';
 import { creerAlea } from '../moteur/alea.js';
 import { bruit } from '../moteur/bruit.js';
 import { lisse, mix } from '../moteur/geo.js';
+import { modelerMonat, peauMonat, traitsMonat } from './monat.js';
 import { Nappe } from '../styles/peinture/nappe.js';
 
 const C = (x) => new THREE.Color(x);
@@ -20,10 +22,11 @@ const C = (x) => new THREE.Color(x);
 
 /** Change la forme du corps ; p : sommets de ce corps, modifiés sur place. */
 export function deformerEspece(corps, p, adn) {
-  if (adn.espece !== 'quatreDoigts') return p;
+  if (adn.espece !== 'quatreDoigts' && adn.espece !== 'monat') return p;
   const r = corps.sommets;
   const noms = corps.os.map((o) => o.nom);
-  // L'auriculaire rentre dans la main ; le petit orteil, dans le pied, et les quatre autres s'élargissent.
+  if (adn.espece === 'monat') modelerMonat(corps, p);
+  // Rentrer l’auriculaire dans la paume après l’avoir adaptée, sans supprimer ses os.
   for (const cote of ['l', 'r']) {
     const petit = new Set(noms.map((n, i) => (n.startsWith('pinky_') && n.endsWith(`_${cote}`) ? i : -1)));
     const centre = [0, 0, 0];
@@ -35,6 +38,7 @@ export function deformerEspece(corps, p, adn) {
       if (w) for (let k = 0; k < 3; k++) p[i * 3 + k] = mix(p[i * 3 + k], centre[k], w * 0.97);
     }
   }
+  if (adn.espece === 'monat') return p;
   const pied = (s) => {
     let k = 0;
     let mieux = Infinity;
@@ -110,6 +114,7 @@ function museau(lieu, c) {
 /** Fonction (lieu, couleur) qui repeint la peau de ce corps, ou null s'il n'a rien de particulier. */
 export function repeindre(adn) {
   const l = [];
+  if (adn.espece === 'monat') l.push(peauMonat);
   if (adn.ecorche?.includes('avantBrasD')) l.push(avantBrasEcorche);
   if (adn.ecorche?.includes('visage')) l.push(visageNu);
   if (adn.espece === 'quatreDoigts') l.push(museau);
@@ -121,7 +126,7 @@ export function repeindre(adn) {
  * neutre : sommets de ce corps. Renvoie [{ cote, sens, pos, peau }] : où l'attacher, et le point de peau dont elle prend la couleur.
  */
 export function greffes(corps, neutre, adn) {
-  if (adn.espece !== 'quatreDoigts') return [];
+  if (adn.espece !== 'quatreDoigts' && adn.espece !== 'monat') return [];
   const r = corps.sommets;
   const S = corps.surface;
   return [1, -1].map((s) => {
@@ -575,6 +580,7 @@ export function touchesParticulieres(corps, adn, teinte) {
         teinte: (c) => (c.role === 'creux' ? chair(c).multiplyScalar(0.7) : c.role === 'goutte' ? chair(c).lerp(C('#e9f0f3'), 0.36) : C('#ffffff')),
       },
     ]);
+  if (adn.espece === 'monat') l.push(['monat', plan(corps, 'monat', traitsMonat), { teinte: (c) => C(c.role).multiplyScalar(0.8 + 0.4 * c.hasard) }]);
   if (adn.espece === 'quatreDoigts')
     l.push([
       'museau',

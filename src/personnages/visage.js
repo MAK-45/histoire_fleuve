@@ -11,6 +11,7 @@ const deux = (nom, v) => ({ [nom.replace('*', 'G')]: v, [nom.replace('*', 'D')]:
 export const EXPRESSIONS = {
   neutre: { ...deux('sourcil*.haut', 0.16), ...deux('sourcil*.interne', 0.18), 'bouche.sourire': 0.1 },
   sourire: { 'bouche.sourire': 0.8, ...deux('oeil*.plisse', 0.22), ...deux('sourcil*.haut', 0.15), ...deux('sourcil*.interne', 0.25), ...deux('nez.leve*', 0.12) },
+  sourireDents: { 'bouche.rictus': 0.78, 'bouche.sourire': 0.88, 'bouche.ouverte': 0.13, ...deux('oeil*.plisse', 0.16), ...deux('sourcil*.haut', 0.15) },
   rire: { 'bouche.rictus': 0.85, 'bouche.sourire': 0.4, 'bouche.ouverte': 0.16, ...deux('oeil*.plisse', 0.5), ...deux('sourcil*.haut', 0.35), ...deux('sourcil*.interne', 0.35) },
   fouRire: { 'bouche.rictus': 0.95, 'bouche.sourire': 0.6, 'bouche.ouverte': 0.5, ...deux('oeil*.plisse', 0.75), ...deux('sourcil*.haut', 0.5), ...deux('sourcil*.interne', 0.3) },
   tristesse: { 'bouche.triste': 0.75, ...deux('sourcil*.interne', 1), ...deux('paupiere*.fermee', 0.2), 'bouche.eversion': 0.25 },

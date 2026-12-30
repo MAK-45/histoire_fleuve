@@ -2,7 +2,7 @@
 
 À lire avant d'illustrer, à compléter après chaque lot de pages. On y résume ce que le livre établit, avec la page. On ne recopie pas le texte (dépôt public) et on n'ajoute rien qui n'y soit pas.
 
-**Pages reçues : 7 à 15.** Le chapitre 1 est complet (`ch01-s01` à `ch01-s16`, p. 7 à 10). Le chapitre 3 commence en bas de la p. 11 et il est complet (`ch03-s01` à `ch03-s11`, p. 11 à 15). Le haut de la p. 11, entre les deux, est écarté par l'auteur : on passe du chapitre 1 au chapitre 3, et on ne le réclame pas. Le chapitre 4 commence par une ligne coupée tout en bas de la p. 15, pas encore illustrée : la reprendre avec la page 16.
+**Pages reçues : 7 à 15.** Le chapitre 1 est complet (`ch01-s01` à `ch01-s16`, p. 7 à 10). Le chapitre 3 commence en bas de la p. 11 et il est complet (`ch03-s01` à `ch03-s11`, p. 11 à 15). Le haut de la p. 11, entre les deux, est écarté par l'auteur : on passe du chapitre 1 au chapitre 3, et on ne le réclame pas. La p. 15 reçue pour Monat montre le début du chapitre 4 jusqu’au sourire. Le personnage est prêt, la scène reste à illustrer.
 
 Les scènes parues restent telles quelles, y compris nos choix : visages, décors et cadrages sont fixés.
 
@@ -61,6 +61,13 @@ Tous paraissent avoir vingt-cinq ans au plus ; il y a aussi des enfants (p. 8). 
 | asset `squelette` | Un squelette rempli d'organes, mal distinct                                                           | 8    | Loin dans la brume             |
 
 Notre choix pour `quatre-doigts` : des oreilles enroulées en spirale.
+
+### `monat` · Le visiteur du chapitre 4
+
+- Page 15. Burton reconnaît un dormeur de la chambre. Ce bipède rose de deux mètres a une silhouette filiforme, deux taches carmin en haut du torse, quatre doigts par main et quatre orteils longs et fins par pied. Son sourire découvre des dents proches des nôtres.
+- Deux arcs noirs descendent jusqu’au duvet brun de ses pommettes saillantes. Le nez présente une fente médiane et un fin rebord aux narines. Les lèvres sont noires et tombantes. Les oreilles sans lobe portent des replis spiralés.
+- Le nom Monat vient de l’auteur. Ne pas l’introduire dans les légendes avant que le texte le donne. Garder `quatre-doigts` pour la vision ancienne de la p. 9. À partir du chapitre 4, appeler `p.acteur('monat')`. Même base, mêmes yeux ambrés, même crâne glabre et même caleçon de lin clair pour la lecture familiale. L’âge de la base humaine sert au modelage, celui de Monat est inconnu.
+- Les gestes, les prises et le regard sont ceux de la troupe. Pour son premier sourire, employer l’expression commune `sourireDents`. Pour les répliques, viser les yeux de l’interlocuteur plutôt qu’une hauteur fixe.
 
 ## Lieux
 

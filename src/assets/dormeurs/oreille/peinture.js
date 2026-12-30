@@ -2,7 +2,7 @@ import { ton } from '../../../moteur/couleurs.js';
 import { mix } from '../../../moteur/geo.js';
 
 /** Oreille peinte : un fond sombre, puis deux bourrelets de chair enroulés en sens contraires, chacun avec sa lumière. */
-export default function oreillePeinture(k, { chair, cote }) {
+export default function oreillePeinture(k, { chair, cote, sansLobe = false }) {
   const s = cote === 'droite' ? -1 : 1;
   const sombre = ton(chair, -0.3, 0.06, -0.01);
   k.rond(0.0195, 0.033, 0.006, [0, 0.004, 0], sombre, { largeur: 0.005, longueur: 0.016 });
@@ -18,6 +18,7 @@ export default function oreillePeinture(k, { chair, cote }) {
     [{ x: 0, y: 0.009, r: [0.034, 0.005], a: -1.9, tours: 2.35, sens: 1, z: [0.004, 0.009] }, [0.0048, 0.0031]],
     [{ x: -0.002, y: -0.0265, r: [0.0135, 0.003], a: 1.2, tours: 1.6, sens: -1, z: [0.007, 0.01] }, [0.0036, 0.0024]],
   ]) {
+    if (sansLobe && forme.y < 0) forme.y = -0.012;
     const pts = spirale(forme);
     const rayon = (t) => mix(epais[0], epais[1], t);
     k.tige(pts, rayon, chair, {

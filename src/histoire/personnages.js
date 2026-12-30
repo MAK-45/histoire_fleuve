@@ -1717,6 +1717,45 @@ export const PERSONNAGES = [
   },
 ];
 
+// Même dormeur, vu cette fois debout et de près. Conserver intacte sa première apparition.
+PERSONNAGES.push({
+  id: 'monat',
+  nom: 'Monat',
+  role: 'Le visiteur venu à la rencontre de Burton au bord du fleuve',
+  livre: 'p. 15, chapitre 4. Bipède rose et filiforme de deux mètres, quatre doigts et quatre longs orteils, deux marques rouges au torse. Le dormeur de la p. 9.',
+  adn: retoucher(convoquer('quatre-doigts').adn, {
+    espece: 'monat',
+    taille: 0.94,
+    corpulence: 0.12,
+    muscle: 0.28,
+    proportions: 0.86,
+    buste: 0.28,
+    'traits.epaules.largeur': -0.55,
+    'traits.taille.tour': -0.43,
+    'traits.hanches.tour': -0.31,
+    'traits.cou.longueur': 0.36,
+    'traits.cou.largeur': -0.42,
+    'traits.tete.hauteur': 0.32,
+    'traits.joues.pommettes': 0.85,
+    'traits.joues.creux': 0.57,
+    'traits.menton.largeur': -0.28,
+    'traits.yeux.taille': 0.34,
+    'traits.yeux.ecart': 0.23,
+    'traits.oreilles.lobe': -1,
+    'traits.oreilles.decollees': -0.4,
+    'traits.oreilles.taille': -0.4,
+    'traits.bouche.largeur': 0.5,
+    'traits.bouche.hautVolume': -0.4,
+    'traits.bouche.basVolume': -0.35,
+    'traits.bouche.coins': -0.25,
+    'teint.clarte': 0.77,
+    'teint.chaleur': 0,
+    'cheveux.coupe': 'chauve',
+    barbe: null,
+    levres: { couleur: '#211922', force: 1 },
+  }),
+});
+
 /**
  * Un personnage tel qu'il est dans une scène : ses évolutions passées s'appliquent, jamais celles à venir.
  * Les scènes se comparent par leur identifiant (ch01-s02 < ch01-s02b < ch01-s03) ; sans scène, il est dans son état premier.

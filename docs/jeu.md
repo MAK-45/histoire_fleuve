@@ -23,7 +23,7 @@ Tenues sans bouger, à part la respiration ; elles se demandent comme les gestes
 
 `p.acteur('<id>', { expression: 'peur' })` ou `a.exprimer('peur', 0.7)`, la force allant de 0 à 1.
 
-- `neutre`, `sourire`, `rire`, `fouRire`, `tristesse`, `colere`, `determination`, `peur`, `cri`, `surprise`, `degout`, `mefiance`, `effort`, `douleur`, `fatigue`, `concentration`, `reverie`, `sommeil`
+- `neutre`, `sourire`, `sourireDents`, `rire`, `fouRire`, `tristesse`, `colere`, `determination`, `peur`, `cri`, `surprise`, `degout`, `mefiance`, `effort`, `douleur`, `fatigue`, `concentration`, `reverie`, `sommeil`
 
 ## Tenir, toucher, s’appuyer
 

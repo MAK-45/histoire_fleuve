@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { creerAdn, decrire, retoucher, TRANCHES, verifierAdn } from '../src/personnages/adn.js';
-import { ajuster } from '../src/personnages/habillage.js';
+import { ajuster, geometrieCorps } from '../src/personnages/habillage.js';
 import { modeler } from '../src/personnages/corps.js';
 import { creerSquelette } from '../src/personnages/squelette.js';
 import { POSES } from '../src/personnages/poses.js';
@@ -161,6 +161,48 @@ test('la troupe de l’histoire : identifiants uniques, fiches et évolutions va
       assert.deepEqual(verifierAdn(retoucher(p.adn, e.changements || {}), corps), [], `${p.id} depuis ${e.depuis}`);
     }
   }
+});
+
+test('Monat garde les gestes, la visée et les expressions de la base humaine', () => {
+  const { adn } = convoquer('monat');
+  const dormeur = convoquer('quatre-doigts').adn;
+  assert.equal(dormeur.espece, 'quatreDoigts');
+  assert.equal(adn.graine, dormeur.graine);
+  assert.equal(adn.tenue.bas.piece, 'calecon');
+  const m = new Personnage(paquet, adn);
+  const humain = new Personnage(paquet, convoquer('triestin', 'ch03-s11').adn);
+  assert.ok(Math.abs(m.taille - 2) < 0.001);
+  assert.deepEqual([...m.os.keys()], [...humain.os.keys()]);
+  for (const a of [m, humain]) {
+    const peau = geometrieCorps(corps, a.neutre);
+    a.ajouter('peau', peau, new THREE.MeshBasicMaterial());
+    a.visage = new Visage(corps, a.neutre, peau, []);
+    a.jouer('debout', { fondu: 0 });
+    a.maj(0, 0);
+    a.objet.updateMatrixWorld(true);
+  }
+  humain.objet.position.z = 1.4;
+  humain.objet.updateMatrixWorld(true);
+  m.regarder(humain);
+  const place = (nom) => m.os.get(nom).getWorldPosition(new THREE.Vector3());
+  for (const geste of ['debout', 'marche', 'discussion', 'attable']) {
+    m.jouer(geste, { fondu: 0 });
+    m.exprimer('sourireDents');
+    for (let i = 0; i < 12; i++) {
+      m.maj(i / 12, 1 / 12);
+      m.objet.updateMatrixWorld(true);
+      for (const os of m.os.values()) assert.ok(os.matrixWorld.elements.every(Number.isFinite), geste + ' ' + os.name);
+    }
+    assert.ok(m.vise().distanceTo(humain.os.get('eye_l').getWorldPosition(new THREE.Vector3())) < 0.05);
+    assert.ok(m.visage.p.every(Number.isFinite));
+    for (const cote of ['l', 'r']) {
+      const longueur = (doigt) => place(doigt + '_01_' + cote).distanceTo(place(doigt + '_04_leaf_' + cote));
+      assert.ok(longueur('pinky') < 0.01);
+      for (const d of ['thumb', 'index', 'middle', 'ring']) assert.ok(longueur(d) > 0.025, d);
+    }
+  }
+  m.detruire();
+  humain.detruire();
 });
 
 test('une évolution agit à partir de sa scène, jamais avant', () => {

@@ -1281,7 +1281,7 @@ export async function peindre(perso, { portees, caches, coiffure }) {
   for (const { cote, sens, pos, peau } of greffes(corps, neutre, adn)) {
     const oreille = new THREE.Group();
     const kit = new KitPeinture(oreille, `oreille/${cote}`);
-    modelerOreille(kit, { chair: `#${teinte(peau).getHexString()}`, cote });
+    modelerOreille(kit, { chair: `#${teinte(peau).getHexString()}`, cote, sansLobe: adn.espece === 'monat' });
     kit.fin();
     perso.greffer(oreille, pos, (sens * Math.PI) / 2 - sens * 0.35);
   }
@@ -1300,32 +1300,35 @@ export async function peindre(perso, { portees, caches, coiffure }) {
   }
 
   const fixes = [];
-  const sourcils = garderobe.visage[`sourcils${adn.sourcils?.forme ?? 1}`];
-  const ns = await nappeSourcils(sourcils, corps);
-  const qs = detendre(ajuster(sourcils, neutre));
+  // Les arcs de Monat suivent déjà les triangles de son front.
+  if (adn.espece !== 'monat') {
+    const sourcils = garderobe.visage[`sourcils${adn.sourcils?.forme ?? 1}`];
+    const ns = await nappeSourcils(sourcils, corps);
+    const qs = detendre(ajuster(sourcils, neutre));
 
-  const peauFront = adn.glabre ? teinte(S.viser(S.zones.tete, 0.03, 0.772)).clone() : null;
-  const forme = await pixels(`poils/${sourcils.nom}.webp`, 128);
-  // Le sourcil se fond dans la peau à ses extrémités : une barre nette ferait un regard fâché.
-  const gs = ns.geometrie({
-    p: qs,
-    n: normales(qs, sourcils.surface.tri),
-    teinte: (c) => {
-      const nez = 1 - lisse(0.013, 0.025, Math.abs(sourcils.surface.lire(sourcils.surface.p, 3, c.centre)[0]));
-      const vide = 1 - lisse(0.1, 0.55, lireImage(forme, ...uvDe(sourcils.surface, c.centre))[0]);
-      // Sans poils, il ne reste que l'ombre de l'arcade : assez pour lire l'expression.
-      if (adn.glabre) return peauFront.clone().multiplyScalar(mix(0.74, 0.93, Math.max(vide, nez)));
-      return varier(poil.clone().lerp(ombreArcade, Math.min(0.85, 0.24 + 0.5 * vide + 0.4 * nez + 0.4 * jeune)), c, 1.2);
-    },
-  });
-  if (!sansVisage) touches('sourcils', gs);
-  mobiles.push({
-    geo: gs,
-    maj: (geo_, p) => {
-      const q = detendre(ajuster(sourcils, p));
-      ns.suivre(geo_, q, normales(q, sourcils.surface.tri));
-    },
-  });
+    const peauFront = adn.glabre ? teinte(S.viser(S.zones.tete, 0.03, 0.772)).clone() : null;
+    const forme = await pixels(`poils/${sourcils.nom}.webp`, 128);
+    // Le sourcil se fond dans la peau à ses extrémités : une barre nette ferait un regard fâché.
+    const gs = ns.geometrie({
+      p: qs,
+      n: normales(qs, sourcils.surface.tri),
+      teinte: (c) => {
+        const nez = 1 - lisse(0.013, 0.025, Math.abs(sourcils.surface.lire(sourcils.surface.p, 3, c.centre)[0]));
+        const vide = 1 - lisse(0.1, 0.55, lireImage(forme, ...uvDe(sourcils.surface, c.centre))[0]);
+        // Sans poils, il ne reste que l'ombre de l'arcade : assez pour lire l'expression.
+        if (adn.glabre) return peauFront.clone().multiplyScalar(mix(0.74, 0.93, Math.max(vide, nez)));
+        return varier(poil.clone().lerp(ombreArcade, Math.min(0.85, 0.24 + 0.5 * vide + 0.4 * nez + 0.4 * jeune)), c, 1.2);
+      },
+    });
+    if (!sansVisage) touches('sourcils', gs);
+    mobiles.push({
+      geo: gs,
+      maj: (geo_, p) => {
+        const q = detendre(ajuster(sourcils, p));
+        ns.suivre(geo_, q, normales(q, sourcils.surface.tri));
+      },
+    });
+  }
   if (adn.barbe?.longueur > 0 && !adn.glabre) {
     const nb = nappeBarbe(corps);
     const b = adn.barbe;
