@@ -12,7 +12,7 @@ const TRAME = 96;
 const borner = (x) => Math.min(1, Math.max(0, x));
 
 /** Un carré de toile brute : des fils croisés, à peine visibles, qui se raccordent d'un carré à l'autre. */
-function tisser() {
+export function tisser() {
   const c = document.createElement('canvas');
   c.width = c.height = TRAME * 2;
   const g = c.getContext('2d');

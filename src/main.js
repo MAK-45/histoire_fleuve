@@ -32,7 +32,7 @@ boutonPause.addEventListener('click', () => mettreEnPause(!enPause));
 
 async function aller() {
   const [nom, ...suite] = decodeURIComponent(location.hash.slice(1)).split('/');
-  // Sur un téléphone, la page s'ouvre sur la lecture qui défile ; ailleurs, sur les planches.
+  // Sur un téléphone, la page s'ouvre sur la lecture image par image ; ailleurs, sur les planches.
   const vue = VUES[nom] ? nom : innerWidth < 700 ? 'telephone' : 'histoire';
   const moi = ++tour;
   for (const a of rubriques.children) {

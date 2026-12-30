@@ -1,4 +1,4 @@
-/** Rubrique « Téléphone » : la liste des scènes, et le rouleau peint où l'on lit en faisant défiler. */
+/** Rubrique « Téléphone » : la liste des scènes et la lecture image par image. */
 import './telephone/telephone.css';
 import { CHAPITRES, ouvrirScene } from '../histoire/livre.js';
 import { h, memoire } from './dom.js';
@@ -30,7 +30,7 @@ export async function monter(zone, { etat, suite, encore }) {
         'header',
         {},
         h('h1', {}, 'Lire au téléphone'),
-        h('p', {}, 'Une longue toile peinte. Fais défiler : les images s’y peignent et s’animent à mesure que tu descends.'),
+        h('p', {}, 'Balaye vers le haut pour voir l’image suivante, vers le bas pour revenir.'),
         h('a.bouton.principal', { href: lien }, reprise ? `Reprendre à « ${ou.titre} »` : 'Commencer la lecture'),
       ),
       chapitres.map((c) =>

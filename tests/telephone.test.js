@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { RACINE } from '../scripts/fiches.js';
 import { Chargeur } from '../src/vues/telephone/chargeur.js';
+import { sensDuGeste } from '../src/vues/telephone/gestes.js';
 import { paroles } from '../src/vues/telephone/phrase.js';
 import { Toile } from '../src/vues/telephone/pinceau.js';
 
@@ -191,4 +192,14 @@ test('une image en panne garde son affiche et n’arrête pas les autres', async
   await calme(c);
   assert.deepEqual(directes(v), [1]);
   assert.equal(v[0].allumages, 1, 'elle n’est pas retentée en boucle');
+});
+
+test('un balayage vertical tourne une seule image et un geste hésitant laisse la page en place', () => {
+  for (const hauteur of [280, 620, 920]) {
+    assert.equal(sensDuGeste(0, -hauteur, hauteur), 1);
+    assert.equal(sensDuGeste(12, 72, hauteur), -1);
+    assert.equal(sensDuGeste(-10, -20, hauteur), 0);
+    assert.equal(sensDuGeste(140, -120, hauteur), 0);
+    assert.equal(sensDuGeste(0, 0, hauteur), 0);
+  }
 });

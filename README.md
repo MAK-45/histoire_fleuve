@@ -1,6 +1,6 @@
 # Histoire fleuve
 
-Un livre illustré interactif. Chaque scène du récit devient une planche de bande dessinée dont les cases sont de vrais plateaux de cinéma en 3D : la pluie tombe, le paysage défile, les personnages respirent et la caméra change d'angle d'une case à l'autre. Au téléphone, les mêmes images se suivent sur une longue toile peinte qu'on fait défiler du doigt.
+Un livre illustré interactif. Chaque scène du récit devient une planche de bande dessinée dont les cases sont de vrais plateaux de cinéma en 3D : la pluie tombe, le paysage défile, les personnages respirent et la caméra change d'angle d'une case à l'autre. Au téléphone, chaque image se peint en entier avec sa légende. Un balayage vers le haut avance, vers le bas on revient.
 
 ## Lancer la page
 
@@ -18,7 +18,7 @@ Puis ouvrir l'adresse affichée. `npm run build` construit la version à publier
 | Rubrique    | Contenu                                                                                                  |
 | ----------- | -------------------------------------------------------------------------------------------------------- |
 | Histoire    | Les planches du livre. Une case s'ouvre en plein cadre ; flèches ou glissement pour avancer.             |
-| Téléphone   | La lecture qui défile : une image à la fois, texte dans la toile, qui s'anime quand on arrive sur elle.  |
+| Téléphone   | Une image par écran, avec sa légende. Balayer, utiliser les flèches ou les boutons.  |
 | Personnages | L'éditeur : une graine donne une personne complète, chaque groupe se verrouille, se relance ou se règle. |
 | Assets      | La bibliothèque d'objets et de décors, avec recherche par mots-clés en français et en anglais.           |
 | Styles      | Six objets modelés dans six styles, pour comparer.                                                       |
@@ -65,7 +65,7 @@ src/assets/        la bibliothèque : un dossier par objet
 src/personnages/   création, animation et peinture des personnages
 src/styles/        les six styles ; peinture/ est celui du livre
 src/moteur/        rendu, géométrie, lumière, mouvement
-src/vues/          les rubriques de la page ; telephone/ est la lecture qui défile
+src/vues/          les rubriques de la page ; telephone/ est la lecture image par image
 public/corps/      morphologies, vêtements et gestes, fabriqués par scripts/corps/
 docs/              style, mémoire du récit, index des assets et du jeu des acteurs, crédits
 .claude/           règles, procédures et réglages pour Claude Code
