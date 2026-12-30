@@ -151,6 +151,28 @@ const RUBRIQUES = {
         await page.waitForFunction(() => getComputedStyle(document.querySelector('.tel-encre span')).opacity === '1', null, { timeout: 5000 });
       }
       if (await page.locator('.tel-pause').isVisible()) return 'sans 3D, le bouton Pause n’a pas de sens';
+      // Rejouer sans le livre, puis avec deux légendes de contrôle. Les descriptions
+      // restent accessibles au lecteur d'écran, jamais dans le récit.
+      const textes = {};
+      await page.route('**/livre/legendes/*.json', (r) => r.fulfill({ json: r.request().url().endsWith('/ch01-s01.json') ? textes : {} }));
+      await page.route('**/affiches/*.json', (r) => r.fulfill({ json: {} }));
+      const verifierTexte = async (attendu) => {
+        const bloc = page.locator('.tel-page');
+        const lu = (await bloc.textContent()).replace(/\s+/gu, ' ').trim();
+        return lu === attendu && !!(await bloc.locator('.tel-image').getAttribute('aria-label'));
+      };
+      await page.reload();
+      if (!(await verifierTexte(''))) return 'sans légendes, une description remplace le récit';
+      textes.etreinte = 'Première ligne.';
+      textes.cri = '« Bonjour ! »';
+      await page.reload();
+      if (!(await verifierTexte(textes.etreinte))) return 'le récit a changé';
+      await page.keyboard.press('ArrowDown');
+      if (!(await verifierTexte(textes.cri)) || !(await page.locator('.tel-dite').count())) return 'le dialogue a changé';
+      await page.keyboard.press('ArrowDown');
+      if (!(await verifierTexte(''))) return 'un plan muet doit rester muet';
+      await page.keyboard.press('ArrowUp');
+      if (!(await verifierTexte(textes.cri))) return 'le retour a changé les paroles';
     },
   },
   personnages: {

@@ -3,12 +3,13 @@ import { calme, h } from '../dom.js';
 import { paragraphes } from './phrase.js';
 import { Toile } from './pinceau.js';
 
-export function preparerPage(v, description) {
+export function preparerPage(v) {
   const { texte, format } = v.prise;
   const haut = texte.bas === undefined;
   const cadre = h('div.tel-jour', { style: { '--format': String(format) } }, v.boite);
   const image = h('div.tel-place', {}, cadre);
-  const lignes = paragraphes(description ? { texte: v.plan.alt } : v.plan, texte.parole);
+  // Comme sur le rouleau, seul le texte du livre s'écrit. Un plan muet reste muet.
+  const lignes = paragraphes(v.plan, texte.parole);
   const encre = h('div.tel-encre', { style: { '--x': texte.x + '%', '--l': texte.l + '%' } }, lignes);
   const bloc = h('section.tel-page', { 'data-texte': haut ? 'haut' : 'bas' }, image, lignes.length ? encre : null);
   const pinceau = new Toile(v.scene + '/' + v.plan.id, { rangs: Math.round(18 / format), bords: () => [-0.06, 1.06] });

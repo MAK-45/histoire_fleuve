@@ -24,8 +24,6 @@ export async function ouvrir(zone, { ou, encore, au, fermer }) {
   );
   if (!encore()) return null;
 
-  // Dans le clone public les descriptions accompagnent les images en l'absence du livre.
-  const description = !pages.some(({ scene }) => scene.plans.some((p) => p.texte));
   const vignettes = pages.flatMap(({ id, scene, prises }) =>
     scene.plans.map((plan) => new Vignette({ st, style: STYLES[STYLE], scene: id, plan, prise: prises[plan.id], affiche: () => affiche(id, plan.id) })),
   );
@@ -92,7 +90,7 @@ export async function ouvrir(zone, { ou, encore, au, fermer }) {
       });
       page.cadre.dataset.prete = '';
     }
-    attente.textContent = prete ? '' : v.panne ? (description ? '' : v.plan.alt) : recus ? `Préparation de l’image · ${Math.round(recus / 1e6)} Mo` : 'Préparation de l’image…';
+    attente.textContent = prete || v.panne ? '' : recus ? `Préparation de l’image · ${Math.round(recus / 1e6)} Mo` : 'Préparation de l’image…';
   }
   const horloge = setInterval(() => {
     if (!peinte) actualiser();
@@ -144,7 +142,7 @@ export async function ouvrir(zone, { ou, encore, au, fermer }) {
     const n = scene.plans.indexOf(v.plan);
     fil.replaceChildren(...scene.plans.map((_, k) => h('i', { 'data-lu': k <= n })));
     au(v.scene, v.plan.id);
-    page = preparerPage(v, description);
+    page = preparerPage(v);
     peinte = false;
     page.cadre.append(attente);
     ruban.replaceChildren(page.bloc);
