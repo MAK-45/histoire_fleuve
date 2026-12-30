@@ -16,6 +16,7 @@ import { clipPose, POSES, tableBase } from './poses.js';
 import { mettreEnMain, poserMain, poserPied, surAutreBras } from './contacts.js';
 import { appliquerMain } from './doigts.js';
 import { enMiroir } from './prises.js';
+import { paupieresMonat } from './monat.js';
 import { Visage } from './visage.js';
 import { peindre } from './peinture.js';
 import { lireTronc } from './volumes.js';
@@ -95,6 +96,7 @@ export class Personnage {
     if (!rendre) throw new Error(`Les personnages n’existent pas dans le style « ${this.style} ». Choix : ${Object.keys(STYLES).join(', ')}`);
     const { geo, fixes, mobiles = [] } = await rendre(this, { portees, caches, coiffure: this.ajusterCoiffure() });
     this.visage = new Visage(corps, this.neutre, geo, fixes, mobiles);
+    if (this.adn.espece === 'monat') this.visage.ajusterPaupieres = paupieresMonat(corps, this.neutre, this.sq.joints);
     this.visage.exprimer(this.adn.expression || 'neutre');
     this.visage.maj(0);
     this.tenue = tenue;
@@ -140,6 +142,7 @@ export class Personnage {
       d.greffes.push(c);
     }
     d.visage = new Visage(this.paquet.corps, this.neutre, geo, pieces, mobiles);
+    d.visage.ajusterPaupieres = visage.ajusterPaupieres;
     d.visage.exprimer(this.adn.expression || 'neutre');
     d.visage.maj(0);
     d.tenue = this.tenue;

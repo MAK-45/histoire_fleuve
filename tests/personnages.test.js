@@ -5,6 +5,7 @@ import { creerAdn, decrire, retoucher, TRANCHES, verifierAdn } from '../src/pers
 import { ajuster, geometrieCorps } from '../src/personnages/habillage.js';
 import { modeler } from '../src/personnages/corps.js';
 import { creerSquelette } from '../src/personnages/squelette.js';
+import { paupieresMonat, yeuxMonat } from '../src/personnages/monat.js';
 import { POSES } from '../src/personnages/poses.js';
 import { EXPRESSIONS, Visage } from '../src/personnages/visage.js';
 import { Personnage } from '../src/personnages/personnage.js';
@@ -173,6 +174,9 @@ test('Monat garde les gestes, la visée et les expressions de la base humaine', 
   const humain = new Personnage(paquet, convoquer('triestin', 'ch03-s11').adn);
   assert.ok(Math.abs(m.taille - 2) < 0.001);
   assert.deepEqual([...m.os.keys()], [...humain.os.keys()]);
+  const { eye_l, eye_r, sommet, Head } = m.sq.joints;
+  assert.ok(eye_l.distanceTo(eye_r) > 0.1, 'orbites écartées');
+  assert.ok(Head.z - sommet.z > 0.1, 'voûte prolongée derrière la nuque');
   for (const a of [m, humain]) {
     const peau = geometrieCorps(corps, a.neutre);
     a.ajouter('peau', peau, new THREE.MeshBasicMaterial());
@@ -181,6 +185,18 @@ test('Monat garde les gestes, la visée et les expressions de la base humaine', 
     a.maj(0, 0);
     a.objet.updateMatrixWorld(true);
   }
+  yeuxMonat(m, new THREE.MeshBasicMaterial());
+  m.visage.ajusterPaupieres = paupieresMonat(corps, m.neutre, m.sq.joints);
+  for (const [i, oeil] of m.mailles.get('yeux').entries()) {
+    const os = m.sq.squelette.bones[oeil.geometry.attributes.skinIndex.getX(0)];
+    assert.equal(os.name, i === 0 ? 'eye_l' : 'eye_r');
+  }
+  // Les deux bords de la paupière au milieu de l'œil gauche.
+  const ouverture = () => m.visage.p[6784 * 3 + 1] - m.visage.p[7760 * 3 + 1];
+  assert.ok(ouverture() > 0.015);
+  m.exprimer('sommeil');
+  m.visage.maj(0);
+  assert.ok(ouverture() < 0.002, 'les paupières se rejoignent');
   humain.objet.position.z = 1.4;
   humain.objet.updateMatrixWorld(true);
   m.regarder(humain);

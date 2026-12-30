@@ -23,6 +23,7 @@ import { texture } from './paquet.js';
 import { COUPES, surLePatron, zoneDuPatron } from './tailleur.js';
 import { zoneVisage } from './visage.js';
 import { greffes, repeindre, touchesParticulieres } from './particularites.js';
+import { yeuxMonat } from './monat.js';
 import modelerOreille from '../assets/dormeurs/oreille/peinture.js';
 
 const SRGB = THREE.SRGBColorSpace;
@@ -735,6 +736,7 @@ function nappeBarbe(corps) {
 
 /** Yeux peints : le blanc à l'ombre de la paupière, l'iris en deux tons, la pupille et l'éclat qui le rend vivant. */
 function peindreYeux(perso) {
+  if (perso.adn.espece === 'monat') return yeuxMonat(perso, materiaux().fond);
   const { corps, garderobe } = perso.paquet;
   const nos = indexOs(corps);
   const yeux = garderobe.visage.yeux;

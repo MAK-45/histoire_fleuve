@@ -157,6 +157,8 @@ export class Visage {
       p[i * 3 + 2] = neutre[i * 3 + 2];
     }
     for (const [nom, v] of Object.entries(this.actuel)) deformerCreux(p, corps.expressions, nom, v);
+    // Recaler les paupières sur les globes avant de déplacer la peau et ses touches.
+    this.ajusterPaupieres?.(p);
     const n1 = this.normalesZone(p);
     const pos = geo.attributes.position;
     const nor = geo.attributes.normal;

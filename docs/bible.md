@@ -67,6 +67,7 @@ Notre choix pour `quatre-doigts` : des oreilles enroulées en spirale.
 - Page 15. Burton reconnaît un dormeur de la chambre. Ce bipède rose de deux mètres a une silhouette filiforme, deux taches carmin en haut du torse, quatre doigts par main et quatre orteils longs et fins par pied. Son sourire découvre des dents proches des nôtres.
 - Deux arcs noirs descendent jusqu’au duvet brun de ses pommettes saillantes. Le nez présente une fente médiane et un fin rebord aux narines. Les lèvres sont noires et tombantes. Les oreilles sans lobe portent des replis spiralés.
 - Le nom Monat vient de l’auteur. Ne pas l’introduire dans les légendes avant que le texte le donne. Garder `quatre-doigts` pour la vision ancienne de la p. 9. À partir du chapitre 4, appeler `p.acteur('monat')`. Même base, mêmes yeux ambrés, même crâne glabre et même caleçon de lin clair pour la lecture familiale. L’âge de la base humaine sert au modelage, celui de Monat est inconnu.
+- Choix de silhouette pour le chapitre 4, à conserver dans les scènes suivantes. Son crâne rose aux reflets mauves se prolonge derrière la nuque avec deux reliefs arrondis. Les yeux écartés ont des pupilles verticales sur fond ambré. Les pommettes dominent une mâchoire effilée. Cou long, épaules étroites et avant-bras fins. Ces proportions et les pupilles sont une interprétation visuelle.
 - Les gestes, les prises et le regard sont ceux de la troupe. Pour son premier sourire, employer l’expression commune `sourireDents`. Pour les répliques, viser les yeux de l’interlocuteur plutôt qu’une hauteur fixe.
 
 ## Lieux
