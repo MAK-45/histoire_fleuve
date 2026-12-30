@@ -5,7 +5,8 @@ import { creerAdn, decrire, retoucher, TRANCHES, verifierAdn } from '../src/pers
 import { ajuster, geometrieCorps } from '../src/personnages/habillage.js';
 import { modeler } from '../src/personnages/corps.js';
 import { creerSquelette } from '../src/personnages/squelette.js';
-import { paupieresMonat, yeuxMonat } from '../src/personnages/monat.js';
+import { ornementsMonat, paupieresMonat, yeuxMonat } from '../src/personnages/monat.js';
+import { KitPeinture } from '../src/styles/peinture/kit.js';
 import { POSES } from '../src/personnages/poses.js';
 import { EXPRESSIONS, Visage } from '../src/personnages/visage.js';
 import { Personnage } from '../src/personnages/personnage.js';
@@ -175,8 +176,17 @@ test('Monat garde les gestes, la visée et les expressions de la base humaine', 
   assert.ok(Math.abs(m.taille - 2) < 0.001);
   assert.deepEqual([...m.os.keys()], [...humain.os.keys()]);
   const { eye_l, eye_r, sommet, Head } = m.sq.joints;
-  assert.ok(eye_l.distanceTo(eye_r) > 0.1, 'orbites écartées');
-  assert.ok(Head.z - sommet.z > 0.1, 'voûte prolongée derrière la nuque');
+  assert.ok(Math.abs(eye_l.distanceTo(eye_r) - 0.073) < 0.008, 'petites orbites de part et d’autre du sillon');
+  assert.ok(Math.abs(Head.z - sommet.z) < 0.045, 'dôme à la verticale de la nuque');
+  const arcs = new THREE.Group();
+  const kit = new KitPeinture(arcs, 'monat');
+  ornementsMonat(kit);
+  kit.fin();
+  const boite = new THREE.Box3().setFromObject(arcs);
+  for (const x of [boite.max.x, -boite.min.x]) assert.ok(x > 0.35 && x < 0.39, 'arcs extérieurs aux oreilles');
+  assert.ok(boite.min.y < -0.21 && boite.max.y > 0.1, 'retombée des arcs sous la mâchoire');
+  m.greffer(arcs, eye_l.clone().lerp(eye_r, 0.5).toArray());
+  assert.equal(arcs.parent, m.os.get('Head'));
   for (const a of [m, humain]) {
     const peau = geometrieCorps(corps, a.neutre);
     a.ajouter('peau', peau, new THREE.MeshBasicMaterial());
@@ -193,10 +203,12 @@ test('Monat garde les gestes, la visée et les expressions de la base humaine', 
   }
   // Les deux bords de la paupière au milieu de l'œil gauche.
   const ouverture = () => m.visage.p[6784 * 3 + 1] - m.visage.p[7760 * 3 + 1];
-  assert.ok(ouverture() > 0.015);
+  const auRepos = m.neutre[6784 * 3 + 1] - m.neutre[7760 * 3 + 1];
+  assert.ok(auRepos > 0.008 && auRepos < 0.013, 'ouverture en amande');
+  assert.ok(ouverture() > 0.006);
   m.exprimer('sommeil');
   m.visage.maj(0);
-  assert.ok(ouverture() < 0.002, 'les paupières se rejoignent');
+  assert.ok(Math.abs(ouverture()) < 0.002, 'les paupières se rejoignent');
   humain.objet.position.z = 1.4;
   humain.objet.updateMatrixWorld(true);
   m.regarder(humain);

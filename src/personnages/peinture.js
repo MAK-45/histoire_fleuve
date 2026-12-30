@@ -23,7 +23,7 @@ import { texture } from './paquet.js';
 import { COUPES, surLePatron, zoneDuPatron } from './tailleur.js';
 import { zoneVisage } from './visage.js';
 import { greffes, repeindre, touchesParticulieres } from './particularites.js';
-import { yeuxMonat } from './monat.js';
+import { ornementsMonat, yeuxMonat } from './monat.js';
 import modelerOreille from '../assets/dormeurs/oreille/peinture.js';
 
 const SRGB = THREE.SRGBColorSpace;
@@ -1280,10 +1280,18 @@ export async function peindre(perso, { portees, caches, coiffure }) {
     touches(nom, g);
     mobiles.push({ geo: g, maj: (geo_, p, n) => nappe.suivre(geo_, p, n) });
   }
+  if (adn.espece === 'monat') {
+    const tete = new THREE.Group();
+    const kit = new KitPeinture(tete, 'monat');
+    ornementsMonat(kit);
+    kit.fin();
+    const { eye_l, eye_r } = perso.sq.joints;
+    perso.greffer(tete, eye_l.clone().lerp(eye_r, 0.5).toArray());
+  }
   for (const { cote, sens, pos, peau } of greffes(corps, neutre, adn)) {
     const oreille = new THREE.Group();
     const kit = new KitPeinture(oreille, `oreille/${cote}`);
-    modelerOreille(kit, { chair: `#${teinte(peau).getHexString()}`, cote, sansLobe: adn.espece === 'monat' });
+    modelerOreille(kit, { chair: `#${teinte(peau).getHexString()}`, cote });
     kit.fin();
     perso.greffer(oreille, pos, (sens * Math.PI) / 2 - sens * 0.35);
   }

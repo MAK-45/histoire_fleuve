@@ -126,7 +126,7 @@ export function repeindre(adn) {
  * neutre : sommets de ce corps. Renvoie [{ cote, sens, pos, peau }] : où l'attacher, et le point de peau dont elle prend la couleur.
  */
 export function greffes(corps, neutre, adn) {
-  if (adn.espece !== 'quatreDoigts' && adn.espece !== 'monat') return [];
+  if (adn.espece !== 'quatreDoigts') return [];
   const r = corps.sommets;
   const S = corps.surface;
   return [1, -1].map((s) => {

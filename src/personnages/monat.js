@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { lisse } from '../moteur/geo.js';
 import { bruit } from '../moteur/bruit.js';
 
-const rayonOeil = 0.023;
+const rayonOeil = 0.0185;
 
 // Même clignement que chez les humains. Allonger la course de la paupière
 // avec son ouverture et la faire glisser sur le globe, y compris au sourire.
@@ -17,7 +17,7 @@ export function paupieresMonat(corps, neutre, centres) {
   }
   return (p) => {
     for (const { i, w, o } of paupieres) {
-      p[i + 1] += (p[i + 1] - neutre[i + 1]) * w;
+      p[i + 1] += (p[i + 1] - neutre[i + 1]) * 0.06 * w;
       const dx = p[i] - o.x,
         dy = p[i + 1] - o.y;
       const h = (rayonOeil + 0.0012) ** 2 - dx * dx - dy * dy;
@@ -36,34 +36,24 @@ function orbite(x, y, z) {
 
 function modelerTete(p, i, x, y, z) {
   const s = Math.sign(p[i]);
-  const voute = lisse(0.696, 0.788, y);
-  const arriere = lisse(0.15, 0.0, z);
-  const sommet = lisse(0.737, 0.847, y);
-  const face = lisse(0.052, 0.127, z);
-  const machoire = lisse(0.71, 0.638, y);
-  // Voûte bilobée, étirée vers l'arrière ; les deux reliefs se rejoignent à la nuque.
-  const crete = cloche((x - 0.036) / 0.018, (y - 0.803) / 0.086);
-  p[i] *= 1 + 0.38 * lisse(0.64, 0.72, y) + 0.29 * voute - 0.33 * machoire;
-  p[i + 1] += 0.079 * sommet - 0.022 * arriere * voute + (0.012 * crete - 0.005 * cloche(x / 0.019, 0)) * voute;
-  p[i + 2] += -0.111 * voute * arriere - 0.036 * sommet + 0.014 * crete * face * voute;
-  // Rapprocher le pavillon de la tempe et l'incliner vers l'arrière.
-  const pavillon = lisse(0.058, 0.078, x) * lisse(0.09, 0.05, z);
-  p[i + 2] -= 0.028 * pavillon;
-  p[i + 1] += 0.013 * pavillon;
-  if (!face) return;
-  const joue = cloche((x - 0.055) / 0.022, (y - 0.7) / 0.016) * face;
+  const dome = lisse(0.687, 0.776, y);
+  const front = lisse(0.07, 0.138, z);
+  const machoire = lisse(0.72, 0.669, y);
   const orb = orbite(x, y, z);
-  const arc = cloche((x - 0.035) / 0.034, (y - 0.75) / 0.012) * face;
-  const nez = cloche(x / 0.022, (y - 0.693) / 0.013) * lisse(0.135, 0.153, z);
-  const sillon = cloche(x / 0.003, (y - 0.695) / 0.013) * lisse(0.15, 0.163, z);
-  const coin = cloche((x - 0.024) / 0.012, (y - 0.661) / 0.012) * lisse(0.122, 0.145, z);
-  const museau = lisse(0.105, 0.15, z) * cloche(x / 0.042, (y - 0.663) / 0.038);
-  p[i] += s * (0.016 * joue + 0.58 * x * nez + 0.008 * coin + 0.009 * orb);
-  p[i + 1] += orb * ((y - 0.728) * 1.12 + (x - 0.031) * 0.26) - 0.004 * coin - 0.004 * nez;
-  p[i + 2] += 0.015 * joue + 0.011 * arc + 0.015 * museau - 0.012 * sillon;
-  p[i + 2] -= 0.021 * cloche(x / 0.019, (y - 0.71) / 0.019) * face + 0.022 * machoire * face;
-  // Dégager l'arête pour que le nez fendu avance en deux coussinets.
-  p[i + 2] += 0.012 * nez + 0.015 * orb;
+  // Dôme rond, resserré sous les tempes. Le sillon frontal rejoint le cartilage du museau.
+  const sillon = cloche(x / 0.006, (y - 0.756) / 0.091) * front;
+  const joue = cloche((x - 0.053) / 0.023, (y - 0.706) / 0.015) * front;
+  const nez = cloche(x / 0.023, (y - 0.693) / 0.017) * lisse(0.132, 0.158, z);
+  const museau = lisse(0.054, 0.148, z) * lisse(0.733, 0.663, y);
+  p[i] *= 1.09 + 0.48 * dome - 0.33 * machoire - 0.16 * orb;
+  p[i] += s * (0.009 * joue - 0.003 * nez);
+  p[i + 1] += 0.046 * lisse(0.729, 0.85, y) - 0.029 * museau + 0.43 * orb * (x - 0.032);
+  p[i + 2] += -0.028 * dome * lisse(0.166, -0.025, z) + 0.036 * museau + 0.012 * joue - 0.01 * sillon - 0.015 * nez;
+  const levres = cloche(x / 0.028, (y - 0.661) / 0.014) * lisse(0.128, 0.144, z);
+  p[i] += s * 0.38 * x * levres;
+  p[i + 1] -= (y - 0.661) * levres * 0.63;
+  // Les pavillons rapportés recouvrent l'oreille du patron.
+  p[i] -= s * 0.025 * lisse(0.063, 0.086, x) * lisse(0.08, 0.044, z);
 }
 
 // Amincir les muscles perpendiculairement à l'humérus et à l'avant-bras.
@@ -88,7 +78,9 @@ function affinerBras(corps, p) {
       sommet.fromArray(p, 3 * i);
       const ligne = corps.sommets[i * 3 + 1] > 0.349 ? segments[0] : segments[1];
       ligne.closestPointToPoint(sommet, true, projection);
-      sommet.lerp(projection, 0.28 * w).toArray(p, i * 3);
+      sommet
+        .lerp(projection, (0.35 + 0.17 * cloche((corps.sommets[i * 3 + 1] - 0.408) / 0.07, 0) - 0.08 * cloche((corps.sommets[i * 3 + 1] - 0.322) / 0.028, 0)) * w)
+        .toArray(p, i * 3);
     }
   }
 }
@@ -100,21 +92,30 @@ export function modelerMonat(corps, p) {
       y = r[i + 1],
       z = r[i + 2];
     const s = Math.sign(r[i]);
-    // Le cou est long et grêle. Le bassin et la taille tiennent dans la largeur du crâne.
+    // Le cou reste grêle et le buste se resserre sous les côtes.
     const cou = lisse(0.497, 0.59, y) * lisse(0.68, 0.605, y);
     const buste = lisse(-0.74, 0.12, y) * lisse(0.61, 0.48, y);
     const taille = cloche((y - 0.207) / 0.16, 0);
-    const corpsFin = 0.77 - 0.12 * buste - 0.13 * taille - 0.19 * cou;
+    const corpsFin = 0.77 - 0.056 * buste - 0.105 * taille - 0.24 * cou;
     const bras = lisse(0.147, 0.243, x) * lisse(0.025, 0.14, y);
     const main = lisse(0.12, 0.29, z) * bras;
     const teteSeule = lisse(0.575, 0.631, y);
     const mince = corpsFin + (1 - corpsFin) * teteSeule;
     // Déployer le bras en diagonale dans la pose d'atelier. Le recalage
     // du squelette mesure les nouveaux segments avant de jouer les gestes.
-    p[i] = p[i] * mince + s * bras * (x - 0.158) * 0.48;
-    p[i + 1] += 0.075 * lisse(0.515, 0.637, y) - bras * (0.53 - y) * 0.13 - 0.034 * main;
+    p[i] = p[i] * mince + s * bras * (x - 0.158) * 0.41;
+    p[i + 1] += 0.018 * lisse(0.515, 0.637, y) - bras * (0.53 - y) * 0.17 - 0.047 * main;
     p[i + 2] *= mince;
     p[i + 2] += bras * (z - 0.015) * 0.55 + main * 0.036;
+    // Longues phalanges et tibias étroits de la planche de référence.
+    if (x > 0.29 && y > 0.02 && y < 0.25) {
+      const phalanges = lisse(0.221, 0.288, z);
+      p[i + 1] -= 0.55 * phalanges * (0.226 - y);
+      p[i + 2] += 0.5 * phalanges * (z - 0.214);
+    }
+    const tibia = lisse(-0.4, -0.61, y) * lisse(-0.792, -0.74, y);
+    p[i] -= s * (x - (0.158 - (y + 0.37) * 0.16)) * 0.25 * tibia;
+    p[i + 2] *= 1 - 0.23 * tibia;
     // Rentrer la base de l’auriculaire dans le bord de la paume.
     if (x > 0.42 && y < 0.23 && y > 0.1) {
       const bord = cloche((x - 0.47) / 0.022, (y - 0.176) / 0.035) * lisse(0.232, 0.206, z);
@@ -135,9 +136,17 @@ export function modelerMonat(corps, p) {
         const axe = x < 0.206 ? 0.192 : x < 0.2235 ? 0.215 : x < 0.239 ? 0.231 : 0.246;
         const t = lisse(axe > 0.239 ? 0.138 : 0.147, axe > 0.239 ? 0.156 : 0.166, z);
         p[i] += s * ((axe - x) * 0.32 + (axe - 0.215) * 0.15) * t;
-        p[i + 2] += (axe > 0.239 ? 0.04 : 0.034) * t;
+        p[i + 2] += (axe > 0.239 ? 0.068 : 0.057) * t;
         p[i + 1] -= 0.005 * t * lisse(-0.813, -0.79, y);
       }
+    }
+    // Légère ouverture des pieds autour de chaque cheville.
+    if (y < -0.704) {
+      const angle = 0.33 * lisse(-0.704, -0.784, y);
+      const dx = p[i] * s - 0.146,
+        dz = p[i + 2];
+      p[i] = s * (0.146 + dx * Math.cos(angle) + dz * Math.sin(angle));
+      p[i + 2] = dz * Math.cos(angle) - dx * Math.sin(angle);
     }
     if (y > 0.601) modelerTete(p, i, x, y, z);
   }
@@ -152,7 +161,6 @@ export function modelerMonat(corps, p) {
 
 const nacre = new THREE.Color('#a97999');
 const rose = new THREE.Color('#cf8d88');
-const carmin = new THREE.Color('#a42d4a');
 const brun = new THREE.Color('#67402f');
 const encre = new THREE.Color('#211924');
 
@@ -170,21 +178,18 @@ export function peauMonat([x, y, z], c) {
     const pli = Math.cos(430 * (y + 0.3 * z - 1.6 * z * z) + 0.4 * bruit(120 * x, y * 180, 2));
     c.lerp(nacre, v * (0.35 + 0.31 * pli));
   }
-  if (z > 0.065 && y > 0.37 && y < 0.52) {
-    const t = Math.hypot((u - 0.086) / 0.021, (y - 0.435 + 0.18 * (u - 0.086)) / 0.014);
-    c.lerp(carmin, lisse(1.13, 0.69, t + 0.13 * bruit(88 * x, 98 * y, 1)));
-  }
   if (u > 0.066 && z < 0.074 && y > 0.66 && y < 0.752) c.lerp(rose, 0.7);
+  if (y > 0.626 && y < 0.745 && z > 0.096) {
+    const ligne = lisse(0.006, 0.001, u) * lisse(0.832, 0.797, y);
+    c.lerp(encre, ligne * 0.8);
+  }
   if (z < 0.105 || y < 0.635 || y > 0.77) return;
   c.lerp(encre, 0.76 * lisse(1.34, 0.72, Math.hypot((u - 0.032) / 0.023, (y - 0.729) / 0.013)));
-  const arche = Math.hypot((u - 0.033) / 0.024, (y - 0.729) / 0.022);
-  const relief = lisse(0.39, 0.075, Math.abs(arche - 1)) * lisse(0.709, 0.738, y);
-  c.lerp(encre, 0.71 * relief);
   const duvet = Math.hypot((u - 0.048) / 0.017, (y - 0.7) / 0.016);
   c.lerp(brun, 0.88 * lisse(1.2, 0.65, duvet));
-  const levre = Math.hypot(u / 0.029, (y - 0.661) / 0.0035);
+  const levre = Math.hypot(u / 0.029, (y - 0.661) / 0.0025);
   const bout = Math.hypot(u / 0.017, (y - 0.693) / 0.011);
-  c.lerp(encre, Math.max(lisse(1.14, 0.87, levre), 0.84 * lisse(1.1, 0.82, bout)));
+  c.lerp(encre, Math.max(lisse(1.14, 0.87, levre), 0.32 * lisse(1.1, 0.82, bout)));
 }
 
 /** Les touches suivent les triangles des joues, des arcades et du cartilage. */
@@ -202,32 +207,44 @@ export function traitsMonat(nappe, S) {
         y = 0.698 + 0.015 * r * Math.sin(a);
       trait(s * x, y, s * (0.2 + A() * 0.55), -1, A.entre(0.0028, 0.0065), 0.0016, A.choix(['#68432e', '#89553a', '#59352a', '#aa754e']), 0.0015);
     }
-    // Demi-cercle qui se prolonge sur le duvet.
-    for (let i = 0; i <= 36; i++) {
-      const a = 2.47 - (3.35 * i) / 36;
-      const x = 0.033 + 0.024 * Math.cos(a),
-        y = 0.729 + 0.022 * Math.sin(a);
-      trait(s * x, y, s * Math.sin(a), -Math.cos(a), 0.011, 0.003 + 0.006 * Math.sin((Math.PI * i) / 36), '#201921');
-    }
     // Rebord fin de la narine, avec le jour sur le bord externe.
     trait(s * 0.012, 0.687, s * 0.86, 0.5, 0.012, 0.004, '#160e16', 0.002);
     trait(s * 0.014, 0.689, s * 0.8, 0.65, 0.012, 0.002, '#b67b81', 0.0024);
     trait(s * 0.0055, 0.698, s, 0.2, 0.007, 0.002, '#88717c');
   }
   trait(0, 0.694, 0, 1, 0.023, 0.002, '#130d13', 0.002);
-  // Les grands coups du torse peuvent recouvrir une tache étroite. En reprendre le cœur au pinceau fin.
+  // Sillon médian, interrompu aux lèvres pour garder le sourire mobile.
+  for (let j = 0; j <= 60; j++) {
+    const y = 0.631 + j * 0.0033;
+    if (Math.abs(y - 0.661) < 0.008) continue;
+    const w = 0.0026 + 0.0029 * cloche((y - 0.797) / 0.012, 0);
+    trait(0, y, 0, 1, 0.012, w, '#421d2b', y > 0.742 ? 0.0058 : 0.0027);
+  }
+  // Souligner le sternum et les deux clavicules sur le torse étroit.
+  const ombre = (x, y, dx, dy) => {
+    const q = S.viser(S.zones.torse, x, y);
+    if (q) nappe.coup(q, [dx, dy, 0], { longueur: 0.019, largeur: 0.0045, leve: 0.0038, virage: 0.04, poils: 3, role: '#b36a72' });
+  };
+  for (let i = 0; i < 17; i++) ombre(0, 0.395 + i * 0.008, 0, 1);
   for (const s of [-1, 1]) {
-    for (let i = -7; i <= 7; i++) {
-      const x = 0.086 + i * 0.0025;
-      const q = S.viser(S.zones.torse, s * x, 0.435 - 0.18 * (x - 0.086));
-      if (q)
-        nappe.coup(q, [s * 0.18, 1, 0], {
-          longueur: 0.027 * Math.sqrt(1 - (i / 7.5) ** 2),
-          largeur: 0.005,
-          leve: 0.0038,
-          poils: 4,
-          role: A.choix(['#a7364b', '#b13e4e', '#c24a52']),
-        });
+    for (let i = 0; i < 17; i++) {
+      const x = 0.01 + i * 0.007;
+      ombre(s * x, 0.509 + 0.245 * x, s, 0.245);
+    }
+  }
+  // Les marques carmin sont peintes par petites touches sur le thorax.
+  // La silhouette de chaque ovale épouse les côtes même quand le buste se plie.
+  for (const s of [-1, 1]) {
+    for (let i = -12; i <= 12; i++) {
+      const v = i / 12.5;
+      for (let j = -10; j <= 10; j++) {
+        const u = j / 10.5;
+        if (u * u + v * v > 1) continue;
+        const x = 0.078 + 0.043 * u + 0.006 * v;
+        const q = S.viser(S.zones.torse, s * x, 0.427 + 0.054 * v);
+        if (q)
+          nappe.coup(q, [s * 0.11, 1, 0], { longueur: 0.012, largeur: 0.007, leve: 0.0045, franc: 0.9, virage: 0, poils: 3, role: A.choix(['#720c12', '#791218', '#86151a']) });
+      }
     }
   }
 }
@@ -271,5 +288,84 @@ export function yeuxMonat(perso, matiere) {
     g.setAttribute('skinIndex', new THREE.BufferAttribute(indices, 4));
     g.setAttribute('skinWeight', new THREE.BufferAttribute(poids, 4));
     perso.ajouter('yeux', g, matiere, { ombre: false, recoit: false, partage: true });
+  }
+}
+
+// Repère au milieu des yeux, en mètres. Les deux arcs sont libres au-delà du front.
+// Le pavillon est une conque oblique sans lobe, garnie de deux plis intérieurs.
+export function ornementsMonat(k) {
+  const A = k.alea;
+  for (const s of [-1, 1]) {
+    const ligne = (points) => points.map(([x, y, z]) => [s * x, y, z]);
+    const arc = ligne([
+      [0.022, 0.019, -0.009],
+      [0.044, 0.046, 0.021],
+      [0.116, 0.092, 0.054],
+      [0.2, 0.103, 0.046],
+      [0.285, 0.074, 0.031],
+      [0.341, 0.014, 0.009],
+      [0.362, -0.067, -0.021],
+      [0.35, -0.14, -0.042],
+      [0.315, -0.194, -0.052],
+      [0.269, -0.22, -0.054],
+    ]);
+    k.tige(arc, (t) => 0.00035 + (0.008 + 0.005 * lisse(0, 0.12, t)) * (1 - t ** 1.8), '#120f18', {
+      seg: 88,
+      largeur: 0.005,
+      longueur: 0.032,
+      varie: 0.09,
+      poils: 3,
+      charge: 0.06,
+      deborde: 0.0002,
+      u1: 0.99,
+    });
+    k.en([s * 0.123, -0.013, -0.081], [0, s * 0.37, s * 0.4], () => {
+      k.rond(0.061, 0.032, 0.015, [0, 0, 0], '#b7646e', { largeur: 0.005, longueur: 0.021 });
+      k.rond(0.049, 0.022, 0.007, [0, 0, 0.012], '#743540', { largeur: 0.004, longueur: 0.018 });
+      const bord = Array.from({ length: 27 }, (_, j) => {
+        const a = (j * Math.PI) / 13;
+        return [s * 0.055 * Math.cos(a), 0.029 * Math.sin(a) * (1 + 0.2 * Math.cos(a)), 0.01];
+      });
+      k.tige(bord, 0.005, '#db868b', { seg: 52, longueur: 0.019, largeur: 0.004 });
+      for (const pts of [
+        [
+          [-0.05, -0.006, 0.013],
+          [-0.012, -0.012, 0.021],
+          [0.021, 0.001, 0.02],
+          [0.028, 0.014, 0.016],
+          [0.01, 0.016, 0.017],
+          [0.004, 0.009, 0.02],
+        ],
+        [
+          [-0.031, -0.01, 0.014],
+          [-0.018, 0, 0.021],
+          [-0.021, 0.015, 0.018],
+        ],
+      ])
+        k.tige(ligne(pts), (t) => 0.005 - 0.003 * t, '#ce7883', { longueur: 0.012, largeur: 0.003 });
+    });
+    // Les mèches recouvrent le duvet peint et dépassent le bord de la joue.
+    k.rond(0.03, 0.036, 0.024, [s * 0.075, -0.062, -0.006], '#623e2e', { rot: [0, 0, s * 0.38], largeur: 0.004, longueur: 0.02 });
+    for (let i = 0; i < 270; i++) {
+      const a = A() * Math.PI * 2,
+        u = Math.cos(a),
+        v = Math.sin(a);
+      const x = 0.061 + 0.023 * u,
+        z = -0.004 + 0.024 * v,
+        y = A.entre(-0.054, -0.029);
+      const l = A.entre(0.033, 0.069) * (1 - 0.23 * u * u);
+      const dx = 0.016 + u * 0.006 + A.entre(-0.009, 0.009);
+      k.coup(
+        ligne([
+          [x, y, z],
+          [x + dx * 0.7, y - l * 0.46, z + v * 0.013],
+          [x + dx, y - l, z + v * 0.01],
+        ]),
+        [s * u, 0.22, v],
+        A.entre(0.0014, 0.0035),
+        A.choix(['#583321', '#452719', '#744e30', '#936442', '#a47a54']),
+        { poils: 3, varie: 0.38 },
+      );
+    }
   }
 }

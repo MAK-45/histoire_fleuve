@@ -468,7 +468,8 @@ const MOTS_YEUX = {
 
 /** Phrase de présentation, telle qu'on la lirait dans une distribution. metres : taille mesurée, si on la connaît. */
 export function decrire(adn, metres = null) {
-  if (adn.espece === 'monat') return 'Monat, bipède filiforme de 2 m, peau rose, crâne allongé, yeux ambrés à pupilles verticales, pommettes duveteuses et quatre doigts par main.';
+  if (adn.espece === 'monat')
+    return 'Monat, bipède filiforme de 2 m, peau rose, deux grands arcs noirs issus du front, oreilles évasées, yeux ambrés, museau fendu, pommettes duveteuses et quatre doigts par main.';
   const f = adn.genre < 0.5;
   const qui = adn.age < 13 ? (f ? 'Fille' : 'Garçon') : adn.age < 18 ? (f ? 'Adolescente' : 'Adolescent') : f ? 'Femme' : 'Homme';
   const c = adn.corpulence;
